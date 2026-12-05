@@ -626,6 +626,7 @@ export function HomeFooter({ homePath = "" }: { homePath?: string }) {
             <ul>
               <li><a href={`${homePath}#programs`}>Programs</a></li>
               <li><a href="/classes/">Arduino classes</a></li>
+              <li><a href="/hackathon/">OpenByte Hacks 2027</a></li>
               <li><a href={`${homePath}#progress`}>Progress</a></li>
               <li><a href={`${homePath}#drives`}>Device drives</a></li>
             </ul>
