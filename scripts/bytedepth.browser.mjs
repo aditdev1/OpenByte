@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bank, dailyRound } from '../lib/bytedepth/game.ts';
+import { QUESTION_SECONDS } from '../lib/bytedepth/journey.ts';
 import { STORAGE_KEY } from '../lib/bytedepth/storage.ts';
 
 const require = createRequire(`${process.env.BYTEDEPTH_QA_MODULES ?? process.cwd()}/package.json`);
@@ -61,6 +62,13 @@ try {
   assert.equal(await input(page).getAttribute('autocomplete'), 'off');
   assert.equal(await input(page).getAttribute('spellcheck'), 'false');
   assert.equal(await game(page).getByText('Singularity', { exact: true }).count(), 0);
+  const expedition = page.getByRole('region', { name: 'Expedition world' });
+  assert.deepEqual(await expedition.boundingBox(), { x: 0, y: 0, width: 1440, height: 960 });
+  assert.equal(await expedition.getAttribute('data-environment'), 'launch');
+  await page.waitForFunction(() => {
+    const plates = [...document.querySelectorAll('img[src^="/bytedepth/"]')];
+    return plates.length === 26 && plates.every(img => img.complete && img.naturalWidth > 0);
+  });
   await assertAxe(page, 'Desktop play');
   await screenshot(page, '02-daily.png');
 
@@ -70,6 +78,7 @@ try {
   const reveal = game(page).getByRole('status');
   await reveal.getByText('Spelling corrected', { exact: false }).waitFor();
   assert.match(await reveal.innerText(), /Singularity.*\+100 pts.*RocksDB.*RoksDB/s);
+  assert.equal(await expedition.getAttribute('data-environment'), 'copper');
   await assertAxe(page, 'Answer reveal');
   await screenshot(page, '04-reveal.png');
   await page.getByRole('button', { name: 'Next prompt' }).click();
@@ -180,16 +189,16 @@ try {
   const timing = await setup({ viewport: { width: 1100, height: 900 } });
   await timing.page.goto(base + '/play/');
   await timing.page.getByRole('button', { name: 'Play Daily' }).click();
-  await timing.page.getByText('60s', { exact: true }).waitFor();
+  await timing.page.getByText(`${QUESTION_SECONDS}s`, { exact: true }).waitFor();
   await timing.page.waitForFunction(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0]?.deadline, STORAGE_KEY);
-  await timing.page.clock.setFixedTime(new Date(fixed.getTime() + 60001));
+  await timing.page.clock.setFixedTime(new Date(fixed.getTime() + QUESTION_SECONDS * 1000 + 1));
   await timing.page.getByRole('status').getByText('Time’s up', { exact: true }).waitFor();
   await timing.page.getByRole('button', { name: 'Next prompt' }).click();
   await timing.page.waitForFunction(key => {
     const current = Object.values(JSON.parse(localStorage.getItem(key)).daily)[0];
     return current?.answers.length === 1 && current.deadline;
   }, STORAGE_KEY);
-  await timing.page.clock.setFixedTime(new Date(fixed.getTime() + 120002));
+  await timing.page.clock.setFixedTime(new Date(fixed.getTime() + QUESTION_SECONDS * 2000 + 2));
   await timing.page.reload();
   await timing.page.getByRole('status').getByText('Time’s up', { exact: true }).waitFor();
   await timing.page.getByRole('button', { name: 'Next prompt' }).click();

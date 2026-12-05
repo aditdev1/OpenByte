@@ -262,8 +262,8 @@ export function ByteDepth() {
           </div>
           {mode === 'daily' && <div className={styles.countdown}><span>Daily resets in</span><span>{now === null ? '––:––:––' : nextDaily(now)}</span></div>}
         </div>
-        <section className={styles.game} aria-label="Current round">
-          <JourneyWorld points={points} landing={!round} />
+        <section className={styles.game} aria-label="Current round" data-phase={!round ? 'landing' : complete ? 'results' : outcome ? 'reveal' : 'question'}>
+          <JourneyWorld points={points} landing={!round} reaction={outcome ? { key: index, points: rank?.points ?? 0 } : undefined} />
           {round && !complete && <div className={styles.progressBar}>
             <div className={styles.progressLabel}>
               <span>{`Question ${index + 1} of ${ROUND_SIZE}`}</span>
@@ -285,8 +285,8 @@ export function ByteDepth() {
           </div>}
 
           {!round ? <div className={`${styles.stage} ${styles.start}`}>
-            <h2>{mode === 'daily' ? 'Ready to go deeper?' : 'Unlimited expedition'}</h2>
-            <p>{mode === 'daily' ? 'Seven tech questions. Each answer moves your explorer farther into the world.'
+            <h2>{mode === 'daily' ? 'Beyond the surface' : 'Unlimited expedition'}</h2>
+            <p>{mode === 'daily' ? 'Seven tech questions. Ride the line with Tern and see how deep you can go.'
               : retired ? 'A new Daily has arrived. Start a fresh round with a different set of prompts.'
               : 'Play a fresh set of seven prompts, separate from today’s Daily.'}</p>
             <button type="button" className={styles.primary} disabled={now === null} onClick={() => start(mode)}>{mode === 'daily' ? 'Play Daily' : 'Start round'} <ArrowRight size={18} aria-hidden="true" /></button>

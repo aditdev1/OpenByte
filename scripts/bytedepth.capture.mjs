@@ -28,10 +28,10 @@ async function makePage(options = {}) {
 const getInput = page => page.getByRole('textbox', { name: 'Your answer' });
 const getReveal = page => page.getByRole('status');
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function shot(page, filename) {
+async function shot(page, filename, settle = 540) {
   await page.evaluate(() => document.fonts.ready);
   // Let native animations finish without fast-forwarding the recording.
-  await pause(520);
+  await pause(settle);
   await page.screenshot({ path: join(directory, filename), fullPage: true });
 }
 
@@ -63,7 +63,7 @@ try {
     if (index < environments.length - 1) {
       const sector = environments[index + 1];
       await world.getByRole('heading', { name: sector.name }).waitFor();
-      await shot(page, `world-${index + 2}-${sector.id}.png`);
+      await shot(page, `world-${index + 2}-${sector.id}.png`, 1690);
     }
     await pause(1750);
     await page.getByRole('button', { name: index === ids.length - 1 ? 'See results' : 'Next prompt' }).click();
@@ -94,7 +94,7 @@ try {
       assert.equal(found?.rank, index);
       await revealed.getByText(rank.name, { exact: true }).waitFor();
       await revealed.getByText(`+${rank.points} pts`, { exact: true }).waitFor();
-      await shot(rarities.page, `reveal-${index + 1}-${rank.name.toLowerCase()}.png`);
+      await shot(rarities.page, `reveal-${index + 1}-${rank.name.toLowerCase()}.png`, 1680);
       await rarities.page.getByRole('button', { name: 'Next prompt' }).click();
     } else {
       await revealed.getByText('Answer not recognized', { exact: true }).waitFor();
