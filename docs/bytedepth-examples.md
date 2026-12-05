@@ -1,4 +1,4 @@
-# 25 ByteDepth examples
+# ByteDepth example prompts
 
 Each row shows two accepted answers for the same prompt. These are spoilers for anyone who wants to play first.
 
@@ -29,3 +29,17 @@ Each row shows two accepted answers for the same prompt. These are spoilers for 
 | Name a way a game could choose a surprise outcome. | Flip a coin | Alias method |
 | Name a way a game could let you come back to your progress later. | Checkpoint | Event sourcing |
 | Name a tool for organizing data. | Google Sheets | MonetDB |
+
+## New expedition prompts
+
+| Prompt | Common answer · Bit, 10 points | Rare answer · Singularity, 100 points |
+|---|---|---|
+| Name an app or website you can use as a calculator. | Desmos | PARI/GP |
+| Name an app you could use to read a digital book. | Libby | KOReader |
+| Name a tool that can translate text into another language. | Google Translate | Bergamot |
+| Name something you could find inside a computer. | Fan | Baseboard management controller |
+| Name something that uses light to send a message. | Traffic light | Photophone |
+| Name something you could use to measure distance. | Tape measure | FMCW lidar |
+| Name a check an app can make on something you type. | Required field | Check digit |
+| Name a way to arrange items on a screen. | Grid | Voronoi treemap |
+| Name a kind of value a program can store. | Text | Tagged union |

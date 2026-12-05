@@ -10,18 +10,19 @@ const families = [
   ['video-editor', 'video-format', 'compressed-media', 'compression'],
   ['animation-app', 'game-engine', 'scale-motion', 'console', 'avoid-lost-progress'],
   ['map-feature', 'graph-algorithm', 'device-location', 'location-model', 'store-place'],
-  ['screen-reader', 'web-access', 'disability-interface', 'device-screen'],
+  ['screen-reader', 'web-access', 'disability-interface', 'device-screen', 'display-layout'],
   ['password-manager', 'device-security', 'defense'],
   ['protocol', 'home-network', 'network-coverage', 'disconnect'],
   ['physical-storage', 'filesystem', 'erase-or-recover', 'computer-measurement'],
-  ['component', 'port', 'power-source', 'charge-battery', 'lights'],
-  ['temperature', 'weather-tool', 'sensor', 'cooling'],
+  ['component', 'port', 'power-source', 'charge-battery', 'lights', 'light-message', 'inside-computer'],
+  ['temperature', 'weather-tool', 'sensor', 'cooling', 'measure-distance'],
   ['database', 'data-structure', 'choose-data-display', 'summarize-numbers'],
-  ['language', 'code-block', 'editor', 'code-document'],
-  ['code-host', 'keep-code-safe', 'find-bug', 'check-program'],
+  ['language', 'code-block', 'editor', 'code-document', 'value-types'],
+  ['code-host', 'keep-code-safe', 'find-bug', 'check-program', 'input-check'],
   ['device-clock', 'show-time', 'time-unit'],
   ['web-framework', 'web-page-part', 'website-speed'],
   ['kernel', 'linux-distro'],
+  ['book-reader', 'translation-app'],
 ];
 const familyById = new Map(families.flatMap((family, index) => family.map(id => [id, `family-${index}`] as const)));
 const groups: Group[] = ['software', 'systems', 'methods'];
@@ -41,12 +42,17 @@ function shuffle<T>(items: readonly T[], random: () => number) {
 
 export function balancedRound(pool: readonly Prompt[], random: () => number, recent: readonly string[] = []) {
   const avoid = new Set(recent);
+  const familiar = new Set(recent.map(topic));
   const buckets = groups.map(group => shuffle(pool.filter(prompt => prompt.group === group), random));
   const usedTopics = new Set<string>();
   const extra = Math.floor(random() * buckets.length);
   const chosen: string[] = [];
   for (const [i, bucket] of buckets.entries()) {
-    const preferred = [...bucket.filter(p => !avoid.has(p.id)), ...bucket.filter(p => avoid.has(p.id))];
+    const preferred = [
+      ...bucket.filter(p => !familiar.has(topic(p.id))),
+      ...bucket.filter(p => familiar.has(topic(p.id)) && !avoid.has(p.id)),
+      ...bucket.filter(p => avoid.has(p.id)),
+    ];
     for (const p of preferred) {
       if (usedTopics.has(topic(p.id))) continue;
       usedTopics.add(topic(p.id));

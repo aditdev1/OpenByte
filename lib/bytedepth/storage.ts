@@ -1,4 +1,4 @@
-import { bank, dailyRound, DAY_MS, dayKey, matchedAnswer, MAX_SCORE, ROUND_SIZE, roundScore, type Outcome, type Round } from './game.ts';
+import { appendOutcome, bank, dailyRound, DAY_MS, dayKey, matchedAnswer, MAX_SCORE, ROUND_SIZE, roundScore, type Outcome, type Round } from './game.ts';
 
 export const STORAGE_KEY = 'openbyte.bytedepth.v2';
 export const UNLIMITED_HISTORY_SIZE = ROUND_SIZE * 3;
@@ -6,11 +6,11 @@ export const LEGACY_KEY = 'openbyte.bytedepth.v1';
 export type Totals = { rounds: number; high: number; correct: number; ranks: number[] };
 export type Progress = {
   daily: Record<string, Round>; unlimited: Round | null; totals: Totals; sound: boolean;
-  archive: Record<string, Totals>; recent: string[];
+  archive: Record<string, Totals>; recent: string[]; timed: boolean;
 };
 
 const emptyTotals = (): Totals => ({ rounds: 0, high: 0, correct: 0, ranks: [0, 0, 0, 0, 0, 0] });
-export const freshProgress = (): Progress => ({ daily: {}, unlimited: null, totals: emptyTotals(), sound: false, archive: {}, recent: [] });
+export const freshProgress = (): Progress => ({ daily: {}, unlimited: null, totals: emptyTotals(), sound: false, archive: {}, recent: [], timed: true });
 
 const dateKey = (day: string) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day));
 
@@ -22,8 +22,10 @@ function parseRound(value: unknown): Round | null {
   if (!answers.every((outcome, i) => outcome && typeof outcome.guess === 'string' && outcome.guess.length <= 120 &&
       (outcome.mark === 'correct' || outcome.mark === 'corrected'
         ? matchedAnswer(ids[i], outcome)
-        : (outcome.mark === 'missed' || outcome.mark === 'skipped') && outcome.answerId === undefined))) return null;
-  return { ids, answers };
+        : (outcome.mark === 'missed' || outcome.mark === 'skipped' || outcome.mark === 'timeout') && outcome.answerId === undefined))) return null;
+  const deadline = 'deadline' in value ? value.deadline : undefined;
+  return typeof deadline === 'number' && deadline > 0 && Number.isSafeInteger(deadline) && answers.length < ROUND_SIZE
+    ? { ids, answers, deadline } : { ids, answers };
 }
 
 function isTotals(value: unknown): value is Totals {
@@ -52,6 +54,7 @@ export function decodeProgress(raw: string | null): Progress {
       clean.recent = data.recent.slice(0, UNLIMITED_HISTORY_SIZE).filter((id: unknown): id is string => typeof id === 'string' && bank.has(id));
     }
     clean.sound = data.sound === true;
+    clean.timed = data.timed !== false;
     if (isTotals(data.totals)) clean.totals = data.totals;
   } catch { /* Malformed records fall back to an empty game. */ }
   return clean;
@@ -77,7 +80,7 @@ function tally(round: Round): Totals {
 
 export function recordUnlimited(progress: Progress, round: Round, outcome: Outcome): Progress {
   if (round.answers.length >= ROUND_SIZE) return progress;
-  const updated = { ...round, answers: [...round.answers, outcome] };
+  const updated = appendOutcome(round, outcome);
   return { ...progress, unlimited: updated,
     totals: updated.answers.length === ROUND_SIZE ? mergeTotals(progress.totals, tally(updated)) : progress.totals };
 }

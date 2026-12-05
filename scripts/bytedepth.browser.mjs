@@ -83,7 +83,12 @@ try {
       await input(page).fill(term);
       await input(page).press('Enter');
     } else await page.getByRole('button', { name: 'Skip prompt' }).click();
-    if (index === 3) await reveal.getByText('Answer not recognized', { exact: false }).waitFor();
+    if (index === 3) {
+      await reveal.getByText('Answer not recognized', { exact: false }).waitFor();
+      const report = new URL(await page.getByRole('link', { name: 'Suggest this answer by email' }).getAttribute('href'));
+      assert.equal(report.protocol, 'mailto:');
+      assert.match(report.searchParams.get('body'), /zzzzzzzz/);
+    }
     await page.getByRole('button', { name: index === 6 ? 'See results' : 'Next prompt' }).click();
   }
   await page.getByRole('heading', { name: 'Round complete' }).waitFor();
@@ -156,7 +161,7 @@ try {
     await mobile.page.setViewportSize({ width, height: 720 });
     assert.equal(await mobile.page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth), true, `Width ${width}px`);
     const box = await input(mobile.page).boundingBox();
-    assert.ok(box.width > 100 && box.y + box.height < (width <= 560 ? 440 : 500), `Answer field on ${width}px: ${JSON.stringify(box)}`);
+    assert.ok(box.width > 100 && box.y + box.height < 720, `Answer field on ${width}px: ${JSON.stringify(box)}`);
   }
   assert.equal(await input(mobile.page).getAttribute('aria-describedby'), 'current-prompt prompt-hint');
   assert.equal(await mobile.page.locator('#prompt-hint').innerText(), bank.get(daily[0]).hint);
@@ -171,6 +176,30 @@ try {
   await mobile.page.getByRole('heading', { name: 'Round complete' }).waitFor();
   await mobile.context.close();
   console.log('Mobile navigation, timezone consistency, accessibility, reveal and results, and five responsive widths passed');
+
+  const timing = await setup({ viewport: { width: 1100, height: 900 } });
+  await timing.page.goto(base + '/play/');
+  await timing.page.getByRole('button', { name: 'Play Daily' }).click();
+  await timing.page.getByText('60s', { exact: true }).waitFor();
+  await timing.page.waitForFunction(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0]?.deadline, STORAGE_KEY);
+  await timing.page.clock.setFixedTime(new Date(fixed.getTime() + 60001));
+  await timing.page.getByRole('status').getByText('Time’s up', { exact: true }).waitFor();
+  await timing.page.getByRole('button', { name: 'Next prompt' }).click();
+  await timing.page.waitForFunction(key => {
+    const current = Object.values(JSON.parse(localStorage.getItem(key)).daily)[0];
+    return current?.answers.length === 1 && current.deadline;
+  }, STORAGE_KEY);
+  await timing.page.clock.setFixedTime(new Date(fixed.getTime() + 120002));
+  await timing.page.reload();
+  await timing.page.getByRole('status').getByText('Time’s up', { exact: true }).waitFor();
+  await timing.page.getByRole('button', { name: 'Next prompt' }).click();
+  await timing.page.getByRole('button', { name: 'Question timer' }).click();
+  await timing.page.getByText('Untimed', { exact: true }).waitFor();
+  await timing.page.reload();
+  await timing.page.getByRole('button', { name: 'Question timer', pressed: false }).waitFor();
+  assert.equal(await timing.page.getByRole('timer', { name: 'Seconds left' }).count(), 0);
+  await timing.context.close();
+  console.log('Timer expiry continues across reload and untimed preference persists');
 
   const regression = await setup({ viewport: { width: 1440, height: 1000 } });
   for (const [route, heading] of [['/', /learn technology/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {

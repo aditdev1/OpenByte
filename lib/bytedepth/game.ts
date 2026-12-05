@@ -1,3 +1,4 @@
+import { journeyPrompts } from './expansion/journey.ts';
 import { methodsExpansion } from './expansion/methods.ts';
 import { softwareExpansion } from './expansion/software.ts';
 import { systemsExpansion } from './expansion/systems.ts';
@@ -13,11 +14,19 @@ export const ROUND_SIZE = 7;
 export const MAX_SCORE = ROUND_SIZE * ranks[5].points;
 export const DAY_MS = 86_400_000;
 const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
-export const prompts = expandedRoster;
+export const prompts = [...expandedRoster, ...journeyPrompts];
 export const bank = new Map(prompts.map(prompt => [prompt.id, prompt]));
 export type Mode = 'daily' | 'unlimited';
-export type Outcome = { mark: 'correct' | 'corrected' | 'missed' | 'skipped'; guess: string; answerId?: string };
-export type Round = { ids: string[]; answers: Outcome[] };
+export type Outcome = { mark: 'correct' | 'corrected' | 'missed' | 'skipped' | 'timeout'; guess: string; answerId?: string };
+export type Round = { ids: string[]; answers: Outcome[]; deadline?: number };
+
+export function clearDeadline({ deadline: _, ...round }: Round): Round {
+  return round;
+}
+
+export function appendOutcome(round: Round, outcome: Outcome): Round {
+  return { ...clearDeadline(round), answers: [...round.answers, outcome] };
+}
 
 const matchers = new Map(prompts.map(prompt => [prompt.id, buildRecognizer(prompt.answers)]));
 const answerByPrompt = new Map(prompts.map(prompt => [prompt.id, new Map(prompt.answers.map(answer => [answer.id, answer]))]));
@@ -85,10 +94,11 @@ export function dailyRound(day: string) {
 
   const dayOfWeek = (serial - expandedStart) % 7;
   const sunday = serial - dayOfWeek;
+  const roster = sunday >= expandedStart + 7 ? prompts : expandedRoster;
   const used = new Set<string>();
   let round: string[] = [];
   for (let i = 0; i <= dayOfWeek; i++) {
-    round = balancedRound(expandedRoster.filter(prompt => !used.has(prompt.id)), seeded((sunday + i) ^ 0x44455054));
+    round = balancedRound(roster.filter(prompt => !used.has(prompt.id)), seeded((sunday + i) ^ 0x44455054));
     round.forEach(id => used.add(id));
   }
   return round;

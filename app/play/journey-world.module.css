@@ -1,0 +1,31 @@
+.world { position: relative; isolation: isolate; overflow: hidden; min-height: 330px; background: linear-gradient(180deg, var(--sky) 20%, var(--horizon) 85%); color: #edf6f7; border-radius: 19px 19px 0 0; }
+.art { position: absolute; inset: 0; color: var(--signal); animation: arrival .52s ease-out both; }
+.landscape { width: 100%; height: 100%; display: block; }
+.world::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, #0c152470, transparent 36%, transparent 76%, #111820a0); }
+.worldHud { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 24px 30px; text-shadow: 0 1px 9px #0b1428; }
+.zone { font-size: 11px; letter-spacing: .11em; font-weight: 700; text-transform: uppercase; color: #e0e9eb; }
+.worldHud h2 { margin: 3px 0 0; font-size: clamp(24px, 4.6vw, 37px); line-height: 1.05; letter-spacing: -.04em; font-weight: 670; }
+.depth { display: grid; justify-items: end; gap: 1px; font-variant-numeric: tabular-nums; }
+.depth strong { font-size: clamp(26px, 5vw, 36px); color: var(--signal); line-height: 1; }
+.depth span { font-size: 12px; font-weight: 650; color: #e9eff2; }
+.avatar { position: absolute; z-index: 1; left: var(--position); top: 61%; transform: translate(-50%, -25%); transition: left .74s cubic-bezier(.15,.8,.25,1); width: 61px; color: var(--signal); }
+.robot { display: block; width: 100%; filter: drop-shadow(0 6px 5px #0b172a90); }
+.route { position: absolute; z-index: 1; inset: auto 30px 13px; }
+.line { position: relative; width: 100%; height: 3px; background: #a6c2cf6b; }
+.line span { position: absolute; left: 0; height: 100%; width: var(--route); background: var(--signal); transition: width .75s ease-out; }
+.line i { position: absolute; width: 7px; height: 7px; top: -2px; border-radius: 50%; background: #a6bfca; }
+.line i[data-reached='true'] { background: var(--signal); }
+.route p { margin: 6px 0 0; font-size: 12px; font-weight: 570; color: #e3ecf1; text-shadow: 0 1px 5px #0b1428; }
+@keyframes arrival { from { opacity: .15; transform: scale(1.035); } }
+@media (max-width: 570px) {
+  .world { min-height: 202px; border-radius: 13px 13px 0 0; }
+  .worldHud { padding: 13px 15px; }
+  .worldHud h2 { font-size: 24px; }
+  .zone { font-size: 10px; }
+  .avatar { width: 46px; top: 58%; }
+  .route { inset: auto 15px 9px; }
+  .route p { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art, .avatar, .line span { animation: none; transition: none; }
+}

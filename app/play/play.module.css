@@ -69,7 +69,6 @@
 .promptHint { margin-top: 8px; max-width: 54ch; font-size: 15px; line-height: 1.45; }
 .start, .results { text-align: center; }
 .start { display: grid; justify-items: center; gap: 13px; padding: 42px 24px 33px; }
-.startIcon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; color: var(--cyan); background: #213744; border: 1px solid #3c5660; margin-bottom: 3px; }
 .start p { max-width: 36ch; font-size: 16px; }
 .start button { margin-top: 8px; }
 .start small { color: var(--muted); font-size: 13px; }
@@ -174,4 +173,43 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shell *, .shell *::before, .shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Keep the voyage and the controls on one game board. */
+.header { width: min(1040px, calc(100% - 48px)); min-height: 63px; }
+.main { width: min(940px, calc(100% - 40px)); padding-top: 19px; }
+.modeBar { margin-bottom: 12px; }
+.game { background: #151f2a; border-color: #354858; }
+.progressBar { padding: 7px 30px 0; }
+.progressLabel { min-height: 42px; align-items: center; }
+.progressLabel > :first-child { flex: 1; }
+.track { margin-top: 3px; }
+.stage { padding-top: 19px; }
+.stage h2 { font-size: clamp(27px, 4vw, 38px); }
+.promptHint { max-width: 65ch; }
+.start { padding: 20px 24px 24px; gap: 8px; }
+.start p { max-width: 46ch; }
+.form { margin-top: 15px; }
+.clock { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; color: #c0e5ee; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clock button { height: 44px; min-width: 38px; display: grid; place-items: center; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 8px; }
+.clock button:hover { border-color: #557280; background: #1d3440; }
+.clock[data-low='true'] { color: #ffd0a2; }
+.arrival { color: #c2e8ea; font-size: 13px; margin: -4px 0 12px; }
+.revealActions { display: flex; gap: 13px; flex-wrap: wrap; align-items: center; }
+.report { display: inline-flex; align-items: center; min-height: 44px; color: #bcdbe5; font-size: 13px; text-underline-offset: 3px; }
+.report:hover { color: #f0f7f9; }
+.review { max-width: 630px; margin-inline: auto; }
+@media (max-width: 570px) {
+  .header { width: calc(100% - 24px); min-height: 56px; }
+  .main { width: calc(100% - 22px); padding-top: 8px; }
+  .modeBar { margin-bottom: 8px; }
+  .progressBar { padding: 4px 13px 0; }
+  .progressLabel { gap: 3px; }
+  .progressLabel > :first-child { font-size: 12px; }
+  .stage { padding: 13px 13px 10px; }
+  .stage h2 { font-size: clamp(23px, 6.7vw, 33px); }
+  .start { padding: 15px 13px 19px; }
+  .form { margin-top: 10px; }
+  .promptHint { font-size: 14px; }
+  .revealActions { gap: 0; }
 }

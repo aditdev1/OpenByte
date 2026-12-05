@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, CalendarBlank, ChartBar, Infinity as InfinityIcon,
-  Question, SpeakerHigh, SpeakerSlash, Stack, X } from '@phosphor-icons/react';
+  Question, SpeakerHigh, SpeakerSlash, Stack, Timer, X } from '@phosphor-icons/react';
 import { ranks } from '../../lib/bytedepth/ranks';
-import { bank, dailyRound, dayKey, matchedAnswer, MAX_SCORE, nextDaily, ROUND_SIZE,
+import { appendOutcome, bank, clearDeadline, dailyRound, dayKey, matchedAnswer, MAX_SCORE, nextDaily, ROUND_SIZE,
   roundScore, shareResult, submitAnswer, unlimitedRound, type Mode } from '../../lib/bytedepth/game';
 import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordUnlimited, STORAGE_KEY, UNLIMITED_HISTORY_SIZE,
   type Progress } from '../../lib/bytedepth/storage';
+import { journeyPosition, QUESTION_SECONDS, remainingSeconds, reportLink } from '../../lib/bytedepth/journey';
+import { JourneyWorld } from './journey-world';
 import styles from './play.module.css';
 
 const groupLabels = { software: 'Software', systems: 'Devices & systems', methods: 'Problem solving' };
@@ -64,6 +66,10 @@ export function ByteDepth() {
   const outcome = feedback === null ? undefined : round?.answers[feedback];
   const answer = prompt ? matchedAnswer(prompt.id, outcome) : undefined;
   const rank = answer ? ranks[answer.rank] : undefined;
+  const points = round ? roundScore(round) : 0;
+  const location = journeyPosition(points);
+  const entered = rank && journeyPosition(points - rank.points).world.id !== location.world.id;
+  const seconds = progress.timed && round?.deadline && now !== null ? remainingSeconds(round.deadline, now) : QUESTION_SECONDS;
   const stats = useMemo(() => day ? personalStats(progress, day) : null, [day, progress]);
 
   useEffect(() => {
@@ -123,6 +129,30 @@ export function ByteDepth() {
     setProgress(updated);
   }
 
+  function toggleTimer() {
+    commit(value => value.timed ? {
+      ...value, timed: false,
+      daily: Object.fromEntries(Object.entries(value.daily).map(([date, saved]) => [date, clearDeadline(saved)])),
+      unlimited: value.unlimited ? clearDeadline(value.unlimited) : null,
+    } : { ...value, timed: true });
+  }
+
+  useEffect(() => {
+    if (now === null || !progress.timed || !round || !prompt || feedback !== null || outcome || round.deadline) return;
+    const deadline = Date.now() + QUESTION_SECONDS * 1000;
+    commit(value => {
+      const saved = mode === 'daily' ? value.daily[day] : value.unlimited;
+      if (!value.timed || !saved || saved.deadline || saved.answers.length !== index ||
+        saved.ids.some((id, i) => id !== round.ids[i])) return value;
+      const timed = { ...saved, deadline };
+      return mode === 'daily' ? { ...value, daily: { ...value.daily, [day]: timed } } : { ...value, unlimited: timed };
+    });
+  }, [Boolean(now), progress.timed, roundIdentity, round?.deadline, prompt?.id, feedback, outcome, index, mode, day]);
+
+  useEffect(() => {
+    if (progress.timed && round?.deadline && prompt && !outcome && seconds === 0) submit('timeout');
+  }, [seconds, prompt?.id, progress.timed, round?.deadline, outcome]);
+
   function sound(rank?: number) {
     if (!progress.sound) return;
     try {
@@ -165,22 +195,25 @@ export function ByteDepth() {
     requestAnimationFrame(() => input.current?.focus());
   }
 
-  function submit(skip = false) {
-    if (!round || !prompt || outcome || (!skip && !guess.trim())) return;
+  function submit(action: 'answer' | 'skip' | 'timeout' = 'answer') {
+    if (!round || !prompt || outcome || (action === 'answer' && !guess.trim())) return;
     const current = Date.now();
     const currentDay = dayKey(current);
     if (currentDay !== day && (mode === 'daily' || round.ids.some(id => dailyRound(currentDay).includes(id)))) {
       setNow(current);
       return;
     }
-    const submitted = submitAnswer(prompt.id, skip ? '' : guess);
+    let submitted = submitAnswer(prompt.id, action === 'answer' ? guess : '');
     let recorded = false;
     commit(value => {
       const saved = mode === 'daily' ? value.daily[day] : value.unlimited;
       if (!saved || saved.ids.some((id, i) => id !== round.ids[i]) || saved.answers.length !== index) return value;
+      const expired = value.timed && saved.deadline !== undefined && saved.deadline <= current;
+      if (action === 'timeout' && !expired) return value;
+      if (expired) submitted = { mark: 'timeout', guess: '' };
       recorded = true;
       if (mode === 'unlimited') return recordUnlimited(value, saved, submitted);
-      return { ...value, daily: { ...value.daily, [day]: { ...saved, answers: [...saved.answers, submitted] } } };
+      return { ...value, daily: { ...value.daily, [day]: appendOutcome(saved, submitted) } };
     });
     if (!recorded) return;
     setFeedback(index);
@@ -230,9 +263,18 @@ export function ByteDepth() {
           {mode === 'daily' && <div className={styles.countdown}><span>Daily resets in</span><span>{now === null ? '––:––:––' : nextDaily(now)}</span></div>}
         </div>
         <section className={styles.game} aria-label="Current round">
+          <JourneyWorld points={points} landing={!round} />
           {round && !complete && <div className={styles.progressBar}>
-            <div className={styles.progressLabel}><span>{`Question ${index + 1} of ${ROUND_SIZE}`}</span>
-              <span className={styles.score} aria-label="Round score"><span className={styles.scoreLabel}>Score</span><strong><Score value={roundScore(round)} /></strong><span> / {MAX_SCORE} pts</span></span></div>
+            <div className={styles.progressLabel}>
+              <span>{`Question ${index + 1} of ${ROUND_SIZE}`}</span>
+              <span className={styles.score} aria-label="Round score"><span className={styles.scoreLabel}>Score</span><strong><Score value={points} /></strong><span> / {MAX_SCORE} pts</span></span>
+              <span className={styles.clock} data-low={!outcome && progress.timed && seconds <= 10}>
+                <button type="button" aria-label="Question timer" title={progress.timed ? 'Turn off question timer' : 'Turn on question timer'} aria-pressed={progress.timed} onClick={toggleTimer}>
+                  <Timer size={17} aria-hidden="true" />
+                </button>
+                {progress.timed ? <span role="timer" aria-label="Seconds left">{outcome ? '—' : `${seconds}s`}</span> : <span>Untimed</span>}
+              </span>
+            </div>
             <ol className={styles.track} aria-label="Round progress">{round.ids.map((id, i) => {
               const done = round.answers[i];
               const item = matchedAnswer(id, done);
@@ -243,9 +285,8 @@ export function ByteDepth() {
           </div>}
 
           {!round ? <div className={`${styles.stage} ${styles.start}`}>
-            <div className={styles.startIcon} aria-hidden="true">{mode === 'daily' ? <CalendarBlank size={29} weight="duotone" /> : <InfinityIcon size={31} />}</div>
-            <h2>{mode === 'daily' ? 'Today’s challenge' : 'Unlimited play'}</h2>
-            <p>{mode === 'daily' ? 'Name one thing for each of seven tech questions. Everyday answers count and rare ones score more.'
+            <h2>{mode === 'daily' ? 'Ready to go deeper?' : 'Unlimited expedition'}</h2>
+            <p>{mode === 'daily' ? 'Seven tech questions. Each answer moves your explorer farther into the world.'
               : retired ? 'A new Daily has arrived. Start a fresh round with a different set of prompts.'
               : 'Play a fresh set of seven prompts, separate from today’s Daily.'}</p>
             <button type="button" className={styles.primary} disabled={now === null} onClick={() => start(mode)}>{mode === 'daily' ? 'Play Daily' : 'Start round'} <ArrowRight size={18} aria-hidden="true" /></button>
@@ -253,7 +294,7 @@ export function ByteDepth() {
           </div> : complete ? <div className={`${styles.stage} ${styles.results}`}>
             <h2 ref={results} tabIndex={-1}>Round complete</h2>
             <p className={styles.finalScore}>{roundScore(round)} <span>/ {MAX_SCORE}</span></p>
-            <p>{round.answers.filter(item => item.answerId).length} of {ROUND_SIZE} answers recognized</p>
+            <p>Reached <strong>{location.world.name}</strong> · {round.answers.filter(item => item.answerId).length} of {ROUND_SIZE} answers recognized</p>
             <div className={styles.resultTiles} aria-label="Answer rarities">{round.answers.map((item, i) => {
               const found = matchedAnswer(round.ids[i], item);
               return <span key={round.ids[i]} style={found ? rankStyle(found.rank) : undefined}
@@ -269,7 +310,7 @@ export function ByteDepth() {
               const attempt = round.answers[i];
               const found = matchedAnswer(id, attempt);
               const sample = found ?? item.answers.find(candidate => candidate.rank === 0) ?? item.answers[0];
-              return <li key={id}><strong>{item.title}</strong><p>{found ? `${found.answer} · ${ranks[found.rank].name} · ${ranks[found.rank].points} pts` : `${attempt.mark === 'skipped' ? 'Skipped' : `“${attempt.guess}” wasn’t recognized`} · Example: ${sample.answer}`}</p><p>{sample.explanation} <a href={sample.source ?? item.source}>Reference</a></p></li>;
+              return <li key={id}><strong>{item.title}</strong><p>{found ? `${found.answer} · ${ranks[found.rank].name} · ${ranks[found.rank].points} pts` : `${attempt.mark === 'skipped' ? 'Skipped' : attempt.mark === 'timeout' ? 'Time’s up' : `“${attempt.guess}” wasn’t recognized`} · Example: ${sample.answer}`}</p><p>{sample.explanation} <a href={sample.source ?? item.source}>Reference</a></p></li>;
             })}</ol></details>
           </div> : prompt && <div className={styles.stage} key={prompt.id}>
             <p className={styles.category}>{groupLabels[prompt.group]}</p>
@@ -277,18 +318,22 @@ export function ByteDepth() {
             {!outcome && <p id="prompt-hint" className={styles.promptHint}>{prompt.hint}</p>}
             {outcome ? <>
               <div className={`${styles.reveal} ${answer ? styles[`rank${answer.rank}`] : ''}`} style={answer ? rankStyle(answer.rank) : undefined} role="status">
-                <div className={styles.revealBadge}><span aria-hidden="true" className={styles.rankGlyph}>{rank?.icon ?? '–'}</span><strong>{rank?.name ?? (outcome.mark === 'skipped' ? 'Skipped' : 'Answer not recognized')}</strong><b>{rank ? `+${rank.points}` : '0'} pts</b></div>
+                <div className={styles.revealBadge}><span aria-hidden="true" className={styles.rankGlyph}>{rank?.icon ?? '–'}</span><strong>{rank?.name ?? (outcome.mark === 'skipped' ? 'Skipped' : outcome.mark === 'timeout' ? 'Time’s up' : 'Answer not recognized')}</strong><b>{rank ? `+${rank.points}` : '0'} pts</b></div>
                 {answer ? <><h3>{answer.answer}</h3>{outcome.mark === 'corrected' && <p className={styles.corrected}>Spelling corrected from “{outcome.guess}”.</p>}<p>{answer.explanation} <a href={answer.source ?? prompt.source}>Reference</a></p></>
-                  : example && <><p>{outcome.mark === 'skipped' ? 'Here’s one answer you could give.' : `“${outcome.guess}” isn’t in our answer list for this prompt.`}</p><p><strong>Example: {example.answer}.</strong> {example.explanation} <a href={example.source ?? prompt.source}>Reference</a></p></>}
+                  : example && <><p>{outcome.mark === 'skipped' || outcome.mark === 'timeout' ? 'Here’s one answer you could give.' : `“${outcome.guess}” isn’t in our answer list for this prompt.`}</p><p><strong>Example: {example.answer}.</strong> {example.explanation} <a href={example.source ?? prompt.source}>Reference</a></p></>}
               </div>
-              <button ref={next} className={`${styles.primary} ${styles.next}`} type="button" onClick={advance}>{index + 1 === ROUND_SIZE ? 'See results' : 'Next prompt'} <ArrowRight size={18} aria-hidden="true" /></button>
+              {entered && <p className={styles.arrival}>Arrived at <strong>{location.world.name}</strong></p>}
+              <div className={styles.revealActions}>
+                <button ref={next} className={`${styles.primary} ${styles.next}`} type="button" onClick={advance}>{index + 1 === ROUND_SIZE ? 'See results' : 'Next prompt'} <ArrowRight size={18} aria-hidden="true" /></button>
+                {outcome.mark === 'missed' && <a className={styles.report} href={reportLink(prompt.title, outcome.guess)}>Suggest this answer by email</a>}
+              </div>
             </> : <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
               <label className={styles.srOnly} htmlFor="byte-answer">Your answer</label>
               <div className={styles.answerRow}>
                 <input ref={input} id="byte-answer" value={guess} onChange={event => setGuess(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt prompt-hint" />
                 <button className={styles.primary} type="submit" disabled={!guess.trim()}>Submit <ArrowRight size={17} aria-hidden="true" /></button>
               </div>
-              <button className={styles.quiet} type="button" onClick={() => submit(true)}>Skip prompt</button>
+              <button className={styles.quiet} type="button" onClick={() => submit('skip')}>Skip prompt</button>
             </form>}
           </div>}
         </section>
@@ -299,7 +344,7 @@ export function ByteDepth() {
           <div className={styles.dialogHead}><h2 id="byte-dialog-title" ref={dialogTitle} tabIndex={-1}>{panel === 'help' ? 'How to play' : 'Your statistics'}</h2><button type="button" aria-label="Close" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
           {panel === 'help' ? <>
             <p>Give one answer to each of seven prompts. Common answers count. Rarer answers earn more, up to 700 points in either mode.</p>
-            <ul><li>Submit once per prompt to reveal your answer’s score and learn about your answer.</li><li>Known aliases and close, unambiguous spellings count. Some valid answers may still be missing.</li><li>Daily resets at midnight UTC. Finish consecutive Daily rounds to build a streak.</li></ul>
+            <ul><li>Submit once per prompt to reveal your answer’s score and learn about your answer.</li><li>Known aliases and close, unambiguous spellings count. Some valid answers may still be missing.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight UTC. Finish consecutive Daily rounds to build a streak.</li></ul>
             <h3>Answer rarities</h3>
             <ol className={styles.rarityList}>{ranks.map((item, i) => <li key={item.name} style={rankStyle(i)}><span aria-hidden="true">{item.icon}</span> {item.name} <b>{item.points} pts</b></li>)}</ol>
           </> : stats && <>

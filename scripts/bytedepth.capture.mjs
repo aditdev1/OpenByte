@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bank, dailyRound, matchedAnswer, submitAnswer } from '../lib/bytedepth/game.ts';
+import { environments } from '../lib/bytedepth/journey.ts';
 import { ranks } from '../lib/bytedepth/ranks.ts';
 
 const require = createRequire(`${process.env.BYTEDEPTH_QA_MODULES ?? process.cwd()}/package.json`);
@@ -20,7 +21,7 @@ async function makePage(options = {}) {
   const context = await browser.newContext({ viewport: view, ...options });
   await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
   const page = await context.newPage();
-  await page.clock.setFixedTime(fixed);
+  await page.clock.install({ time: fixed });
   return { page, context };
 }
 
@@ -44,32 +45,31 @@ try {
   await pause(1000);
   await play.click();
   const ids = dailyRound(day);
-  const guesses = ['Apple Calendar', 'ISBN', 'Hash lookup', 'Unpair device', 'Property-based testing', 'BRL-CAD', 'banana'];
+  const world = page.getByRole('region', { name: 'Expedition world' });
   for (const [index, id] of ids.entries()) {
+    const prompt = bank.get(id);
     const input = getInput(page);
-    await page.getByRole('heading', { name: bank.get(id).title }).waitFor();
-    if (index === 0) await shot(page, '02-daily.png');
-    await pause(1000);
-    await input.pressSequentially(guesses[index], { delay: 62 });
-    await pause(320);
-    await page.getByRole('button', { name: 'Submit', exact: true }).click();
-    const revealed = getReveal(page);
-    if (index < ranks.length) {
-      const rank = ranks[index];
-      const found = matchedAnswer(id, submitAnswer(id, guesses[index]));
-      assert.equal(found?.rank, index);
-      await revealed.getByText(rank.name, { exact: true }).waitFor();
-      await revealed.getByText(`+${rank.points} pts`, { exact: true }).waitFor();
-      await shot(page, `reveal-${index + 1}-${rank.name.toLowerCase()}.png`);
-    } else {
-      await revealed.getByText('Answer not recognized', { exact: true }).waitFor();
-      await shot(page, '04-incorrect.png');
+    await page.getByRole('heading', { name: prompt.title }).waitFor();
+    if (index === 0) {
+      await shot(page, '02-daily.png');
+      await shot(page, 'world-1-launch.png');
     }
-    await pause(1550);
+    await pause(850);
+    const guess = prompt.answers.find(answer => answer.rank === 5).answer;
+    await input.pressSequentially(guess, { delay: 66 });
+    await page.getByRole('button', { name: 'Submit', exact: true }).click();
+    await getReveal(page).getByText('Singularity', { exact: true }).waitFor();
+    await getReveal(page).getByText('+100 pts', { exact: true }).waitFor();
+    if (index < environments.length - 1) {
+      const sector = environments[index + 1];
+      await world.getByRole('heading', { name: sector.name }).waitFor();
+      await shot(page, `world-${index + 2}-${sector.id}.png`);
+    }
+    await pause(1750);
     await page.getByRole('button', { name: index === ids.length - 1 ? 'See results' : 'Next prompt' }).click();
   }
   await page.getByRole('heading', { name: 'Round complete' }).waitFor();
-  await page.getByText('300 / 700', { exact: true }).waitFor();
+  await page.getByText('700 / 700', { exact: true }).waitFor();
   await shot(page, '05-results.png');
   await pause(2350);
   await page.getByRole('button', { name: 'Statistics' }).click();
@@ -79,6 +79,29 @@ try {
   const video = page.video();
   await context.close();
   await video.saveAs(join(directory, 'gameplay-real-time.webm'));
+
+  const rarities = await makePage();
+  await rarities.page.goto(base + '/play/');
+  await rarities.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
+  const guesses = ['Apple Calendar', 'ISBN', 'Hash lookup', 'Unpair device', 'Property-based testing', 'BRL-CAD', 'banana'];
+  for (const [index, id] of ids.entries()) {
+    await getInput(rarities.page).fill(guesses[index]);
+    await getInput(rarities.page).press('Enter');
+    const revealed = getReveal(rarities.page);
+    if (index < ranks.length) {
+      const rank = ranks[index];
+      const found = matchedAnswer(id, submitAnswer(id, guesses[index]));
+      assert.equal(found?.rank, index);
+      await revealed.getByText(rank.name, { exact: true }).waitFor();
+      await revealed.getByText(`+${rank.points} pts`, { exact: true }).waitFor();
+      await shot(rarities.page, `reveal-${index + 1}-${rank.name.toLowerCase()}.png`);
+      await rarities.page.getByRole('button', { name: 'Next prompt' }).click();
+    } else {
+      await revealed.getByText('Answer not recognized', { exact: true }).waitFor();
+      await shot(rarities.page, '04-incorrect.png');
+    }
+  }
+  await rarities.context.close();
 
   const side = await makePage();
   await side.page.goto(base + '/play/');
@@ -105,7 +128,7 @@ try {
   await getInput(mobile.page).blur();
   await shot(mobile.page, '08-mobile.png');
   await mobile.context.close();
-  console.log('Captured all six ranks, correct and incorrect answers, autocorrect, both modes, results, statistics, mobile, and a complete 300-point Daily round.');
+  console.log('Captured all six ranks, correct and incorrect answers, autocorrect, both modes, results, statistics, mobile, and a complete 700-point Daily round across all seven sectors.');
 } finally {
   await browser.close();
 }
