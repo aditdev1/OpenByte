@@ -9,8 +9,10 @@ import { HandHeart } from "@phosphor-icons/react/dist/csr/HandHeart";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import styles from "../app/page.module.css";
+import { HackathonBanner } from "./hackathon-banner";
 
 const navigation = [
+  { label: "OpenByte Hacks", href: "/hackathon/" },
   { label: "Our programs", href: "#programs" },
   { label: "Meet the team", href: "#team" },
   { label: "Get in touch", href: "#contact" },
@@ -106,6 +108,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
         </nav>
       </header>
       <main id="main-content" tabIndex={-1}>
+        <HackathonBanner />
         <section className={styles.hero} aria-labelledby="hero-title" data-hero-scene>
           <picture className={styles.photograph} ref={photoRef}>
             <source media="(max-width: 640px)" type="image/webp"
