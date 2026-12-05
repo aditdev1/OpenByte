@@ -11,6 +11,7 @@ import { X } from "@phosphor-icons/react/dist/csr/X";
 import styles from "../app/page.module.css";
 
 const navigation = [
+  { label: "Play", href: "/play/" },
   { label: "Our programs", href: "#programs" },
   { label: "Meet the team", href: "#team" },
   { label: "Get in touch", href: "#contact" },
