@@ -7,7 +7,7 @@ import s from "./hackathon.module.css";
 
 const title = "OpenByte Hacks 2027 | Free Student Hackathon";
 const description = "Join OpenByte on January 9, 2027, at Stone Bridge High School in Ashburn, Virginia for a free, beginner-friendly hackathon for grades 7–12.";
-const image = "/media/openbyte-workshops/workshop-mentoring-wide.webp";
+const image = "/media/openbyte-workshops/workshop-coding.webp";
 
 export const metadata: Metadata = {
   title, description, alternates: { canonical: "/hackathon/" },
@@ -50,10 +50,10 @@ export default function Hackathon() {
             <p className={s.note}>Space is limited. Registration is confirmed by email.</p>
           </div>
           <figure className={s.heroPhoto}>
-            <img src="/media/openbyte-workshops/workshop-mentoring-wide.webp"
-              width={1280} height={720} fetchPriority="high" decoding="async"
-              alt="Students collaborating on electronics projects during a previous OpenByte workshop" />
-            <figcaption>Hands-on learning at a previous OpenByte workshop.</figcaption>
+            <img src="/media/openbyte-workshops/workshop-coding.webp"
+              width={640} height={853} fetchPriority="high" decoding="async"
+              alt="A student programming an Arduino project on a laptop at a previous OpenByte workshop" />
+            <figcaption>Writing code at a previous OpenByte workshop.</figcaption>
           </figure>
         </section>
 

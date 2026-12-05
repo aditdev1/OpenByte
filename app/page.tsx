@@ -12,10 +12,10 @@ export default function Home() {
   return (
     <>
       <link rel="preload" as="image" type="image/webp"
-        href="/media/openbyte-workshops/workshop-mentoring.webp"
+        href="/media/student-project-800.webp"
         media="(max-width: 640px)" fetchPriority="high" />
       <link rel="preload" as="image" type="image/webp"
-        href="/media/openbyte-workshops/workshop-mentoring-wide.webp"
+        href="/media/student-project-1200.webp"
         media="(min-width: 641px)" fetchPriority="high" />
       <StickyBar />
       <HomeHero footer={<HomeFooter />}>
