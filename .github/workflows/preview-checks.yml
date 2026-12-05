@@ -3,15 +3,13 @@ name: Website preview checks
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [feature/openbyte-hacks-2027]
 
 permissions:
   contents: read
 
 jobs:
   preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +29,7 @@ jobs:
         run: |
           mkdir -p preview-checks
           python3 -m http.server 4173 --directory out >/tmp/openbyte-preview.log 2>&1 &
+          for i in {1..20}; do curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
           import assert from 'node:assert/strict';
