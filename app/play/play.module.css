@@ -173,3 +173,25 @@
 @media (prefers-reduced-motion: reduce) {
   .shell *, .shell *::before, .shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.launchAction { display: grid; justify-items: center; gap: 4px; }
+.destination { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; margin-bottom: 3px; }
+.destination strong { color: var(--parchment); }
+.destination span { padding-left: 9px; border-left: 1px solid var(--frame); font-size: 12px; }
+.main[data-complete='true'] .game { padding-top: clamp(190px, 27svh, 280px); }
+.clock [role='timer'] { min-width: 29px; text-align: right; }
+.reveal { position: relative; overflow: hidden; }
+.rank4::after, .rank5::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--rank) 13%, transparent) 47%, transparent 61%); animation: revealSweep .69s ease-out both; }
+@keyframes revealSweep { from { transform: translateX(-65%); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(62%); opacity: 0; } }
+@media (min-width: 621px) {
+  .start { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; text-align: left; gap: 6px 20px; padding: 21px 24px 23px; }
+  .start h2, .start p { grid-column: 1; }
+  .launchAction { grid-column: 2; grid-row: 1 / span 2; min-width: 130px; }
+}
+@media (max-width: 620px) {
+  .game { padding-top: clamp(163px, 29svh, 244px); }
+  .reveal h3 { font-size: 20px; }
+  .revealBadge b { font-size: 14px; }
+  .header .tools button { min-width: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { .rank4::after, .rank5::after { display: none; } }

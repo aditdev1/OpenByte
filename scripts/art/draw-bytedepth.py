@@ -39,13 +39,13 @@ class Plate:
     def save(self, name):
         if name.endswith(('-bg', '-fg')):
             pixels = self.im.load()
-            # A two-pixel brush breaks large solid fills without smearing edges.
+            # Sparse dither on the plates preserves broad color and crisp edges.
             for y in range(0, H-1, 2):
                 for x in range(0, W-2, 2):
                     color = pixels[x, y]
-                    if not color[3] or self.rng.random() > .33:
+                    if not color[3] or self.rng.random() > (.14 if name.endswith('-fg') else .065):
                         continue
-                    value = self.rng.choice((-11, -7, -4, 5, 8, 12))
+                    value = self.rng.choice((-6, -4, -3, 3, 4, 6))
                     tint = tuple(max(0, min(255, channel + value)) for channel in color[:3]) + (color[3],)
                     for dx,dy in [(0,0), (1,0), (0,1)]:
                         if pixels[x+dx, y+dy] == color:
@@ -91,6 +91,24 @@ def roof(p, x,y,w,h, front, side, top):
     p.poly([(x,y),(x+6,y-5),(x+w+6,y-5),(x+w,y)],top)
     p.rect(x,y,w,h,front)
     p.poly([(x+w,y),(x+w+6,y-5),(x+w+6,y+h-5),(x+w,y+h)],side)
+
+
+def panel(p, x, y, w, h, accent='#c3ad87'):
+    """A recessed instrument bezel with a CRT trace and inset fasteners."""
+    p.rect(x, y, w, h, '#252934')
+    p.line([(x, y+h-1), (x, y), (x+w-1, y)], '#77727d')
+    p.rect(x+3, y+3, w-6, h-10, '#182c39')
+    cy = y+(h-10)//2+3
+    p.line([(x+5,cy),(x+10,cy),(x+13,cy-3),(x+17,cy+3),(x+21,cy),(x+w-6,cy)], accent)
+    for dx in range(4,w-4,7): p.rect(x+dx,y+h-5,2,2,accent if dx==4 else '#746f73')
+    for u in (x+1, x+w-2): p.rect(u,y+1,1,1,'#ac9b88')
+
+
+def rack_cable(p, x, y, tones):
+    for i, color in enumerate(tones):
+        p.line([(x+i*3,y),(x+i*3,y+14),(x+9+i*3,y+23),(x+23+i*3,y+23),(x+31+i*3,y+16)],color)
+    p.rect(x-1,y+3,3*len(tones)+1,2,'#687081')
+    p.rect(x+19,y+22,2,4,'#808092')
 
 
 def launch():
@@ -142,6 +160,14 @@ def launch():
     for x,y in [(6,274),(79,287),(123,299),(274,294),(398,307),(505,300)]:
         beam(f,x,y,28,5,'#7e785d','#d6a672','#223039')
     f.speck((0,309,W,9),['#4c5960','#39434a','#69716d'],95,4)
+    # Telemetry dish, feed horn and bearing on the gantry.
+    x, y = 83, 172
+    beam(f, x+10, y+14, 7, 47, '#4d6268', '#959894', '#252e39')
+    f.poly([(x-16,y-10),(x-5,y+3),(x+7,y+10),(x+18,y+10),(x+28,y+3),(x+34,y-5),(x+16,y+17),(x+1,y+17)], '#82908c')
+    f.line([(x-16,y-10),(x-4,y+1),(x+9,y+7),(x+24,y+4),(x+34,y-5)], '#bda88a',2)
+    f.line([(x+5,y+15),(x+14,y-14),(x+22,y-11)], '#8f9690', 2)
+    f.rect(x+20,y-13,6,4,'#d5ac77')
+    panel(f, 406, 204, 32, 23)
     f.save('launch-fg')
 
 
@@ -172,6 +198,11 @@ def copper():
     for x in range(0,W,19): f.line([(x,265),(x+8,270),(x+16,264)],'#96705b')
     for x,y in [(81,212),(116,224),(397,200),(439,215),(477,174),(24,136)]:
         f.rect(x-2,y-2,10,7,'#6a4d45'); f.rect(x,y,6,3,'#f4c477')
+    # Patch leads run into the fabric of the district, beside the railway block signal.
+    panel(f, 22, 208, 31, 25, '#ddb68c')
+    rack_cable(f, 55, 191, ['#713e48','#cb8660','#e2ae6b','#82727a'])
+    beam(f, 308, 211, 3, 44, '#74565a','#a37a72','#242531')
+    f.rect(303,209,12,19,'#332632'); f.rect(305,212,8,5,'#cf644f'); f.rect(305,220,8,4,'#745058')
     f.save('copper-fg')
 
 
@@ -216,6 +247,12 @@ def crystal():
         f.line([(x,y),(x+14,y+5),(x+27,y+2),(x+42,y+11)],'#685574',2)
         f.line([(x+13,y+5),(x+7,y+16),(x+13,y+24)],'#584764')
         f.rect(x+20,y+1,2,2,'#b384a1')
+    # Logging terminal and a sealed quartz resonator next to the mine track.
+    panel(f, 63, 212, 36, 24, '#bcb1de')
+    rack_cable(f, 78, 234, ['#aaa0c4','#8b7898','#cda8b2'])
+    beam(f, 392, 224, 33, 10, '#6a5c7d','#968ba8','#28243c')
+    f.poly([(397,222),(403,211),(410,215),(416,223)],'#b6a5c5')
+    f.line([(397,222),(403,211),(406,217)],'#f5d8e8')
     f.save('crystal-fg')
 
 
@@ -251,6 +288,10 @@ def relay():
     for y in range(258,320,4):
         for x in [161,183,221,272,303,340,373]:
             x+=f.rng.randrange(-12,10); f.rect(x,y,f.rng.randrange(4,13),1,f.rng.choice(['#628a83','#537d78','#355d64']))
+    panel(f, 420, 220, 32, 23, '#a9d4b3')
+    for i, color in enumerate(['#518f90','#78adab','#a7c7af','#c1cdab']):
+        f.line([(512,208+i*3),(476,208+i*3),(465,196+i*3),(435,196+i*3),(420,209+i*3)],color,2)
+    for x in [442,476,494]: f.rect(x,208,2,10,'#546761')
     f.save('relay-fg')
 
 
@@ -290,6 +331,10 @@ def orbit():
     f.poly([(0,303),(82,280),(122,293),(231,287),(288,311),(353,285),(447,283),(512,271),(512,320),(0,320)],'#20273f')
     f.line([(0,302),(82,280),(122,293),(231,287),(288,311),(353,285),(447,283),(512,271)],'#555970',2)
     f.speck((0,310,W,10),['#4b526c','#373b54','#675b68'],150,4)
+    panel(f, 383, 240, 31, 22, '#a7bbd9')
+    f.line([(7,238),(21,220),(21,193),(37,176)], '#8394ad',2)
+    f.line([(6,182),(22,206),(39,199),(42,180)], '#bab3bb', 2)
+    f.rect(34,173,5,6,'#d2b49a')
     f.save('orbit-fg')
 
 
@@ -317,6 +362,14 @@ def archive():
     beam(f,343,273,169,10,'#725469','#b28791','#292134')
     for x in [12,48,84,122,379,419,458,498]: beam(f,x,280,6,40,'#674c62','#ab7a85','#272032')
     for y in range(290,320,6): f.speck((0,y,W,2),['#685168','#574054','#997084'],42,5)
+    # A tape transport with two reels, tension guides and a read head.
+    roof(f, 126, 204, 73, 42, '#3c2a42', '#272432', '#866978')
+    for x in (147, 181):
+        f.ellipse((x-13,210,x+11,234),'#615069','#a38085')
+        f.ellipse((x-5,217,x+4,225),'#332a43','#bb9490')
+        f.rect(x-1,220,2,2,'#dbc2a0')
+    f.line([(136,226),(145,240),(162,240),(172,230),(185,230),(192,220)],'#c6987d')
+    f.rect(157,237,9,5,'#82747e')
     f.save('archive-fg')
 
 
@@ -355,6 +408,13 @@ def core():
         y=274+x%11
         f.rect(x,y,14,9,'#b6855f'); f.rect(x+2,y+2,10,3,'#ecc48a')
     for x in range(177,347,12): f.rect(x,302,7,3,'#a66b54')
+    # Copper heat pipes and fin stacks conduct waste heat out from the chamber.
+    for x,y in [(70,211),(420,215)]:
+        for i in range(7):
+            f.rect(x+i*4,y+i%2,3,23,'#956e66')
+            f.rect(x+i*4,y+i%2,1,21,'#cea582')
+        beam(f,x-1,y+23,31,4,'#9e7467','#d8a981','#362434')
+    panel(f, 73, 179, 33, 22, '#eed197')
     f.save('core-fg')
 
 
@@ -401,7 +461,7 @@ def robot():
         p.line([(23,23),(26,20),(43,20)],lit,2)
         p.poly([(24,25),(27,22),(44,22),(47,25),(47,36),(43,39),(26,39),(23,35)],outline)
         p.poly([(27,24),(42,24),(45,26),(45,35),(42,37),(27,37),(25,34),(25,27)],'#32505e')
-        p.line([(27,25),(33,25)],'#668e94'); p.rect(28,26,3,1,'#557986')
+        p.line([(27,25),(35,25)],'#668e94'); p.rect(28,26,3,1,'#557986'); p.rect(42,35,2,1,'#768d84')
         for x in [29,38]:
             if mood=='idle': p.rect(x,29,3,5,'#e8f3c8')
             if mood=='blink': p.rect(x,33,4,1,'#e8f3c8')

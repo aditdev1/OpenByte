@@ -49,3 +49,13 @@ test('answer reports use a user-opened email with properly escaped fields', () =
   assert.equal(url.searchParams.get('bcc'), null);
   assert.match(url.searchParams.get('body'), /Name an app\?\nSuggested answer: ABC &bcc=other@example.com/);
 });
+
+test('every sector has a unique field note with an HTTPS reference', async () => {
+  const { SECTOR_NOTES } = await import('../lib/bytedepth/sector-notes.ts');
+  assert.deepEqual(Object.keys(SECTOR_NOTES), environments.map(item => item.id));
+  assert.equal(new Set(Object.values(SECTOR_NOTES).map(note => note.topic)).size, environments.length);
+  for (const note of Object.values(SECTOR_NOTES)) {
+    assert.ok(note.fact.length > 35);
+    assert.equal(new URL(note.source).protocol, 'https:');
+  }
+});

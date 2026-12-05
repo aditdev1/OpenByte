@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { installAudioCapture } from './bytedepth.record-audio.mjs';
 import { bank, dailyRound, matchedAnswer, submitAnswer } from '../lib/bytedepth/game.ts';
 import { environments } from '../lib/bytedepth/journey.ts';
 import { ranks } from '../lib/bytedepth/ranks.ts';
@@ -17,12 +18,14 @@ const fixed = new Date(`${day}T21:15:00Z`);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
 await mkdir(directory, { recursive: true });
 
-async function makePage(options = {}) {
+async function makePage(options = {}, withAudio = false) {
   const context = await browser.newContext({ viewport: view, ...options });
   await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+  if (withAudio) await installAudioCapture(context);
   const page = await context.newPage();
+  const startedAt = performance.now();
   await page.clock.install({ time: fixed });
-  return { page, context };
+  return { page, context, startedAt };
 }
 
 const getInput = page => page.getByRole('textbox', { name: 'Your answer' });
@@ -36,13 +39,16 @@ async function shot(page, filename, settle = 540) {
 }
 
 try {
-  const capture = await makePage({ recordVideo: { dir: process.env.BYTEDEPTH_VIDEO_SCRATCH ?? directory, size: view } });
-  const { page, context } = capture;
+  const capture = await makePage({ recordVideo: { dir: process.env.BYTEDEPTH_VIDEO_SCRATCH ?? directory, size: view } }, true);
+  const { page, context, startedAt } = capture;
   await page.goto(base + '/play/');
   const play = page.getByRole('button', { name: 'Play Daily', exact: true });
   await play.waitFor();
   await shot(page, '01-landing.png');
-  await pause(1000);
+  await pause(850);
+  const audioOffsetMs = Math.round(performance.now() - startedAt);
+  await page.getByRole('button', { name: 'Sound', exact: true }).click();
+  await page.waitForFunction(() => window.expeditionRecordingStarted());
   await play.click();
   const ids = dailyRound(day);
   const world = page.getByRole('region', { name: 'Expedition world' });
@@ -76,6 +82,10 @@ try {
   await page.getByRole('dialog', { name: 'Your statistics' }).waitFor();
   await shot(page, '06-statistics.png');
   await pause(1900);
+  const sound = await page.evaluate(() => window.finishExpeditionRecording());
+  assert.ok(sound.length > 10000);
+  await writeFile(join(directory, 'recorded-audio.webm'), Uint8Array.from(sound));
+  await writeFile(join(directory, 'recorded-audio-offset.txt'), String(audioOffsetMs));
   const video = page.video();
   await context.close();
   await video.saveAs(join(directory, 'gameplay-real-time.webm'));

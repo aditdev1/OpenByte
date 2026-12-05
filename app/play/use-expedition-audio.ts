@@ -1,0 +1,61 @@
+'use client';
+
+import { useCallback, useEffect, useRef } from 'react';
+import type { SectorId } from '../../lib/bytedepth/sector-notes';
+import { ExpeditionAudio } from './expedition-audio';
+
+export function useExpeditionAudio(enabled: boolean, sector: SectorId) {
+  const audio = useRef<ExpeditionAudio | null>(null);
+  const current = useRef(sector);
+
+  const mute = useCallback(() => {
+    const active = audio.current;
+    audio.current = null;
+    if (active) void active.close().catch(() => {});
+  }, []);
+
+  const activate = useCallback(() => {
+    if (document.hidden) return;
+    try {
+      const active = audio.current ??= new ExpeditionAudio();
+      active.playSector(current.current);
+      void active.resume().catch(() => {});
+    } catch { /* Audio is optional. The game works without Web Audio. */ }
+  }, []);
+
+  useEffect(() => {
+    current.current = sector;
+    if (enabled) audio.current?.playSector(sector);
+  }, [enabled, sector]);
+
+  useEffect(() => {
+    if (!enabled) {
+      mute();
+      return;
+    }
+    const gesture = () => {
+      activate();
+      removeGestures();
+    };
+    const removeGestures = () => {
+      window.removeEventListener('pointerdown', gesture);
+      window.removeEventListener('keydown', gesture);
+    };
+    const visibility = () => {
+      const active = audio.current;
+      if (active) void (document.hidden ? active.suspend() : active.resume()).catch(() => {});
+    };
+    if (!audio.current) {
+      window.addEventListener('pointerdown', gesture);
+      window.addEventListener('keydown', gesture);
+    }
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      removeGestures();
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }, [activate, enabled, mute]);
+
+  useEffect(() => mute, [mute]);
+  return { activate, mute, answer: (rank?: number) => audio.current?.playAnswer(rank) };
+}

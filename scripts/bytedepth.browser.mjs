@@ -164,6 +164,9 @@ try {
   await mobile.page.getByRole('heading', { name: bank.get(daily[0]).title }).waitFor();
   assert.equal(await mobile.page.getByText('02:45:00', { exact: true }).count(), 1);
   await input(mobile.page).blur();
+  await mobile.page.locator('summary').filter({ hasText: 'Field note' }).click();
+  await mobile.page.locator('details[open]').getByText('Deep-space radio').waitFor();
+  await mobile.page.locator('summary').filter({ hasText: 'Field note' }).click();
   await assertAxe(mobile.page, 'Mobile round');
   await screenshot(mobile.page, '06-mobile.png');
   for (const width of [320, 375, 390, 414, 768]) {
@@ -209,6 +212,35 @@ try {
   assert.equal(await timing.page.getByRole('timer', { name: 'Seconds left' }).count(), 0);
   await timing.context.close();
   console.log('Timer expiry continues across reload and untimed preference persists');
+
+  const audioCheck = await setup({ viewport: { width: 1200, height: 900 } });
+  await audioCheck.page.addInitScript(() => {
+    window.expeditionAudioStates = [];
+    window.AudioContext = class extends AudioContext {
+      constructor(...args) {
+        super(...args);
+        window.expeditionAudioStates.push(this);
+      }
+    };
+  });
+  await audioCheck.page.goto(base + '/play/');
+  const launchNote = audioCheck.page.getByRole('complementary', { name: 'Technology field note' });
+  await launchNote.getByText('Deep-space radio', { exact: true }).waitFor();
+  assert.match(await launchNote.getByRole('link').getAttribute('href'), /^https:\/\/www.nasa.gov\//);
+  const sound = audioCheck.page.getByRole('button', { name: 'Sound', exact: true });
+  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
+  assert.equal(await audioCheck.page.evaluate(() => window.expeditionAudioStates.length), 0);
+  await sound.click();
+  await audioCheck.page.waitForFunction(() => window.expeditionAudioStates.at(-1)?.state === 'running');
+  await audioCheck.page.getByRole('button', { name: 'Play Daily' }).click();
+  await input(audioCheck.page).fill('RocksDB');
+  await input(audioCheck.page).press('Enter');
+  await launchNote.getByText('Twisted pairs', { exact: true }).waitFor();
+  assert.equal(await audioCheck.page.evaluate(() => window.expeditionAudioStates.length), 1);
+  await sound.click();
+  await audioCheck.page.waitForFunction(() => window.expeditionAudioStates.at(-1)?.state === 'closed');
+  await audioCheck.context.close();
+  console.log('Sector field notes and sound opt-in, cross-sector context, and mute passed');
 
   const regression = await setup({ viewport: { width: 1440, height: 1000 } });
   for (const [route, heading] of [['/', /learn technology/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {

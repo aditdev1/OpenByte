@@ -9,6 +9,7 @@ import { appendOutcome, bank, clearDeadline, dailyRound, dayKey, matchedAnswer, 
 import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordUnlimited, STORAGE_KEY, UNLIMITED_HISTORY_SIZE,
   type Progress } from '../../lib/bytedepth/storage';
 import { journeyPosition, QUESTION_SECONDS, remainingSeconds, reportLink } from '../../lib/bytedepth/journey';
+import { useExpeditionAudio } from './use-expedition-audio';
 import { JourneyWorld } from './journey-world';
 import styles from './play.module.css';
 
@@ -53,7 +54,6 @@ export function ByteDepth() {
   const input = useRef<HTMLInputElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const results = useRef<HTMLHeadingElement>(null);
-  const audio = useRef<AudioContext | null>(null);
   const day = now === null ? '' : dayKey(now);
   const active = useMemo(() => day ? dailyRound(day) : [], [day]);
   const daily = progress.daily[day];
@@ -68,6 +68,7 @@ export function ByteDepth() {
   const rank = answer ? ranks[answer.rank] : undefined;
   const points = round ? roundScore(round) : 0;
   const location = journeyPosition(points);
+  const expeditionAudio = useExpeditionAudio(progress.sound, location.world.id);
   const entered = rank && journeyPosition(points - rank.points).world.id !== location.world.id;
   const seconds = progress.timed && round?.deadline && now !== null ? remainingSeconds(round.deadline, now) : QUESTION_SECONDS;
   const stats = useMemo(() => day ? personalStats(progress, day) : null, [day, progress]);
@@ -105,8 +106,6 @@ export function ByteDepth() {
       mounted = false;
       window.clearInterval(timer);
       window.removeEventListener('storage', syncStorage);
-      if (audio.current) void audio.current.close();
-      audio.current = null;
     };
   }, []);
 
@@ -153,24 +152,11 @@ export function ByteDepth() {
     if (progress.timed && round?.deadline && prompt && !outcome && seconds === 0) submit('timeout');
   }, [seconds, prompt?.id, progress.timed, round?.deadline, outcome]);
 
-  function sound(rank?: number) {
-    if (!progress.sound) return;
-    try {
-      const context = audio.current ??= new AudioContext();
-      void context.resume().catch(() => {});
-      const notes = rank === undefined ? [220] : [392, 523, 659, 784].slice(0, 2 + Math.floor(rank / 2));
-      notes.forEach((frequency, index) => {
-        const time = context.currentTime + index * .075;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.frequency.value = frequency;
-        gain.gain.setValueAtTime(.065, time);
-        gain.gain.exponentialRampToValueAtTime(.001, time + .15);
-        oscillator.connect(gain).connect(context.destination);
-        oscillator.start(time);
-        oscillator.stop(time + .16);
-      });
-    } catch { /* Sound is optional. */ }
+  function toggleSound() {
+    const enabled = !progress.sound;
+    if (enabled) expeditionAudio.activate();
+    else expeditionAudio.mute();
+    commit(value => ({ ...value, sound: enabled }));
   }
 
   function start(selected: Mode) {
@@ -217,7 +203,7 @@ export function ByteDepth() {
     });
     if (!recorded) return;
     setFeedback(index);
-    sound(matchedAnswer(prompt.id, submitted)?.rank);
+    expeditionAudio.answer(matchedAnswer(prompt.id, submitted)?.rank);
     requestAnimationFrame(() => next.current?.focus());
   }
 
@@ -251,10 +237,10 @@ export function ByteDepth() {
         <div className={styles.tools}>
           <button type="button" onClick={event => openPanel('help', event.currentTarget)} aria-label="How to play" title="How to play"><Question size={20} aria-hidden="true" /></button>
           <button type="button" onClick={event => openPanel('stats', event.currentTarget)} aria-label="Statistics" title="Statistics"><ChartBar size={20} aria-hidden="true" /></button>
-          <button type="button" onClick={() => commit(value => ({ ...value, sound: !value.sound }))} aria-label="Sound" aria-pressed={progress.sound} title={progress.sound ? 'Mute sound' : 'Enable sound'}>{progress.sound ? <SpeakerHigh size={20} aria-hidden="true" /> : <SpeakerSlash size={20} aria-hidden="true" />}</button>
+          <button type="button" onClick={toggleSound} aria-label="Sound" aria-pressed={progress.sound} title={progress.sound ? 'Mute sound' : 'Enable sound'}>{progress.sound ? <SpeakerHigh size={20} aria-hidden="true" /> : <SpeakerSlash size={20} aria-hidden="true" />}</button>
         </div>
       </header>
-      <main className={styles.main}>
+      <main className={styles.main} data-complete={complete}>
         <div className={styles.modeBar}>
           <div className={styles.modes} role="group" aria-label="Game mode">
             <button type="button" aria-pressed={mode === 'daily'} onClick={() => setMode('daily')}><CalendarBlank size={18} aria-hidden="true" /> Daily</button>
@@ -289,12 +275,15 @@ export function ByteDepth() {
             <p>{mode === 'daily' ? 'Seven tech questions. Ride the line with Tern and see how deep you can go.'
               : retired ? 'A new Daily has arrived. Start a fresh round with a different set of prompts.'
               : 'Play a fresh set of seven prompts, separate from today’s Daily.'}</p>
-            <button type="button" className={styles.primary} disabled={now === null} onClick={() => start(mode)}>{mode === 'daily' ? 'Play Daily' : 'Start round'} <ArrowRight size={18} aria-hidden="true" /></button>
-            {mode === 'daily' && day && <small>{new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(now!)}</small>}
+            <div className={styles.launchAction}>
+              <button type="button" className={styles.primary} disabled={now === null} onClick={() => start(mode)}>{mode === 'daily' ? 'Play Daily' : 'Start round'} <ArrowRight size={18} aria-hidden="true" /></button>
+              {mode === 'daily' && day && <small>{new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(now!)}</small>}
+            </div>
           </div> : complete ? <div className={`${styles.stage} ${styles.results}`}>
             <h2 ref={results} tabIndex={-1}>Round complete</h2>
             <p className={styles.finalScore}>{roundScore(round)} <span>/ {MAX_SCORE}</span></p>
-            <p>Reached <strong>{location.world.name}</strong> · {round.answers.filter(item => item.answerId).length} of {ROUND_SIZE} answers recognized</p>
+            <p className={styles.destination}><strong>{location.world.name}</strong><span>Sector {location.index + 1} of 7</span></p>
+            <p>{round.answers.filter(item => item.answerId).length} of {ROUND_SIZE} answers recognized</p>
             <div className={styles.resultTiles} aria-label="Answer rarities">{round.answers.map((item, i) => {
               const found = matchedAnswer(round.ids[i], item);
               return <span key={round.ids[i]} style={found ? rankStyle(found.rank) : undefined}
