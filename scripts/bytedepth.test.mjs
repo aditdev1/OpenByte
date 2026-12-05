@@ -34,6 +34,35 @@ test('every prompt has many explained answers across all six ranks and no intern
   assert.ok(associations >= 950);
 });
 
+test('every prompt accepts a familiar answer for at least 10 points', () => {
+  const beginnerAnswers = {
+    language: 'Scratch',
+    'linux-distro': 'Chrome OS',
+    database: 'Google Sheets',
+    kernel: 'Windows',
+    'web-framework': 'HTML',
+    editor: 'Scratch',
+    runtime: 'Chrome',
+    protocol: 'wifi',
+    'cpu-architecture': 'CPU',
+    sensor: 'camera',
+    filesystem: 'Google Drive',
+    component: 'battery',
+    defense: 'password',
+    sorting: 'A to Z',
+    ml: 'ChatGPT',
+    'data-structure': 'list',
+    'graph-algorithm': 'Google Maps',
+    compression: 'zip file',
+  };
+  assert.deepEqual(Object.keys(beginnerAnswers).sort(), [...bank.keys()].sort());
+  for (const [id, guess] of Object.entries(beginnerAnswers)) {
+    const outcome = submitAnswer(id, guess);
+    assert.equal(outcome.mark, 'correct', `${id}: ${guess}`);
+    assert.equal(roundScore({ ids: [id], answers: [outcome] }), 10);
+  }
+});
+
 test('different valid answers to the same prompt can award 10 or 100 points', () => {
   for (const [guess, points] of [['Python', 10], ['Mercury', 100]]) {
     const outcome = submitAnswer('language', guess);

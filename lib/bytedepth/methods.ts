@@ -1,7 +1,12 @@
 import { prompt } from './prompts.ts';
 
 export const methods = [
-  prompt('sorting', 'methods', 'Name a sorting algorithm.', 'https://www.nist.gov/dads/', `
+  prompt('sorting', 'methods', 'Name a way to put a list in order.', 'Think of how you would organize names, numbers, or dates.', 'https://www.nist.gov/dads/', `
+0|Alphabetical order|alphabetically;alphabetical sorting;A to Z;A-Z;abc order|Alphabetical order sorts text the way words are arranged in a dictionary.
+0|Numerical order|numeric order;by number;by value|Numerical order compares the values of numbers instead of treating them as text.
+0|Chronological order|chronologically;by date;date order|Chronological order sorts events or items by when they happened.
+0|Ascending order|ascending;smallest to largest;least to greatest;low to high|Ascending order puts smaller values before larger ones.
+0|Descending order|descending;largest to smallest;greatest to least;high to low|Descending order puts larger values before smaller ones.
 0|Bubble sort|bubblesort|Bubble sort repeatedly swaps neighboring values that are out of order.
 1|Selection sort|selectionsort|Selection sort repeatedly selects the smallest remaining element for the next position.
 1|Insertion sort|insertionsort|Insertion sort grows a sorted prefix by inserting each new value where it belongs.
@@ -32,7 +37,13 @@ export const methods = [
 5|Batcher odd–even mergesort|Batcher odd even merge sort;odd even mergesort|Batcher’s network merges sorted sequences with a fixed pattern of compare-exchange steps.
 5|Spreadsort|spread sort|Spreadsort combines radix-style partitioning with comparison sorts for smaller ranges.
 `),
-  prompt('ml', 'methods', 'Name a machine learning algorithm.', 'https://scikit-learn.org/stable/user_guide.html', `
+  prompt('ml', 'methods', 'Name an AI tool or a way computers learn from examples.', 'Think of a chatbot you know, or how a program might learn to make predictions.', 'https://scikit-learn.org/stable/user_guide.html', `
+0|ChatGPT|Chat GPT|ChatGPT is a conversational tool that generates responses with language models.|https://openai.com/chatgpt/overview/
+0|Google Gemini|Gemini|Gemini is a Google AI assistant that can respond to questions and work with images and text.|https://gemini.google.com/
+0|Microsoft Copilot|Copilot|Microsoft Copilot is an AI assistant that can respond to prompts and help with tasks.|https://www.microsoft.com/en-us/microsoft-copilot
+0|Claude|Anthropic Claude|Claude is an AI assistant that can answer questions and work with text or images.|https://www.anthropic.com/claude
+1|Supervised learning||Supervised learning uses examples with known answers to train a model.
+1|Learning from feedback|reinforcement learning|Reinforcement learning uses rewards from actions to help a system learn what to do.
 0|Linear regression||Linear regression fits a weighted sum of features to predict a numeric value.
 0|Decision tree|decision tree learning|A decision tree learns a sequence of splits that route an example to a prediction.
 1|Logistic regression||Logistic regression models class probabilities using a linear combination passed through a logistic function in the binary case.
@@ -64,7 +75,9 @@ export const methods = [
 5|HDBSCAN|hierarchical DBSCAN|HDBSCAN builds a density-based clustering hierarchy and selects stable clusters from it.|https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html
 5|Locally linear embedding|LLE|LLE learns low-dimensional coordinates that preserve how each point is reconstructed from its neighbors.
 `),
-  prompt('data-structure', 'methods', 'Name a data structure.', 'https://www.nist.gov/dads/', `
+  prompt('data-structure', 'methods', 'Name a way to organize information in a program.', 'Think of ways to keep track of a bunch of items or arrange information in rows and columns.', 'https://www.nist.gov/dads/', `
+0|Table|data table|A table arranges data into rows and columns so related information is easy to find.
+0|Dictionary|key-value pairs|A dictionary stores values under keys, so you can look up a value by its label.
 0|Array||An array stores elements in positions that can be accessed using an index.
 0|List||A list maintains a sequence of values in order.
 0|Stack|LIFO stack|A stack removes the most recently added item first.
@@ -97,7 +110,11 @@ export const methods = [
 5|Pairing heap||A pairing heap links heap-ordered trees and pairs children when removing the root.
 5|Count–min sketch|count min sketch|A count–min sketch estimates item frequencies using several hashed arrays of counters.
 `),
-  prompt('graph-algorithm', 'methods', 'Name an algorithm used on graphs.', 'https://www.nist.gov/dads/', `
+  prompt('graph-algorithm', 'methods', 'Name a map app or an algorithm that works with connections.', 'Think of what gives you directions to a friend’s house, or how a program works with a network of roads.', 'https://www.nist.gov/dads/', `
+0|Google Maps||Google Maps can give directions for walking, driving, cycling, or public transit.|https://www.google.com/maps
+0|Apple Maps|Apple map|Apple Maps can show routes and give turn-by-turn directions.|https://www.apple.com/maps/
+0|Waze||Waze uses traffic information to provide driving directions.|https://www.waze.com/
+0|GPS|satellite navigation;GPS navigation|GPS helps a navigation device work out where it is, so the device can guide you along a route.
 0|Breadth-first search|BFS|BFS explores a graph in layers from a starting vertex.
 0|Depth-first search|DFS|DFS follows a branch until it has no unvisited continuation, then backtracks.
 1|Dijkstra’s algorithm|Dijkstra;Dijkstra algorithm|Dijkstra finds shortest paths from a start vertex when edge weights are nonnegative.
@@ -127,7 +144,11 @@ export const methods = [
 5|Gomory–Hu tree algorithm|Gomory Hu algorithm;Gomory Hu|A Gomory–Hu tree represents all pairwise minimum cut values of an undirected graph with a weighted tree.
 5|Lengauer–Tarjan algorithm|Lengauer Tarjan|Lengauer–Tarjan computes dominators in a directed graph, as used by compilers to analyze control flow.
 `),
-  prompt('compression', 'methods', 'Name a lossless data compression algorithm.', 'https://www.nist.gov/dads/', `
+  prompt('compression', 'methods', 'Name a way to make files smaller without losing information.', 'Think of what you would do if an email attachment was too big to send.', 'https://www.nist.gov/dads/', `
+0|ZIP|zip file;zipping;zip compression|A ZIP archive packs files together and can shrink them without changing what you get back.
+0|7-Zip|7zip;7 zip|7-Zip is a program for making and opening compressed archives.|https://www.7-zip.org/
+0|WinZip|Win Zip|WinZip is a program for creating and opening compressed ZIP archives.|https://www.winzip.com/
+1|gzip|GNU zip|gzip compresses files using the DEFLATE method and can restore the same data.|https://www.gnu.org/software/gzip/
 0|Run-length encoding|RLE;run length coding|Run-length encoding replaces a sequence of repeated symbols with a symbol and a count.
 1|Huffman coding|Huffman encoding;Huffman compression|Huffman coding builds a prefix code that gives frequent symbols shorter representations.
 1|DEFLATE||DEFLATE combines length-distance references with Huffman coding and is used by gzip and PNG.|https://www.rfc-editor.org/rfc/rfc1951

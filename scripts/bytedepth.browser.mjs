@@ -158,9 +158,11 @@ try {
     const box = await input(mobile.page).boundingBox();
     assert.ok(box.width > 100 && box.y + box.height < (width <= 560 ? 440 : 500), `Answer field on ${width}px: ${JSON.stringify(box)}`);
   }
-  await input(mobile.page).fill('SQLite');
+  assert.equal(await input(mobile.page).getAttribute('aria-describedby'), 'current-prompt prompt-hint');
+  assert.equal(await mobile.page.locator('#prompt-hint').innerText(), bank.get(daily[0]).hint);
+  await input(mobile.page).fill('Google Sheets');
   await input(mobile.page).press('Enter');
-  await mobile.page.getByRole('status').getByText('SQLite', { exact: true }).waitFor();
+  await mobile.page.getByRole('status').getByText('Google Sheets', { exact: true }).waitFor();
   for (let i = 0; i < 6; i++) {
     await mobile.page.getByRole('button', { name: 'Next prompt' }).click();
     await mobile.page.getByRole('button', { name: 'Skip prompt' }).click();

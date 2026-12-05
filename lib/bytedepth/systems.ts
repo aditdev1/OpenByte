@@ -1,7 +1,13 @@
 import { prompt } from './prompts.ts';
 
 export const systems = [
-  prompt('protocol', 'systems', 'Name a networking protocol.', 'https://www.rfc-editor.org/', `
+  prompt('protocol', 'systems', 'Name a technology devices use to send data.', 'Think about getting online, tapping to pay, or connecting wireless headphones.', 'https://www.rfc-editor.org/', `
+0|Wi-Fi|WiFi;Wi Fi;wireless internet|Wi-Fi lets nearby devices exchange data using radio waves.|https://www.wi-fi.org/discover-wi-fi
+0|Bluetooth|Bluetooth Classic|Bluetooth connects nearby devices such as phones and wireless headphones.|https://www.bluetooth.com/learn-about-bluetooth/
+0|Ethernet||Ethernet is a family of technologies commonly used for wired networking.|https://www.ieee802.org/3/
+0|Cellular data|mobile data;cellular network|Cellular networks connect phones and other devices through radio base stations.
+0|5G|5G cellular|5G is a generation of cellular technology for mobile data and communications.
+1|NFC|Near Field Communication|NFC exchanges data over very short distances, as in some contactless payments.|https://nfc-forum.org/learn/
 0|HTTP|Hypertext Transfer Protocol|HTTP defines messages for requesting and transferring representations of resources.
 0|HTTPS|HTTP Secure;HTTP over TLS|HTTPS carries HTTP over a connection protected with TLS.
 0|Internet Protocol|IP|Internet Protocol defines how packets are addressed and routed between networks.
@@ -35,7 +41,15 @@ export const systems = [
 5|DLEP|Dynamic Link Exchange Protocol|DLEP allows a radio modem to communicate link-state information to a router.|https://www.rfc-editor.org/rfc/rfc8175
 5|PIM-SM|Protocol Independent Multicast Sparse Mode|PIM-SM creates multicast delivery trees in networks with scattered receivers.|https://www.rfc-editor.org/rfc/rfc7761
 `),
-  prompt('cpu-architecture', 'systems', 'Name a CPU instruction set architecture.', 'https://en.wikipedia.org/wiki/Comparison_of_instruction_set_architectures', `
+  prompt('cpu-architecture', 'systems', 'Name a type, brand, or design of computer chip.', 'Think of the chip that runs a phone, laptop, or game console.', 'https://en.wikipedia.org/wiki/Comparison_of_instruction_set_architectures', `
+0|CPU|Central Processing Unit|A CPU runs instructions and carries out general computing tasks.
+0|GPU|Graphics Processing Unit|A GPU can do many similar calculations at once, including the work needed to draw graphics.
+0|Intel||Intel makes processors for laptops, desktops, and servers.
+0|Intel Core|Intel i3;Intel i5;Intel i7;Intel i9;Core i3;Core i5;Core i7;Core i9|Intel Core is a family of processors used in laptops and desktops.
+0|Apple silicon|Apple M series;Apple M-series;M1;M2;M3;M4;M5|Apple’s M-series chips contain processor cores and other hardware in one chip.
+0|AMD||AMD makes processors such as Ryzen CPUs and Radeon GPUs.
+0|AMD Ryzen|Ryzen|Ryzen is an AMD processor family used in desktops and laptops.
+1|Snapdragon|Qualcomm Snapdragon|Snapdragon chips include processors used in many phones and some laptops.
 0|x86|IA-32;i386|x86 grew from the Intel 8086 instruction set and includes 32-bit IA-32 implementations.
 0|Arm|ARM architecture|Arm is a family of reduced instruction set architectures widely used in mobile and embedded hardware.
 1|x86-64|x64;AMD64;Intel 64|x86-64 extends x86 with 64-bit registers and addressing.
@@ -65,7 +79,7 @@ export const systems = [
 5|SuperH|SuperH architecture|SuperH used compact instructions and appeared in embedded products and consoles.
 5|Intel i960|i960|The i960 was a RISC processor family used in embedded systems.
 `),
-  prompt('sensor', 'systems', 'Name a type of sensor used in robotics.', 'https://modernrobotics.northwestern.edu/nu-gm-book-resource/', `
+  prompt('sensor', 'systems', 'Name something a robot can use to sense its surroundings.', 'Think of what could help a robot see, hear, or notice something in its way.', 'https://modernrobotics.northwestern.edu/nu-gm-book-resource/', `
 0|Camera|RGB camera;vision camera|A camera provides image frames for perception tasks such as recognizing objects.
 0|Touch sensor|contact sensor|A touch sensor tells a robot when it makes physical contact.
 0|Temperature sensor|thermal sensor|A temperature sensor helps a robot monitor its environment or protect electronics.
@@ -97,7 +111,13 @@ export const systems = [
 5|Linear variable differential transformer|LVDT|An LVDT measures linear displacement through changes in transformer coupling.
 5|Six-axis force-torque sensor|six-axis force torque sensor;6-axis force torque sensor|A six-axis force-torque sensor measures three forces and three torques at a robot wrist or fixture.
 `),
-  prompt('filesystem', 'systems', 'Name a file system.', 'https://www.kernel.org/doc/html/latest/filesystems/index.html', `
+  prompt('filesystem', 'systems', 'Name a tool or system for storing or finding files.', 'Think of the app you open to find a download or save schoolwork online.', 'https://www.kernel.org/doc/html/latest/filesystems/index.html', `
+0|Google Drive||Google Drive stores files online and lets people organize them into folders.|https://workspace.google.com/products/drive/
+0|File Explorer|Windows Explorer;Windows File Explorer|File Explorer is the Windows tool for navigating folders and files.|https://support.microsoft.com/windows
+0|Finder|Mac Finder|Finder is the macOS tool for navigating files and folders.|https://support.apple.com/guide/mac-help/see-your-files-in-the-finder-mchlp2605/mac
+0|Microsoft OneDrive|OneDrive|OneDrive stores files online and can keep local copies in sync.|https://www.microsoft.com/en-us/microsoft-365/onedrive/online-cloud-storage
+0|Dropbox||Dropbox stores and syncs files across devices.|https://www.dropbox.com/features/cloud-storage
+0|iCloud Drive|iCloud|iCloud Drive syncs files and folders across devices.|https://support.apple.com/icloud
 0|NTFS|New Technology File System|NTFS supports permissions and journaling and is widely used on Windows system drives.
 0|FAT32||FAT32 is widely supported on removable storage and limits individual files to less than 4 GiB.
 1|exFAT|Extensible File Allocation Table|exFAT is common on removable storage and supports files larger than FAT32’s limit.
@@ -128,7 +148,7 @@ export const systems = [
 5|OCFS2|Oracle Cluster File System 2|OCFS2 allows multiple machines to access a shared disk with coordinated locking.
 5|BFS for BeOS|Be File System;BeFS;BFS|The Be File System can index file attributes for fast queries.
 `),
-  prompt('component', 'systems', 'Name a type of electronic component.', 'https://www.allaboutcircuits.com/textbook/', `
+  prompt('component', 'systems', 'Name a part you could use in an electronic circuit.', 'Think of the pieces you need to power something, turn it on, or make it light up.', 'https://www.allaboutcircuits.com/textbook/', `
 0|Resistor||A resistor opposes current and drops voltage according to Ohm’s law in its linear range.
 0|Light-emitting diode|LED;light emitting diode|An LED produces light when forward current flows through its junction.
 0|Switch||A switch opens or closes an electrical path.
@@ -161,7 +181,11 @@ export const systems = [
 5|Step recovery diode|SRD|A step recovery diode switches off abruptly after stored charge is removed and can generate sharp pulses.
 5|Magnetic reed switch|reed switch|A reed switch uses flexible ferromagnetic contacts that move when exposed to a magnetic field.
 `),
-  prompt('defense', 'systems', 'Name a cybersecurity defense or control.', 'https://csrc.nist.gov/glossary', `
+  prompt('defense', 'systems', 'Name a way to keep an account or device safe.', 'Think of what helps when you sign in or protects your device if something goes wrong.', 'https://csrc.nist.gov/glossary', `
+0|Strong password|password;passphrase;long password;unique password|A long, unique password is harder to guess and limits damage if another account is compromised.
+0|Screen lock|lock screen;device PIN;PIN|A screen lock asks for proof before someone can access a device.
+0|Biometric authentication|fingerprint;Face ID;Touch ID;face unlock;fingerprint unlock|A device can use a fingerprint or face scan as part of its sign-in process.
+1|Passkey|passkeys|A passkey uses a cryptographic key to sign in without sending a reusable password.
 0|Firewall||A firewall permits or blocks network traffic according to a policy.
 0|Antivirus|antimalware;anti-malware|Antivirus software detects or blocks malicious files and behavior.
 0|Backups|backup;data backup|Backups retain separate copies so information can be recovered after loss or corruption.

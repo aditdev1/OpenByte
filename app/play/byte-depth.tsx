@@ -241,7 +241,7 @@ export function ByteDepth() {
           {!round ? <div className={`${styles.stage} ${styles.start}`}>
             <div className={styles.startIcon} aria-hidden="true">{mode === 'daily' ? <CalendarBlank size={29} weight="duotone" /> : <InfinityIcon size={31} />}</div>
             <h2>{mode === 'daily' ? 'The Daily challenge' : 'Unlimited play'}</h2>
-            <p>{mode === 'daily' ? 'Seven tech prompts. Find a valid answer, or go for a rarer one to score more.'
+            <p>{mode === 'daily' ? 'Seven tech prompts. Start with something you know, or go for a rarer answer to score more.'
               : retired ? 'A new Daily has arrived. Start a fresh round with a different set of prompts.'
               : 'Play a fresh set of seven prompts, separate from today’s Daily.'}</p>
             <button type="button" className={styles.primary} disabled={now === null} onClick={() => start(mode)}>{mode === 'daily' ? 'Play Daily' : 'Start round'} <ArrowRight size={18} aria-hidden="true" /></button>
@@ -264,11 +264,12 @@ export function ByteDepth() {
               const item = bank.get(id)!;
               const attempt = round.answers[i];
               const found = matchedAnswer(id, attempt);
-              const sample = found ?? item.answers[0];
+              const sample = found ?? item.answers.find(candidate => candidate.rank === 0) ?? item.answers[0];
               return <li key={id}><strong>{item.title}</strong><p>{found ? `${found.answer} · ${ranks[found.rank].name} · ${ranks[found.rank].points} pts` : `${attempt.mark === 'skipped' ? 'Skipped' : `“${attempt.guess}” wasn’t recognized`} · Example: ${sample.answer}`}</p><p>{sample.explanation} <a href={sample.source ?? item.source}>Reference</a></p></li>;
             })}</ol></details>
           </div> : prompt && <div className={styles.stage} key={prompt.id}>
             <h2 id="current-prompt">{prompt.title}</h2>
+            {!outcome && <p id="prompt-hint" className={styles.promptHint}>{prompt.hint}</p>}
             {outcome ? <>
               <div className={`${styles.reveal} ${answer ? styles[`rank${answer.rank}`] : ''}`} style={answer ? rankStyle(answer.rank) : undefined} role="status">
                 <span className={styles.revealBadge}><span aria-hidden="true">{rank?.icon ?? '–'}</span> {rank?.name ?? (outcome.mark === 'skipped' ? 'Skipped' : 'Answer not recognized')} <b>{rank ? `+${rank.points}` : '0'} pts</b></span>
@@ -279,7 +280,7 @@ export function ByteDepth() {
             </> : <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
               <label className={styles.srOnly} htmlFor="byte-answer">Your answer</label>
               <div className={styles.answerRow}>
-                <input ref={input} id="byte-answer" value={guess} onChange={event => setGuess(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt" />
+                <input ref={input} id="byte-answer" value={guess} onChange={event => setGuess(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt prompt-hint" />
                 <button className={styles.primary} type="submit" disabled={!guess.trim()}>Submit <ArrowRight size={17} aria-hidden="true" /></button>
               </div>
               <button className={styles.quiet} type="button" onClick={() => submit(true)}>Skip prompt</button>

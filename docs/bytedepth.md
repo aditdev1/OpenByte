@@ -4,18 +4,18 @@ ByteDepth is a free game at `/play/`. Each round presents seven open-ended techn
 
 ## Answer bank
 
-The current bank contains **18 prompts**, **544 canonical prompt–answer pairs**, and **983 normalized associations** including **439 aliases**. Each prompt has 25–40 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
+The current bank contains **18 prompts**, **613 canonical prompt–answer pairs**, and **1,152 normalized associations** including **539 aliases**. Each prompt has 29–40 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
 
 | Rarity | Points | Canonical pairs | Editorial guide |
 |---|---:|---:|---|
-| Bit | 10 | 46 | Widely recognized names or first examples in beginner material |
-| Byte | 15 | 74 | Mainstream tools or terms known early in their field |
+| Bit | 10 | 107 | Widely recognized names or first examples in beginner material |
+| Byte | 15 | 82 | Mainstream tools or terms known early in their field |
 | Script | 30 | 105 | Common practitioner or introductory CS vocabulary |
 | Kernel | 60 | 107 | Named tools or techniques usually learned within a specialty |
 | Quantum | 85 | 105 | Technical or historical answers with limited exposure outside that specialty |
 | Singularity | 100 | 107 | Specialist, historical, or research-oriented terms rarely encountered in general introductory material |
 
-Rarity is assigned to an answer within a specific prompt. For example, a widely used embedded database such as SQLite earns Bit, while RocksDB, a storage engine encountered more often in systems work, earns Singularity. The tiers estimate familiarity for a general technology audience using adoption context, where a term is taught or used, and the background a player generally needs to encounter it. These are editorial estimates and can vary across audiences. They do not represent measured guess frequency or percentiles.
+Each prompt uses plain language and gives a short clue without listing answers. Categories accept familiar school and everyday examples, such as Google Sheets for organizing data and alphabetical order for sorting. Rarity is assigned to an answer within a specific prompt. For example, a widely used embedded database such as SQLite earns Bit, while RocksDB, a storage engine encountered more often in systems work, earns Singularity. The tiers estimate familiarity for a general technology audience using adoption context, where a term is taught or used, and the background a player generally needs to encounter it. These are editorial estimates and can vary across audiences. They do not represent measured guess frequency or percentiles.
 
 The catalog is grouped in `lib/bytedepth/software.ts`, `systems.ts`, and `methods.ts`. Each prompt has a topical reference. Selected entries link directly to project docs, standards, or papers. A topical reference can be a starting point and may not list every answer in that prompt.
 

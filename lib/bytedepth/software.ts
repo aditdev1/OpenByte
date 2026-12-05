@@ -1,7 +1,7 @@
 import { prompt } from './prompts.ts';
 
 export const software = [
-  prompt('language', 'software', 'Name a programming language.', 'https://www.tiobe.com/tiobe-index/', `
+  prompt('language', 'software', 'Name a programming language.', 'Think of a class where you made a game or wrote your first program.', 'https://www.tiobe.com/tiobe-index/', `
 0|Python||Python uses indentation to delimit blocks and is widely used in education and automation.
 0|JavaScript|JS;ECMAScript|JavaScript is standardized as ECMAScript and runs natively in web browsers.
 0|Java||Java typically compiles to bytecode for the Java Virtual Machine.
@@ -43,7 +43,9 @@ export const software = [
 5|Mercury||Mercury combines logic programming with static type, mode, and determinism checking.|https://mercurylang.org/
 5|ATS|Applied Type System|ATS combines systems programming with a type system that can express proofs.
 `),
-  prompt('linux-distro', 'software', 'Name a Linux distribution.', 'https://distrowatch.com/', `
+  prompt('linux-distro', 'software', 'Name an operating system built on Linux.', 'Think of the software that runs some phones, Chromebooks, and school computers.', 'https://distrowatch.com/', `
+0|Android|Android OS|Android is a mobile operating system built on the Linux kernel.|https://source.android.com/docs/core/architecture/kernel
+0|ChromeOS|Chrome OS|ChromeOS is a Linux-based operating system used on Chromebooks.|https://www.chromium.org/chromium-os/
 0|Ubuntu||Ubuntu is a Debian-derived distribution with desktop and server editions.
 0|Linux Mint|Mint|Linux Mint is a desktop distribution associated with the Cinnamon environment.
 1|Debian||Debian maintains a large package archive and underlies many other distributions.
@@ -77,7 +79,11 @@ export const software = [
 5|NuTyX||NuTyX uses the cards package manager and takes ideas from Linux From Scratch.
 5|KISS Linux||KISS Linux is a minimalist source-based distribution with a small package manager.
 `),
-  prompt('database', 'software', 'Name a database management system.', 'https://db-engines.com/en/ranking', `
+  prompt('database', 'software', 'Name a tool for organizing data.', 'Think of what you might use to keep a class survey or a list of scores.', 'https://db-engines.com/en/ranking', `
+0|Microsoft Excel|Excel|Excel is a spreadsheet app for organizing and calculating data in rows and columns.|https://www.microsoft.com/en-us/microsoft-365/excel
+0|Google Sheets|Sheets|Google Sheets lets people organize and edit spreadsheet data together.|https://workspace.google.com/products/sheets/
+0|Apple Numbers|Numbers|Numbers is Apple’s spreadsheet app for organizing, calculating, and charting data.|https://www.apple.com/numbers/
+1|LibreOffice Calc|Calc|Calc is an open source spreadsheet app that supports formulas and charts.|https://www.libreoffice.org/discover/calc/
 0|MySQL||MySQL is a relational database widely used for web applications.
 0|SQLite||SQLite embeds a SQL database engine in an application and typically stores the database in one file.
 0|Microsoft Access|MS Access|Access provides a desktop database engine and tools for building forms and reports.
@@ -109,7 +115,12 @@ export const software = [
 5|RocksDB||RocksDB is an embeddable persistent key-value database built around a log-structured merge tree.|https://rocksdb.org/docs/getting-started.html
 5|FoundationDB||FoundationDB exposes an ordered transactional key-value core on which higher-level models can be built.|https://apple.github.io/foundationdb/
 `),
-  prompt('kernel', 'software', 'Name an operating system kernel.', 'https://wiki.osdev.org/Kernel', `
+  prompt('kernel', 'software', 'Name an operating system or its core.', 'Think of the main software that runs a laptop, tablet, or phone.', 'https://wiki.osdev.org/Kernel', `
+0|Windows|Microsoft Windows|Windows is an operating system family used on many desktop and laptop computers.|https://www.microsoft.com/en-us/windows/
+0|macOS|Mac OS;OS X|macOS is Apple’s operating system for Mac computers.|https://www.apple.com/macos/
+0|iOS|Apple iOS|iOS is the operating system that runs on the iPhone.|https://www.apple.com/ios/
+0|Android|Android OS|Android is a mobile operating system built on the Linux kernel.|https://source.android.com/docs/core/architecture/kernel
+0|ChromeOS|Chrome OS|ChromeOS is a Linux-based operating system used on Chromebooks.|https://www.chromium.org/chromium-os/
 0|Linux|Linux kernel|Linux is the kernel used by distributions such as Debian and platforms such as Android.
 1|Windows NT kernel|NT kernel;NTOSKRNL;ntoskrnl.exe|The NT kernel and executive underpin contemporary Windows systems.
 1|XNU||XNU combines Mach and BSD components and underpins macOS and iOS.
@@ -139,7 +150,14 @@ export const software = [
 5|Barrelfish CPU driver|Barrelfish kernel|Barrelfish’s multikernel design runs a small CPU driver per core and coordinates through messages.
 5|Liedtke L3 microkernel|L3 microkernel;L3 kernel|L3 was an early microkernel designed by Jochen Liedtke and preceded work on L4.
 `),
-  prompt('web-framework', 'software', 'Name a web application framework.', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Web_frameworks', `
+  prompt('web-framework', 'software', 'Name a tool or language for making websites.', 'Think of a drag-and-drop site builder or what you type to create a web page.', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Web_frameworks', `
+0|Google Sites||Google Sites lets people publish pages using a visual editor.|https://workspace.google.com/products/sites/
+0|Wix||Wix provides visual tools for building websites.|https://www.wix.com/
+0|WordPress|Word Press|WordPress is a system for building and managing websites and blogs.|https://wordpress.org/about/
+0|HTML|HyperText Markup Language|HTML is a markup language that gives a web page its structure.|https://developer.mozilla.org/en-US/docs/Web/HTML
+0|CSS|Cascading Style Sheets|CSS is a style sheet language that controls how web pages look.|https://developer.mozilla.org/en-US/docs/Web/CSS
+0|JavaScript|JS|JavaScript makes it possible to add interactive behavior to websites.|https://developer.mozilla.org/en-US/docs/Web/JavaScript
+1|Squarespace||Squarespace lets people build websites using templates and visual editing tools.|https://www.squarespace.com/
 0|Next.js|NextJS|Next.js is a React framework with server and static export workflows.
 0|Django||Django is a batteries-included Python framework with an ORM and admin interface.
 0|Express|Express.js;ExpressJS|Express provides routing and middleware for Node.js web applications.
@@ -171,7 +189,9 @@ export const software = [
 5|Ur/Web|UrWeb|Ur/Web compiles a typed web language into code for the server, browser, and database boundary.
 5|Scotty||Scotty is a lightweight Haskell web framework that uses the Web Application Interface.|https://hackage.haskell.org/package/scotty
 `),
-  prompt('editor', 'software', 'Name a code editor or IDE.', 'https://en.wikipedia.org/wiki/Comparison_of_integrated_development_environments', `
+  prompt('editor', 'software', 'Name an app people use to write code.', 'Think of what you might open in a coding class or use to program a robot.', 'https://en.wikipedia.org/wiki/Comparison_of_integrated_development_environments', `
+0|Scratch|Scratch editor|The Scratch editor lets you make programs by snapping code blocks together.|https://scratch.mit.edu/about
+0|Arduino IDE|Arduino editor|The Arduino IDE lets you write a program and upload it to a compatible board.|https://docs.arduino.cc/software/ide/
 0|Visual Studio Code|VS Code;VSCode|Visual Studio Code supports extensions and the Language Server Protocol.|https://code.visualstudio.com/docs
 0|Visual Studio|Microsoft Visual Studio|Visual Studio offers project tools and debuggers for languages such as C++ and C#.
 1|Notepad++|Notepad Plus Plus|Notepad++ is a Windows text editor that provides syntax highlighting for many languages.
@@ -205,7 +225,11 @@ export const software = [
 5|GNU Zile|Zile|Zile provides a small Emacs-like editing environment.
 5|Lem|Lem editor|Lem is an extensible editor written in Common Lisp.
 `),
-  prompt('runtime', 'software', 'Name a programming runtime or virtual machine.', 'https://en.wikipedia.org/wiki/Category:Programming_language_implementation', `
+  prompt('runtime', 'software', 'Name a program that can run code.', 'A web browser that runs code on a page counts. So does a programming engine.', 'https://en.wikipedia.org/wiki/Category:Programming_language_implementation', `
+0|Google Chrome|Chrome|Chrome runs code on websites using its built-in JavaScript engine.|https://www.google.com/chrome/
+0|Mozilla Firefox|Firefox|Firefox runs JavaScript from websites with its SpiderMonkey engine.|https://www.mozilla.org/firefox/
+0|Safari|Apple Safari|Safari runs website code using the WebKit browser engine.|https://www.apple.com/safari/
+0|Microsoft Edge|Edge|Microsoft Edge runs code on websites using Chromium’s browser engine.|https://www.microsoft.com/edge
 0|Node.js|NodeJS;Node|Node.js runs JavaScript outside browsers and uses V8 as its JavaScript engine.
 0|Java Virtual Machine|JVM|The JVM executes Java bytecode and also supports languages such as Kotlin and Scala.
 1|.NET|dot net;dotnet|The .NET runtime executes managed code and provides services such as garbage collection and exception handling.|https://learn.microsoft.com/en-us/dotnet/core/introduction
