@@ -1,123 +1,140 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bank, buildRecognizer, dailyRound, dayKey, nextDaily, normalize, recognize, roundCeiling, roundScore, shareResult, unlimitedRound } from '../lib/bytedepth/game.ts';
-import { questions, ranks } from '../lib/bytedepth/questions.ts';
+import { bank, dailyRound, dayKey, matchedAnswer, nextDaily, prompts, roundScore, shareResult, submitAnswer, unlimitedRound } from '../lib/bytedepth/game.ts';
+import { buildRecognizer, normalize } from '../lib/bytedepth/recognition.ts';
+import { ranks } from '../lib/bytedepth/ranks.ts';
 import { decodeProgress, freshProgress, personalStats, recordUnlimited } from '../lib/bytedepth/storage.ts';
+import { migrateProgress } from '../lib/bytedepth/migrate.ts';
+import { dailyRound as oldDaily } from '../lib/bytedepth/legacy/game.ts';
 
-const allCorrect = ids => ({ ids, answers: ids.map(id => ({ guess: bank.get(id).answer, mark: 'correct' })) });
+const perfect = ids => ({ ids, answers: ids.map(id => submitAnswer(id, bank.get(id).answers.find(a => a.rank === 5).answer)) });
 
-test('the bank has distinct prompts, IDs, and explained answers with source references', () => {
-  assert.ok(questions.length >= 150);
-  assert.equal(bank.size, questions.length);
-  assert.equal(new Set(questions.map(q => q.clue)).size, questions.length);
-  assert.equal(new Set(questions.map(q => q.category)).size, 12);
-  const terms = new Map();
-  for (const question of questions) {
-    assert.ok(question.explanation.length >= 30);
-    assert.equal(new URL(question.source).protocol, 'https:');
-    for (const term of [question.answer, ...question.aliases]) {
-      assert.equal(recognize(question.id, term.toUpperCase()), 'correct');
-      const normalized = normalize(term);
-      assert.ok(!terms.has(normalized) || terms.get(normalized) === question.id, `Conflicting ownership of ${term}`);
-      terms.set(normalized, question.id);
+test('every prompt has many explained answers across all six ranks and no internal alias collisions', () => {
+  assert.equal(bank.size, prompts.length);
+  assert.equal(new Set(prompts.map(prompt => prompt.title)).size, prompts.length);
+  let associations = 0;
+  for (const prompt of prompts) {
+    assert.match(prompt.title, /^Name /);
+    assert.ok(prompt.answers.length >= 25);
+    assert.equal(new Set(prompt.answers.map(answer => answer.rank)).size, 6);
+    assert.equal(new URL(prompt.source).protocol, 'https:');
+    const terms = new Map();
+    for (const item of prompt.answers) {
+      assert.ok(item.explanation.length >= 30);
+      if (item.source) assert.equal(new URL(item.source).protocol, 'https:');
+      for (const term of [item.answer, ...item.aliases]) {
+        assert.equal(submitAnswer(prompt.id, term.toUpperCase()).answerId, item.id);
+        const key = normalize(term);
+        assert.ok(!terms.has(key) || terms.get(key) === item.id, `${prompt.id}: ${term} is ambiguous`);
+        terms.set(key, item.id);
+      }
     }
+    associations += terms.size;
+  }
+  assert.ok(associations >= 950);
+});
+
+test('different valid answers to the same prompt can award 10 or 100 points', () => {
+  for (const [guess, points] of [['Python', 10], ['Mercury', 100]]) {
+    const outcome = submitAnswer('language', guess);
+    assert.equal(outcome.mark, 'correct');
+    assert.equal(roundScore({ ids: ['language'], answers: [outcome] }), points);
   }
 });
 
-test('spelling correction accepts nearby omissions, insertions and swaps with conservative limits', () => {
-  for (const guess of ['firewal', 'firewalll', 'ifreWall']) assert.equal(recognize('firewall', guess), 'corrected');
-  for (const guess of ['aaaaaa', 'x1r3wall', 'fire', 'super firewall', '   ', 'z'.repeat(121)]) assert.equal(recognize('firewall', guess), 'missed');
-  assert.equal(recognize('http', 'htpt'), 'missed');
-  assert.equal(recognize('forward-kinematics', 'froward kinematcis'), 'corrected');
-  assert.equal(recognize('forward-kinematics', 'frowadr kinematcis'), 'missed');
+test('verified aliases, meaningful punctuation, and prompt boundaries', () => {
+  assert.equal(submitAnswer('language', ' C++ ').answerId, 'C++');
+  assert.equal(submitAnswer('language', ' C PLUS PLUS ').answerId, 'C++');
+  assert.equal(submitAnswer('language', 'C+').mark, 'missed');
+  assert.equal(submitAnswer('language', 'C#').answerId, 'C#');
+  assert.equal(submitAnswer('runtime', '.nEt').answerId, '.NET');
+  assert.equal(submitAnswer('runtime', 'NET').mark, 'missed');
+  assert.equal(submitAnswer('database', 'C++').mark, 'missed');
+  assert.equal(submitAnswer('data-structure', 'BFS').mark, 'missed');
+  assert.equal(submitAnswer('filesystem', 'BFS').answerId, 'BFS for BeOS');
 });
 
-test('symbolic answers, aliases, and known wrong answers retain their identity', () => {
-  assert.equal(recognize('cpp', ' C++ '), 'correct');
-  assert.equal(recognize('cpp', ' C PLUS PLUS '), 'correct');
-  assert.equal(recognize('cpp', 'C+'), 'missed');
-  assert.equal(recognize('cpp', 'C#'), 'missed');
-  assert.equal(recognize('csharp', 'c sharp'), 'correct');
-  assert.equal(recognize('dotnet', '.nEt'), 'correct');
-  assert.equal(recognize('dotnet', 'NET'), 'missed');
-  assert.equal(recognize('dfs', 'BFS'), 'missed');
-});
-
-test('equally plausible typo matches are rejected across the answer lexicon', () => {
+test('limited typo correction reports its result and rejects ambiguous or improbable guesses', () => {
+  for (const guess of ['firewal', 'firewalll', 'ifreWall']) {
+    const outcome = submitAnswer('defense', guess);
+    assert.equal(outcome.mark, 'corrected');
+    assert.equal(matchedAnswer('defense', outcome).answer, 'Firewall');
+  }
+  for (const guess of ['aaaaaa', 'x1r3wall', 'fire', 'super firewall', 'z'.repeat(121)]) {
+    assert.equal(submitAnswer('defense', guess).mark, 'missed');
+  }
+  assert.equal(submitAnswer('protocol', 'htpt').mark, 'missed');
   const match = buildRecognizer([{ id: 'cleat', answer: 'cleat', aliases: [] }, { id: 'clear', answer: 'clear', aliases: [] }]);
-  assert.equal(match('clear', 'cleas'), 'missed');
-  assert.equal(match('cleat', 'cleas'), 'missed');
-  assert.equal(match('clear', 'cleat'), 'missed');
-  assert.equal(match('clear', 'clearr'), 'corrected');
+  assert.equal(match('cleas'), null);
+  assert.equal(match('cleat').id, 'cleat');
+  assert.equal(match('clearr').mark, 'corrected');
 });
 
-test('Daily is deterministic across time zones, with a frozen schedule and a UTC reset', () => {
-  const day = '2026-12-05';
-  assert.deepEqual(dailyRound(day), ['robot', 'bubble-sort', 'deadlock', 'acid', 'smalltalk', 'bloom', 'miller']);
-  assert.notDeepEqual(dailyRound(day), dailyRound('2026-12-06'));
+test('Daily uses UTC and a fixed release roster', () => {
+  assert.deepEqual(dailyRound('2026-12-05'), ['database', 'runtime', 'data-structure', 'linux-distro', 'ml', 'defense', 'component']);
   const instant = Date.parse('2026-12-05T19:00:00-05:00');
-  assert.equal(dayKey(instant - 1), day);
+  assert.equal(dayKey(instant - 1), '2026-12-05');
   assert.equal(nextDaily(instant - 1), '00:00:01');
   assert.equal(dayKey(instant), '2026-12-06');
   assert.equal(nextDaily(instant), '24:00:00');
 });
 
-test('rounds cover distinct clues and ranks, with no Daily overlap', () => {
-  const possible = new Set();
+test('normal Daily and Unlimited rounds are varied, disjoint, balanced and can reach 700', () => {
+  const seen = new Set();
   for (let i = 0; i < 730; i++) {
     const date = dayKey(Date.UTC(2026, 0, 1 + i));
     const daily = dailyRound(date);
-    for (const ids of [daily, unlimitedRound(date)]) {
+    const unlimited = unlimitedRound(date);
+    assert.ok(unlimited.every(id => !daily.includes(id)));
+    for (const ids of [daily, unlimited]) {
       assert.equal(new Set(ids).size, 7);
-      assert.deepEqual([...new Set(ids.map(id => bank.get(id).rank))], [0, 1, 2, 3, 4, 5]);
-      assert.ok(new Set(ids.map(id => bank.get(id).category)).size >= 5);
+      const buckets = ['software', 'systems', 'methods'].map(group => ids.filter(id => bank.get(id).group === group).length);
+      assert.deepEqual(buckets.sort(), [2, 2, 3]);
+      assert.equal(roundScore(perfect(ids)), 700);
     }
-    for (const singularity of [false, true]) {
-      const ids = unlimitedRound(date, singularity);
-      assert.equal(new Set(ids).size, 7);
-      assert.ok(ids.every(id => !daily.includes(id)));
-      if (singularity) assert.equal(roundCeiling(ids), 700);
-      else possible.add(ids.join(','));
-    }
+    seen.add(unlimited.join(','));
   }
-  assert.ok(possible.size > 700);
+  assert.ok(seen.size > 700);
 });
 
-test('scores use the six rank values, skips score zero, and share cards omit answers', () => {
+test('shares use rank tiles and omit prompt and answer text', () => {
   assert.deepEqual(ranks.map(rank => rank.points), [10, 15, 30, 60, 85, 100]);
-  const ids = unlimitedRound('2026-12-05', true);
-  const round = allCorrect(ids);
-  assert.equal(roundScore(round), 700);
-  round.answers[0].mark = 'missed';
-  round.answers[1].mark = 'skipped';
-  round.answers[2].mark = 'corrected';
+  const day = '2026-12-05';
+  const round = perfect(dailyRound(day));
+  round.answers[0] = submitAnswer(round.ids[0], 'bad guess');
+  round.answers[1] = submitAnswer(round.ids[1], '');
   assert.equal(roundScore(round), 500);
-  const share = shareResult(round, 'unlimited', '2026-12-05');
+  const share = shareResult(round, 'daily', day);
   assert.match(share, /500\/700 points\n⬛⬛🟥🟥🟥🟥🟥/);
-  assert.ok(ids.every(id => !share.includes(bank.get(id).answer)));
+  assert.ok(round.answers.filter(a => a.guess).every(a => !share.includes(a.guess)));
 });
 
-test('persistence retains attempts, high scores and distribution, and rejects invalid records', () => {
+test('persistence retains answer IDs and tracks high scores, streaks and distribution', () => {
   let state = freshProgress();
-  const round = allCorrect(unlimitedRound('2026-12-05', true));
+  const day = '2026-12-05';
+  const round = perfect(unlimitedRound(day));
   state.unlimited = { ids: round.ids, answers: [] };
   state.sound = true;
   for (const answer of round.answers) state = recordUnlimited(state, state.unlimited, answer);
+  state.daily[day] = perfect(dailyRound(day));
   assert.deepEqual(decodeProgress(JSON.stringify(state)), state);
-  assert.deepEqual(recordUnlimited(state, state.unlimited, round.answers[0]), state);
+  assert.equal(recordUnlimited(state, state.unlimited, round.answers[0]), state);
   assert.deepEqual(state.totals, { rounds: 1, high: 700, correct: 7, ranks: [0, 0, 0, 0, 0, 7] });
+  assert.equal(personalStats(state, '2026-12-06').streak, 1);
+  assert.equal(personalStats(state, '2026-12-07').streak, 0);
   assert.deepEqual(decodeProgress('invalid'), freshProgress());
-  assert.equal(decodeProgress('{"unlimited":{"ids":["unknown"],"answers":[]}}').unlimited, null);
+  const invalid = { ...round, answers: [{ mark: 'correct', answerId: 'fake', guess: 'fake' }] };
+  assert.equal(decodeProgress(JSON.stringify({ unlimited: invalid })).unlimited, null);
 });
 
-test('Daily streak stays alive until the next date is missed and ignores incomplete rounds', () => {
-  const state = freshProgress();
-  for (const day of ['2026-12-04', '2026-12-05']) state.daily[day] = allCorrect(dailyRound(day));
-  state.daily['2026-12-06'] = { ids: dailyRound('2026-12-06'), answers: [] };
-  assert.equal(personalStats(state, '2026-12-06').streak, 2);
-  assert.equal(personalStats(state, '2026-12-07').streak, 0);
-  const stats = personalStats(decodeProgress(JSON.stringify(state)), '2026-12-05');
-  assert.equal(stats.daily.rounds, 2);
-  assert.equal(stats.daily.correct, 14);
-  assert.equal(stats.daily.high, Math.max(...['2026-12-04', '2026-12-05'].map(day => roundCeiling(dailyRound(day)))));
+test('v1 migration preserves completed history and excludes partial quiz rounds', () => {
+  const complete = day => ({ ids: oldDaily(day), answers: Array.from({ length: 7 }, () => ({ mark: 'correct', guess: 'sample' })) });
+  const previous = { sound: true, daily: { '2026-12-04': complete('2026-12-04'), '2026-12-05': { ...complete('2026-12-05'), answers: [] } } };
+  const migrated = migrateProgress(JSON.stringify(previous));
+  assert.equal(migrated.sound, true);
+  assert.equal(migrated.archive['2026-12-04'].correct, 7);
+  assert.deepEqual(migrated.daily, {});
+  assert.equal(personalStats(migrated, '2026-12-05').streak, 1);
+  migrated.daily['2026-12-04'] = perfect(dailyRound('2026-12-04'));
+  assert.equal(personalStats(migrated, '2026-12-05').daily.rounds, 2);
 });

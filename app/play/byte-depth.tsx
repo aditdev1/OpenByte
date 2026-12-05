@@ -1,35 +1,37 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, CalendarBlank, ChartBar, Check, CircleNotch, Clock, Infinity as InfinityIcon,
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { ArrowLeft, ArrowRight, CalendarBlank, ChartBar, Infinity as InfinityIcon,
   Question, SpeakerHigh, SpeakerSlash, Stack, X } from '@phosphor-icons/react';
-import { ranks } from '../../lib/bytedepth/questions';
-import { bank, dailyRound, dayKey, isCorrect, MAX_SCORE, nextDaily, recognize,
-  ROUND_SIZE, roundCeiling, roundScore, shareResult, unlimitedRound, type Mode, type Outcome, type Round } from '../../lib/bytedepth/game';
-import { decodeProgress, freshProgress, personalStats, recordUnlimited, STORAGE_KEY, type Progress } from '../../lib/bytedepth/storage';
+import { ranks } from '../../lib/bytedepth/ranks';
+import { bank, dailyRound, dayKey, matchedAnswer, MAX_SCORE, nextDaily, ROUND_SIZE,
+  roundScore, shareResult, submitAnswer, unlimitedRound, type Mode } from '../../lib/bytedepth/game';
+import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordUnlimited, STORAGE_KEY,
+  type Progress } from '../../lib/bytedepth/storage';
 import styles from './play.module.css';
 
-const formatRank = (rank: number) => ({ '--rank': ranks[rank].color, '--reveal': `${220 + rank * 105}ms` }) as CSSProperties;
+const rankStyle = (rank: number) => ({ '--rank': ranks[rank].color, '--reveal': `${180 + rank * 60}ms` }) as CSSProperties;
 
 function Score({ value }: { value: number }) {
   const previous = useRef(0);
   const [display, setDisplay] = useState(0);
   useEffect(() => {
-    const startValue = previous.current;
-    previous.current = value;
+    const from = previous.current;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      previous.current = value;
       setDisplay(value);
       return;
     }
     const start = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
-      const progress = Math.min(1, (now - start) / 380);
-      setDisplay(Math.round(startValue + (value - startValue) * (1 - (1 - progress) ** 3)));
+      const progress = Math.min(1, (now - start) / 340);
+      previous.current = Math.round(from + (value - from) * (1 - (1 - progress) ** 3));
+      setDisplay(previous.current);
       if (progress < 1) frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return <><span className={styles.srOnly}>{value} points</span><span aria-hidden="true">{String(display).padStart(3, '0')}</span></>;
+  return <><span className={styles.srOnly}>{value}</span><span aria-hidden="true">{display}</span></>;
 }
 
 export function ByteDepth() {
@@ -41,45 +43,66 @@ export function ByteDepth() {
   const [panel, setPanel] = useState<'help' | 'stats'>('help');
   const [copied, setCopied] = useState(false);
   const [manualShare, setManualShare] = useState(false);
-  const [notice, setNotice] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const dialogTitle = useRef<HTMLHeadingElement>(null);
+  const dialogTrigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const nextButton = useRef<HTMLButtonElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
   const results = useRef<HTMLHeadingElement>(null);
   const audio = useRef<AudioContext | null>(null);
   const day = now === null ? '' : dayKey(now);
   const active = useMemo(() => day ? dailyRound(day) : [], [day]);
-  const pin = progress.unlimited;
-  const retired = Boolean(pin && pin.ids.some(id => active.includes(id)));
-  const daily = progress.daily[day] ?? { ids: active, answers: [] };
-  const round = mode === 'daily' ? daily : retired ? null : pin;
+  const daily = progress.daily[day];
+  const retired = Boolean(progress.unlimited &&
+    progress.unlimited.ids.some(id => active.includes(id)));
+  const round = mode === 'daily' ? daily : retired ? null : progress.unlimited;
   const complete = Boolean(round && round.answers.length === ROUND_SIZE && feedback === null);
-  const step = feedback ?? round?.answers.length ?? 0;
-  const question = round ? bank.get(round.ids[step]) : undefined;
+  const index = feedback ?? round?.answers.length ?? 0;
+  const prompt = bank.get(round?.ids[index] ?? '');
   const outcome = feedback === null ? undefined : round?.answers[feedback];
+  const answer = prompt ? matchedAnswer(prompt.id, outcome) : undefined;
+  const rank = answer ? ranks[answer.rank] : undefined;
   const stats = useMemo(() => day ? personalStats(progress, day) : null, [day, progress]);
 
   useEffect(() => {
-    try { setProgress(decodeProgress(localStorage.getItem(STORAGE_KEY))); } catch { /* Play still works. */ }
+    let mounted = true;
+    let timer: number | undefined;
     const sync = () => setNow(Date.now());
-    sync();
-    const timer = window.setInterval(sync, 1000);
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) {
-        setProgress(decodeProgress(event.newValue));
-        setFeedback(null);
-        setGuess('');
-      }
+    async function load() {
+      try {
+        const current = localStorage.getItem(STORAGE_KEY);
+        const old = current === null ? localStorage.getItem(LEGACY_KEY) : null;
+        if (old) {
+          const { migrateProgress } = await import('../../lib/bytedepth/migrate');
+          if (!mounted) return;
+          const existing = localStorage.getItem(STORAGE_KEY);
+          const migrated = existing === null ? migrateProgress(old) : decodeProgress(existing);
+          setProgress(migrated);
+          if (existing === null) localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        } else setProgress(decodeProgress(current));
+      } catch { /* Play remains available when storage is blocked. */ }
+      if (!mounted) return;
+      sync();
+      timer = window.setInterval(sync, 1000);
+    }
+    void load();
+    const syncStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      setProgress(decodeProgress(event.newValue));
+      setFeedback(null);
+      setGuess('');
     };
-    window.addEventListener('storage', onStorage);
+    window.addEventListener('storage', syncStorage);
     return () => {
+      mounted = false;
       window.clearInterval(timer);
-      window.removeEventListener('storage', onStorage);
-      void audio.current?.close();
+      window.removeEventListener('storage', syncStorage);
+      if (audio.current) void audio.current.close();
+      audio.current = null;
     };
   }, []);
 
-  const roundIdentity = mode === 'daily' ? day : retired ? '' : pin?.ids.join(',');
+  const roundIdentity = mode === 'daily' ? day : retired ? '' : round?.ids.join(',');
   useEffect(() => {
     setFeedback(null);
     setGuess('');
@@ -92,18 +115,18 @@ export function ByteDepth() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) base = decodeProgress(raw);
-    } catch { /* Use in-memory progress. */ }
+    } catch { /* Use in-memory progress instead. */ }
     const updated = update(base);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* Use in-memory progress. */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* Use in-memory progress instead. */ }
     setProgress(updated);
   }
 
-  function tone(correct: boolean, rank: number) {
+  function sound(rank?: number) {
     if (!progress.sound) return;
     try {
       const context = audio.current ??= new AudioContext();
       void context.resume().catch(() => {});
-      const notes = correct ? [392, 523, 659, 784].slice(0, 2 + Math.floor(rank / 2)) : [220];
+      const notes = rank === undefined ? [220] : [392, 523, 659, 784].slice(0, 2 + Math.floor(rank / 2));
       notes.forEach((frequency, index) => {
         const time = context.currentTime + index * .075;
         const oscillator = context.createOscillator();
@@ -115,43 +138,50 @@ export function ByteDepth() {
         oscillator.start(time);
         oscillator.stop(time + .16);
       });
-    } catch { /* Audio is optional. */ }
+    } catch { /* Sound is optional. */ }
   }
 
-  function playUnlimited(singularity = false) {
+  function start(selected: Mode) {
     const current = Date.now();
+    const date = dayKey(current);
     setNow(current);
-    commit(value => ({ ...value, unlimited: { ids: unlimitedRound(dayKey(current), singularity), answers: [] } }));
-    setFeedback(null);
+    setMode(selected);
     setGuess('');
-    setNotice('');
+    setFeedback(null);
     setCopied(false);
     setManualShare(false);
+    commit(value => {
+      if (selected === 'daily') {
+        return value.daily[date] ? value : { ...value, daily: { ...value.daily, [date]: { ids: dailyRound(date), answers: [] } } };
+      }
+      const saved = value.unlimited;
+      if (saved && saved.answers.length < ROUND_SIZE && !saved.ids.some(id => dailyRound(date).includes(id))) return value;
+      return { ...value, unlimited: { ids: unlimitedRound(date), answers: [] } };
+    });
     requestAnimationFrame(() => input.current?.focus());
   }
 
-  function submit(skip: boolean) {
-    if (!round || !question || outcome || (!skip && !guess.trim())) return;
-    const currentDay = dayKey();
+  function submit(skip = false) {
+    if (!round || !prompt || outcome || (!skip && !guess.trim())) return;
+    const current = Date.now();
+    const currentDay = dayKey(current);
     if (currentDay !== day && (mode === 'daily' || round.ids.some(id => dailyRound(currentDay).includes(id)))) {
-      setNow(Date.now());
-      setNotice('A new Daily challenge is available.');
+      setNow(current);
       return;
     }
-    const submitted = skip ? '' : guess.trim();
-    const answer: Outcome = { mark: skip ? 'skipped' : recognize(question.id, submitted), guess: submitted };
+    const submitted = submitAnswer(prompt.id, skip ? '' : guess);
     let recorded = false;
     commit(value => {
-      const latest = mode === 'daily' ? value.daily[day] ?? round : value.unlimited;
-      if (!latest || latest.ids.some((id, i) => id !== round.ids[i]) || latest.answers.length !== step) return value;
+      const saved = mode === 'daily' ? value.daily[day] : value.unlimited;
+      if (!saved || saved.ids.some((id, i) => id !== round.ids[i]) || saved.answers.length !== index) return value;
       recorded = true;
-      if (mode === 'unlimited') return recordUnlimited(value, latest, answer);
-      return { ...value, daily: { ...value.daily, [day]: { ...latest, answers: [...latest.answers, answer] } } };
+      if (mode === 'unlimited') return recordUnlimited(value, saved, submitted);
+      return { ...value, daily: { ...value.daily, [day]: { ...saved, answers: [...saved.answers, submitted] } } };
     });
     if (!recorded) return;
-    setFeedback(step);
-    tone(isCorrect(answer.mark), question.rank);
-    requestAnimationFrame(() => nextButton.current?.focus());
+    setFeedback(index);
+    sound(matchedAnswer(prompt.id, submitted)?.rank);
+    requestAnimationFrame(() => next.current?.focus());
   }
 
   function advance() {
@@ -160,9 +190,11 @@ export function ByteDepth() {
     requestAnimationFrame(() => (round?.answers.length === ROUND_SIZE ? results.current : input.current)?.focus());
   }
 
-  function openPanel(name: 'help' | 'stats') {
+  function openPanel(name: 'help' | 'stats', trigger: HTMLButtonElement) {
+    dialogTrigger.current = trigger;
     setPanel(name);
     dialog.current?.showModal();
+    dialogTitle.current?.focus();
   }
 
   async function copyResult() {
@@ -173,132 +205,101 @@ export function ByteDepth() {
     } catch { setManualShare(true); }
   }
 
+  const example = prompt?.answers.find(item => item.rank === 0);
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <a href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> OpenByte</a>
-          <div className={styles.tools}>
-            <button type="button" onClick={() => openPanel('help')} aria-label="How to play"><Question size={19} aria-hidden="true" /><span>How to play</span></button>
-            <button type="button" onClick={() => openPanel('stats')} aria-label="Statistics"><ChartBar size={19} aria-hidden="true" /><span>Statistics</span></button>
-            <button type="button" onClick={() => commit(value => ({ ...value, sound: !value.sound }))} aria-label="Sound" aria-pressed={progress.sound} title={progress.sound ? 'Mute sound' : 'Enable sound'}>
-              {progress.sound ? <SpeakerHigh size={19} aria-hidden="true" /> : <SpeakerSlash size={19} aria-hidden="true" />}
-            </button>
-          </div>
+        <a href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /><span>OpenByte</span></a>
+        <h1><Stack size={23} weight="fill" aria-hidden="true" /> ByteDepth</h1>
+        <div className={styles.tools}>
+          <button type="button" onClick={event => openPanel('help', event.currentTarget)} aria-label="How to play" title="How to play"><Question size={20} aria-hidden="true" /></button>
+          <button type="button" onClick={event => openPanel('stats', event.currentTarget)} aria-label="Statistics" title="Statistics"><ChartBar size={20} aria-hidden="true" /></button>
+          <button type="button" onClick={() => commit(value => ({ ...value, sound: !value.sound }))} aria-label="Sound" aria-pressed={progress.sound} title={progress.sound ? 'Mute sound' : 'Enable sound'}>{progress.sound ? <SpeakerHigh size={20} aria-hidden="true" /> : <SpeakerSlash size={20} aria-hidden="true" />}</button>
         </div>
       </header>
       <main className={styles.main}>
-        <section className={styles.intro} aria-labelledby="game-title">
-          <div className={styles.introArt} aria-hidden="true">
-            {[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--layer': i } as CSSProperties} />)}
-            <span className={styles.artSpark}>✦</span>
+        <div className={styles.modeBar}>
+          <div className={styles.modes} role="group" aria-label="Game mode">
+            <button type="button" aria-pressed={mode === 'daily'} onClick={() => setMode('daily')}><CalendarBlank size={18} aria-hidden="true" /> Daily</button>
+            <button type="button" aria-pressed={mode === 'unlimited'} onClick={() => setMode('unlimited')}><InfinityIcon size={20} aria-hidden="true" /> Unlimited</button>
           </div>
-          <div className={styles.introContent}>
-            <div className={styles.eyebrow}><Stack size={17} weight="fill" aria-hidden="true" /> OPENBYTE ARCADE</div>
-            <h1 id="game-title">Byte<span>Depth</span></h1>
-            <p>Seven questions. Go deeper into technology.</p>
-          </div>
-          <div className={styles.modeBar}>
-            <div className={styles.modes} role="group" aria-label="Game mode">
-              <button type="button" aria-pressed={mode === 'daily'} onClick={() => { setMode('daily'); setNotice(''); }}><CalendarBlank size={19} aria-hidden="true" /> Daily</button>
-              <button type="button" aria-pressed={mode === 'unlimited'} onClick={() => { setMode('unlimited'); setNotice(''); }}><InfinityIcon size={21} aria-hidden="true" /> Unlimited</button>
-            </div>
-            {mode === 'daily' && <div className={styles.countdown}><Clock size={16} aria-hidden="true" /><span>Next Daily</span> <time>{now === null ? '––:––:––' : nextDaily(now)}</time></div>}
-          </div>
-        </section>
-        <div className={styles.layout}>
-          <section className={styles.console} aria-label="Current round">
-            <div className={styles.consoleTop}>
-              <span><i aria-hidden="true" /> {mode === 'daily' ? 'Daily challenge' : 'Unlimited round'}</span>
-              <span>{mode === 'daily' ? day || 'UTC' : round ? `${roundCeiling(round.ids)} points available` : 'Free play'}</span>
-            </div>
-            {notice && <p role="status" className={styles.notice}>{notice}</p>}
-            {now === null ? <div className={styles.stage}><p><CircleNotch size={18} aria-hidden="true" /> Preparing the challenge…</p></div>
-              : complete && round ? (
-                <div className={styles.stage}>
-                  <p className={styles.kicker}>ROUND COMPLETE</p>
-                  <h2 ref={results} tabIndex={-1}>Dive complete.</h2>
-                  <p>You earned <strong>{roundScore(round)} / {roundCeiling(round.ids)} points</strong> and solved {round.answers.filter(a => isCorrect(a.mark)).length} of {ROUND_SIZE} clues.</p>
-                  <div className={styles.resultTiles} aria-label="Round results">
-                    {round.answers.map((answer, i) => <span title={`Question ${i + 1}: ${isCorrect(answer.mark) ? 'correct' : answer.mark}`} key={round.ids[i]} style={isCorrect(answer.mark) ? formatRank(bank.get(round.ids[i])!.rank) : undefined}>{isCorrect(answer.mark) ? ranks[bank.get(round.ids[i])!.rank].icon : '×'}</span>)}
-                  </div>
-                  <div className={styles.controls}>
-                    <button className={styles.primary} type="button" onClick={copyResult}>{copied ? 'Copied!' : 'Copy result'}</button>
-                    <button className={styles.secondary} type="button" onClick={() => mode === 'daily' ? setMode('unlimited') : commit(value => ({ ...value, unlimited: null }))}>{mode === 'daily' ? 'Play Unlimited' : 'Choose next round'} <ArrowRight size={17} aria-hidden="true" /></button>
-                  </div>
-                  {manualShare && <textarea className={styles.shareText} aria-label="Shareable result" readOnly value={shareResult(round, mode, day)} onFocus={event => event.currentTarget.select()} />}
-                  <details className={styles.review}><summary>Review all answers</summary><ol>{round.ids.map((id, i) => { const item = bank.get(id)!; return <li key={id}><strong>{item.answer}</strong> · {round.answers[i].mark}<p>{item.clue}</p><p>{item.explanation}</p><a href={item.source}>Reference</a></li>; })}</ol></details>
-                </div>
-              ) : question ? (
-                <div key={question.id} className={styles.stage}>
-                  <div className={styles.questionMeta}>
-                    <span className={styles.kicker}>QUESTION {String(step + 1).padStart(2, '0')} <span>/ {String(ROUND_SIZE).padStart(2, '0')}</span></span>
-                    <span className={styles.pill} style={formatRank(question.rank)}><b aria-hidden="true">{ranks[question.rank].icon}</b> {ranks[question.rank].name} · {ranks[question.rank].points} pts</span>
-                  </div>
-                  <p className={styles.category}>{question.category}</p>
-                  <h2 id="current-clue">{question.clue}</h2>
-                  {outcome ? (
-                    <div className={`${styles.feedback} ${styles[`effect${question.rank}`]}`} style={formatRank(question.rank)} role="status">
-                      <p className={styles.feedbackLabel}>{isCorrect(outcome.mark) ? <Check size={17} aria-hidden="true" /> : <X size={17} aria-hidden="true" />}
-                        {outcome.mark === 'corrected' ? `Spelling corrected · +${ranks[question.rank].points} pts` : outcome.mark === 'correct' ? `Correct · +${ranks[question.rank].points} pts` : outcome.mark === 'skipped' ? 'Skipped · 0 pts' : 'Answer not recognized · 0 pts'}</p>
-                      {outcome.mark === 'corrected' && <p className={styles.correction}>“{outcome.guess}” → “{question.answer}”</p>}
-                      <strong>{question.answer}</strong>
-                      <p>{question.explanation} <a href={question.source}>Reference</a></p>
-                      <button ref={nextButton} className={styles.primary} type="button" onClick={advance}>{step + 1 === ROUND_SIZE ? 'See results' : 'Next question'} <ArrowRight size={17} aria-hidden="true" /></button>
-                    </div>
-                  ) : (
-                    <form className={styles.form} onSubmit={(event: FormEvent) => { event.preventDefault(); submit(false); }}>
-                      <label htmlFor="byte-answer">Your answer</label>
-                      <div className={styles.answerRow}>
-                        <input ref={input} id="byte-answer" value={guess} onChange={event => setGuess(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type a technology term…" aria-describedby="current-clue" />
-                        <button className={styles.primary} type="submit" disabled={!guess.trim()}>Submit <ArrowRight size={17} aria-hidden="true" /></button>
-                      </div>
-                      <button className={styles.skip} type="button" onClick={() => submit(true)}>Skip question</button>
-                    </form>
-                  )}
-                </div>
-              ) : (
-                <div className={styles.stage}>
-                  <p className={styles.kicker}>UNLIMITED MODE</p>
-                  <h2>Choose your depth.</h2>
-                  <p>{retired ? 'Today’s Daily overlaps your old round. Start a fresh set of clues.' : 'Play a mixed round or take on seven specialist clues for a shot at 700 points.'}</p>
-                  <div className={styles.controls}>
-                    <button type="button" className={styles.primary} onClick={() => playUnlimited()}>Start mixed round <ArrowRight size={17} aria-hidden="true" /></button>
-                    <button type="button" className={styles.secondary} onClick={() => playUnlimited(true)}>Singularity run</button>
-                  </div>
-                </div>
-              )}
-            <div className={styles.progress}>
-              <span>Round progress</span>
-              <ol aria-label="Question progress">{Array.from({ length: ROUND_SIZE }, (_, i) => {
-                const answer = round?.answers[i];
-                return <li key={i} data-current={!complete && i === step} data-mark={answer?.mark} aria-label={`Question ${i + 1}: ${answer?.mark ?? (i === step ? 'current' : 'upcoming')}`}>{answer ? isCorrect(answer.mark) ? '✓' : '×' : String(i + 1).padStart(2, '0')}</li>;
-              })}</ol>
-            </div>
-          </section>
-          <aside className={styles.sidebar} aria-label="Score and rarity guide">
-            <section className={styles.score} aria-labelledby="score-heading">
-              <h2 id="score-heading">Round score</h2>
-              <div><strong><Score value={round ? roundScore(round) : 0} /></strong><span> / {round?.ids.length ? roundCeiling(round.ids) : MAX_SCORE} pts</span></div>
-            </section>
-            <section className={styles.ladder} aria-labelledby="ladder-heading">
-              <h2 id="ladder-heading">Rarity scale</h2>
-              <ol>{ranks.map((rank, i) => <li key={rank.name} style={formatRank(i)} aria-current={question?.rank === i ? 'true' : undefined}><span className={styles.rankIcon} aria-hidden="true">{rank.icon}</span><span>{rank.name}</span><span>{rank.points} <small>pts</small></span></li>)}</ol>
-            </section>
-          </aside>
+          {mode === 'daily' && <div className={styles.countdown}><span>Daily resets in</span><span>{now === null ? '––:––:––' : nextDaily(now)}</span></div>}
         </div>
-        <footer className={styles.footer}><span>Free technology trivia by <a href="/">OpenByte</a>.</span><a href="/classes/">Explore OpenByte classes <ArrowRight size={15} aria-hidden="true" /></a></footer>
+        <section className={styles.game} aria-label="Current round">
+          {round && !complete && <div className={styles.progressBar}>
+            <div className={styles.progressLabel}><span>{`Prompt ${index + 1} of ${ROUND_SIZE}`}</span>
+              <span className={styles.score} aria-label="Round score"><strong><Score value={roundScore(round)} /></strong><span> / {MAX_SCORE} pts</span></span></div>
+            <ol className={styles.track} aria-label="Round progress">{round.ids.map((id, i) => {
+              const done = round.answers[i];
+              const item = matchedAnswer(id, done);
+              const current = !complete && i === index && !done;
+              return <li key={id} data-current={current} data-done={Boolean(done)} style={item ? rankStyle(item.rank) : undefined}
+                aria-label={`Prompt ${i + 1}: ${item ? ranks[item.rank].name : done ? done.mark : current ? 'current' : 'upcoming'}`} />;
+            })}</ol>
+          </div>}
+
+          {!round ? <div className={`${styles.stage} ${styles.start}`}>
+            <div className={styles.startIcon} aria-hidden="true">{mode === 'daily' ? <CalendarBlank size={29} weight="duotone" /> : <InfinityIcon size={31} />}</div>
+            <h2>{mode === 'daily' ? 'The Daily challenge' : 'Unlimited play'}</h2>
+            <p>{mode === 'daily' ? 'Seven tech prompts. Find a valid answer, or go for a rarer one to score more.'
+              : retired ? 'A new Daily has arrived. Start a fresh round with a different set of prompts.'
+              : 'Play a fresh set of seven prompts, separate from today’s Daily.'}</p>
+            <button type="button" className={styles.primary} disabled={now === null} onClick={() => start(mode)}>{mode === 'daily' ? 'Play Daily' : 'Start round'} <ArrowRight size={18} aria-hidden="true" /></button>
+            {mode === 'daily' && day && <small>{new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(now!)}</small>}
+          </div> : complete ? <div className={`${styles.stage} ${styles.results}`}>
+            <h2 ref={results} tabIndex={-1}>Round complete</h2>
+            <p className={styles.finalScore}>{roundScore(round)} <span>/ {MAX_SCORE}</span></p>
+            <p>{round.answers.filter(item => item.answerId).length} of {ROUND_SIZE} answers recognized</p>
+            <div className={styles.resultTiles} aria-label="Answer rarities">{round.answers.map((item, i) => {
+              const found = matchedAnswer(round.ids[i], item);
+              return <span key={round.ids[i]} style={found ? rankStyle(found.rank) : undefined}
+                role="img" aria-label={`Prompt ${i + 1}: ${found ? ranks[found.rank].name : item.mark}`}>{found ? ranks[found.rank].icon : '–'}</span>;
+            })}</div>
+            <div className={styles.actions}>
+              <button className={styles.primary} type="button" onClick={copyResult}>{copied ? 'Copied!' : 'Copy result'}</button>
+              <button className={styles.secondary} type="button" onClick={() => mode === 'daily' ? setMode('unlimited') : start('unlimited')}>{mode === 'daily' ? 'Play Unlimited' : 'New round'} <ArrowRight size={17} aria-hidden="true" /></button>
+            </div>
+            {manualShare && <textarea className={styles.shareText} aria-label="Shareable result" readOnly value={shareResult(round, mode, day)} onFocus={event => event.currentTarget.select()} />}
+            <details className={styles.review}><summary>Review answers</summary><ol>{round.ids.map((id, i) => {
+              const item = bank.get(id)!;
+              const attempt = round.answers[i];
+              const found = matchedAnswer(id, attempt);
+              const sample = found ?? item.answers[0];
+              return <li key={id}><strong>{item.title}</strong><p>{found ? `${found.answer} · ${ranks[found.rank].name} · ${ranks[found.rank].points} pts` : `${attempt.mark === 'skipped' ? 'Skipped' : `“${attempt.guess}” wasn’t recognized`} · Example: ${sample.answer}`}</p><p>{sample.explanation} <a href={sample.source ?? item.source}>Reference</a></p></li>;
+            })}</ol></details>
+          </div> : prompt && <div className={styles.stage} key={prompt.id}>
+            <h2 id="current-prompt">{prompt.title}</h2>
+            {outcome ? <>
+              <div className={`${styles.reveal} ${answer ? styles[`rank${answer.rank}`] : ''}`} style={answer ? rankStyle(answer.rank) : undefined} role="status">
+                <span className={styles.revealBadge}><span aria-hidden="true">{rank?.icon ?? '–'}</span> {rank?.name ?? (outcome.mark === 'skipped' ? 'Skipped' : 'Answer not recognized')} <b>{rank ? `+${rank.points}` : '0'} pts</b></span>
+                {answer ? <><h3>{answer.answer}</h3>{outcome.mark === 'corrected' && <p className={styles.corrected}>Spelling corrected from “{outcome.guess}”.</p>}<p>{answer.explanation} <a href={answer.source ?? prompt.source}>Reference</a></p></>
+                  : example && <><p>{outcome.mark === 'skipped' ? 'Here’s one answer you could give.' : `“${outcome.guess}” isn’t in our answer list for this prompt.`}</p><p><strong>Example: {example.answer}.</strong> {example.explanation} <a href={example.source ?? prompt.source}>Reference</a></p></>}
+              </div>
+              <button ref={next} className={styles.primary} type="button" onClick={advance}>{index + 1 === ROUND_SIZE ? 'See results' : 'Next prompt'} <ArrowRight size={18} aria-hidden="true" /></button>
+            </> : <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
+              <label className={styles.srOnly} htmlFor="byte-answer">Your answer</label>
+              <div className={styles.answerRow}>
+                <input ref={input} id="byte-answer" value={guess} onChange={event => setGuess(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt" />
+                <button className={styles.primary} type="submit" disabled={!guess.trim()}>Submit <ArrowRight size={17} aria-hidden="true" /></button>
+              </div>
+              <button className={styles.quiet} type="button" onClick={() => submit(true)}>Skip prompt</button>
+            </form>}
+          </div>}
+        </section>
+        <footer className={styles.footer}>A free game by <a href="/">OpenByte</a><span aria-hidden="true">·</span><a href="/classes/">Explore classes</a></footer>
       </main>
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby="byte-dialog-title" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <dialog ref={dialog} className={styles.dialog} aria-labelledby="byte-dialog-title" onClose={() => dialogTrigger.current?.focus()} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className={styles.dialogInner}>
-          <div className={styles.dialogHead}><h2 id="byte-dialog-title">{panel === 'help' ? 'How to play' : 'Your statistics'}</h2><button type="button" aria-label="Close" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
+          <div className={styles.dialogHead}><h2 id="byte-dialog-title" ref={dialogTitle} tabIndex={-1}>{panel === 'help' ? 'How to play' : 'Your statistics'}</h2><button type="button" aria-label="Close" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
           {panel === 'help' ? <>
-            <p>Type a technology term for each of seven clues. Each clue gives you one attempt. You’ll see the answer and an explanation after you submit or skip.</p>
-            <ul><li>Verified aliases and some close spelling corrections count. Corrections appear after submission.</li><li>Correct answers earn 10 to 100 points based on rarity. A Singularity run can earn all 700 points.</li><li>Daily resets at midnight UTC. Finish consecutive Daily rounds to build a streak.</li><li>Unlimited draws fresh clues and keeps today’s Daily clues out of the pool. Your progress is saved on this browser.</li></ul>
+            <p>Give one answer to each of seven prompts. Common answers count. Rarer answers earn more, up to 700 points in either mode.</p>
+            <ul><li>Submit once per prompt to reveal your answer’s score and learn about your answer.</li><li>Known aliases and close, unambiguous spellings count. Some valid answers may still be missing.</li><li>Daily resets at midnight UTC. Finish consecutive Daily rounds to build a streak.</li></ul>
+            <h3>Answer rarities</h3>
+            <ol className={styles.rarityList}>{ranks.map((item, i) => <li key={item.name} style={rankStyle(i)}><span aria-hidden="true">{item.icon}</span> {item.name} <b>{item.points} pts</b></li>)}</ol>
           </> : stats && <>
-            <dl className={styles.statList}><div><dt>Daily streak</dt><dd>{stats.streak} {stats.streak === 1 ? 'day' : 'days'}</dd></div><div><dt>Daily rounds</dt><dd>{stats.daily.rounds}</dd></div><div><dt>Daily high score</dt><dd>{stats.daily.high} pts</dd></div><div><dt>Unlimited rounds</dt><dd>{stats.unlimited.rounds}</dd></div><div><dt>Unlimited high score</dt><dd>{stats.unlimited.high} pts</dd></div><div><dt>Correct answers</dt><dd>{stats.daily.correct + stats.unlimited.correct}</dd></div></dl>
-            <h3>Correct answers by rarity</h3>
-            <ol className={styles.statRanks}>{ranks.map((rank, i) => <li key={rank.name} style={formatRank(i)}><span>{rank.name}</span><progress value={stats.distribution[i]} max={Math.max(1, ...stats.distribution)} aria-label={`${rank.name} correct answers`} /><strong>{stats.distribution[i]}</strong></li>)}</ol>
+            <dl className={styles.statList}><div><dt>Daily streak</dt><dd>{stats.streak} {stats.streak === 1 ? 'day' : 'days'}</dd></div><div><dt>Daily rounds</dt><dd>{stats.daily.rounds}</dd></div><div><dt>Daily high score</dt><dd>{stats.daily.high} pts</dd></div><div><dt>Unlimited rounds</dt><dd>{stats.unlimited.rounds}</dd></div><div><dt>Unlimited high score</dt><dd>{stats.unlimited.high} pts</dd></div><div><dt>Recognized answers</dt><dd>{stats.daily.correct + stats.unlimited.correct}</dd></div></dl>
+            <h3>Answers by rarity</h3>
+            <ol className={styles.statRanks}>{ranks.map((item, i) => <li key={item.name} style={rankStyle(i)}><span>{item.name}</span><progress value={stats.distribution[i]} max={Math.max(1, ...stats.distribution)} aria-label={`${item.name} answers`} /><strong>{stats.distribution[i]}</strong></li>)}</ol>
           </>}
         </div>
       </dialog>

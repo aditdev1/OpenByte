@@ -40,18 +40,13 @@ async function screenshot(page, name) {
 }
 
 try {
-  const { context, page } = await setup({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, timezoneId: 'America/New_York' });
+  const { context, page } = await setup({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1, timezoneId: 'America/New_York' });
   await page.goto(base);
-  const play = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Play', exact: true });
-  await play.click();
-  await input(page).waitFor();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Play', exact: true }).click();
   assert.match(page.url(), /\/play\/$/);
-  assert.equal(await page.getByRole('heading', { name: bank.get(daily[0]).clue }).count(), 1);
-  assert.equal(await page.locator('time').innerText(), '02:45:00');
-  assert.equal(await input(page).getAttribute('autocomplete'), 'off');
-  assert.equal(await input(page).getAttribute('spellcheck'), 'false');
-  await assertAxe(page, 'Desktop round');
-  await screenshot(page, 'bytedepth-desktop.png');
+  await page.getByText('02:45:00', { exact: true }).waitFor();
+  await assertAxe(page, 'Desktop landing');
+  await screenshot(page, '01-landing.png');
 
   const help = page.getByRole('button', { name: 'How to play' });
   await help.focus();
@@ -61,36 +56,47 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await help.evaluate(element => element === document.activeElement), true);
 
-  await input(page).fill('roobt');
+  await page.getByRole('button', { name: 'Play Daily', exact: true }).click();
+  await page.getByRole('heading', { name: bank.get(daily[0]).title }).waitFor();
+  assert.equal(await input(page).getAttribute('autocomplete'), 'off');
+  assert.equal(await input(page).getAttribute('spellcheck'), 'false');
+  assert.equal(await game(page).getByText('Singularity', { exact: true }).count(), 0);
+  await assertAxe(page, 'Desktop play');
+  await screenshot(page, '02-daily.png');
+
+  await input(page).fill('RoksDB');
   assert.equal(await game(page).getByText('Spelling corrected', { exact: false }).count(), 0);
   await input(page).press('Enter');
-  await game(page).getByRole('status').getByText('Spelling corrected', { exact: false }).waitFor();
-  assert.match(await game(page).getByRole('status').innerText(), /roobt.*Robot/s);
-  await assertAxe(page, 'Answer feedback');
-  await screenshot(page, 'bytedepth-desktop-reveal.png');
-  await page.getByRole('button', { name: 'Next question' }).click();
+  const reveal = game(page).getByRole('status');
+  await reveal.getByText('Spelling corrected', { exact: false }).waitFor();
+  assert.match(await reveal.innerText(), /Singularity.*\+100 pts.*RocksDB.*RoksDB/s);
+  await assertAxe(page, 'Answer reveal');
+  await screenshot(page, '04-reveal.png');
+  await page.getByRole('button', { name: 'Next prompt' }).click();
   await input(page).waitFor();
   assert.equal(await input(page).evaluate(element => element === document.activeElement), true);
   await page.reload();
-  await page.getByRole('heading', { name: bank.get(daily[1]).clue }).waitFor();
-  await input(page).fill('zzzzzzzz');
-  await input(page).press('Enter');
-  await game(page).getByText('Answer not recognized', { exact: false }).waitFor();
-  await page.getByRole('button', { name: 'Next question' }).click();
-  for (const id of daily.slice(2)) {
-    await page.getByRole('heading', { name: bank.get(id).clue }).waitFor();
-    await page.getByRole('button', { name: 'Skip question' }).click();
-    await page.getByRole('button', { name: id === daily.at(-1) ? 'See results' : 'Next question' }).click();
+  await page.getByRole('heading', { name: bank.get(daily[1]).title }).waitFor();
+  for (const [index, term] of [[1, '.NET'], [2, 'Array'], [3, 'zzzzzzzz'], [4, 'DBSCAN'], [5, ''], [6, 'MOSFET']]) {
+    await page.getByRole('heading', { name: bank.get(daily[index]).title }).waitFor();
+    if (term) {
+      await input(page).fill(term);
+      await input(page).press('Enter');
+    } else await page.getByRole('button', { name: 'Skip prompt' }).click();
+    if (index === 3) await reveal.getByText('Answer not recognized', { exact: false }).waitFor();
+    await page.getByRole('button', { name: index === 6 ? 'See results' : 'Next prompt' }).click();
   }
-  await page.getByRole('heading', { name: 'Dive complete.' }).waitFor();
+  await page.getByRole('heading', { name: 'Round complete' }).waitFor();
+  await assertAxe(page, 'Results');
+  await screenshot(page, '05-results.png');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Copy result' }).click();
   await page.getByRole('button', { name: 'Copied!' }).waitFor();
   const share = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(share, /2026-12-05\n10\/\d+ points\n⬜⬛⬛⬛⬛⬛⬛/);
-  assert.ok(!share.includes('Robot'));
+  assert.match(share, /2026-12-05\n245\/700 points\n🟥🟩⬜⬛🟪⬛🟪/);
+  assert.ok(!share.includes('RocksDB'));
   await page.reload();
-  await page.getByRole('heading', { name: 'Dive complete.' }).waitFor();
+  await page.getByRole('heading', { name: 'Round complete' }).waitFor();
   await page.getByRole('button', { name: 'Statistics' }).click();
   await page.getByRole('dialog', { name: 'Your statistics' }).getByText('1 day', { exact: true }).waitFor();
   await assertAxe(page, 'Statistics dialog');
@@ -101,16 +107,30 @@ try {
   await page.getByRole('button', { name: 'Sound', exact: true }).click();
 
   await page.getByRole('button', { name: 'Unlimited', exact: true }).click();
-  await page.getByRole('button', { name: 'Start mixed round' }).click();
+  await page.getByRole('button', { name: 'Start round' }).click();
   await input(page).waitFor();
+  await input(page).blur();
+  await screenshot(page, '03-unlimited.png');
   const saved = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
-  const mixed = (await saved()).unlimited.ids;
-  assert.equal(new Set(mixed.map(id => bank.get(id).rank)).size, 6);
-  assert.ok(mixed.every(id => !daily.includes(id)));
+  const unlimited = (await saved()).unlimited.ids;
+  assert.ok(unlimited.every(id => !daily.includes(id)));
+  for (const id of unlimited) {
+    const rare = bank.get(id).answers.find(answer => answer.rank === 5);
+    await input(page).fill(rare.answer);
+    await input(page).press('Enter');
+    await reveal.getByText('Singularity', { exact: false }).waitFor();
+    await page.getByRole('button', { name: id === unlimited.at(-1) ? 'See results' : 'Next prompt' }).click();
+  }
+  await game(page).getByText('700 / 700').waitFor();
+  assert.equal((await saved()).totals.high, 700);
+  await page.getByRole('button', { name: 'New round' }).click();
+  await input(page).waitFor();
+
+  const tomorrow = dailyRound('2026-12-06');
   await page.clock.setFixedTime(new Date('2026-12-06T00:00:01Z'));
   await page.getByRole('button', { name: 'Daily', exact: true }).click();
-  await page.getByRole('heading', { name: bank.get(dailyRound('2026-12-06')[0]).clue }).waitFor();
-  const tomorrow = dailyRound('2026-12-06');
+  await page.getByRole('button', { name: 'Play Daily' }).click();
+  await page.getByRole('heading', { name: bank.get(tomorrow[0]).title }).waitFor();
   await page.evaluate(({ key, ids }) => {
     const progress = JSON.parse(localStorage.getItem(key));
     progress.unlimited = { ids, answers: [] };
@@ -118,37 +138,37 @@ try {
   }, { key: STORAGE_KEY, ids: tomorrow });
   await page.reload();
   await page.getByRole('button', { name: 'Unlimited', exact: true }).click();
-  await game(page).getByText('Today’s Daily overlaps your old round.', { exact: false }).waitFor();
-  await page.getByRole('button', { name: 'Singularity run' }).click();
-  const hard = (await saved()).unlimited.ids;
-  assert.ok(hard.every(id => !tomorrow.includes(id)));
-  for (const id of hard) {
-    await input(page).fill(bank.get(id).answer);
-    await input(page).press('Enter');
-    await page.getByRole('button', { name: id === hard.at(-1) ? 'See results' : 'Next question' }).click();
-  }
-  await game(page).getByText('700 / 700 points').waitFor();
-  assert.equal((await saved()).totals.high, 700);
-  await page.getByRole('button', { name: 'Choose next round' }).click();
-  await page.getByRole('button', { name: 'Singularity run' }).waitFor();
+  await game(page).getByText('A new Daily has arrived', { exact: false }).waitFor();
   await context.close();
-  console.log('Desktop gameplay, keyboard, accessibility, persistence, share, rollover, and 700-point run passed');
+  console.log('Desktop Daily, Unlimited, keyboard, accessibility, persistence, share, rollover, and 700-point path passed');
 
   const mobile = await setup({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, timezoneId: 'Asia/Tokyo' });
   await mobile.page.goto(base);
   await mobile.page.getByRole('button', { name: 'Open navigation' }).click();
   await mobile.page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Play', exact: true }).click();
-  await mobile.page.getByRole('heading', { name: bank.get(daily[0]).clue }).waitFor();
-  assert.equal(await mobile.page.locator('time').innerText(), '02:45:00');
+  await mobile.page.getByRole('button', { name: 'Play Daily' }).click();
+  await mobile.page.getByRole('heading', { name: bank.get(daily[0]).title }).waitFor();
+  assert.equal(await mobile.page.getByText('02:45:00', { exact: true }).count(), 1);
+  await input(mobile.page).blur();
   await assertAxe(mobile.page, 'Mobile round');
-  await screenshot(mobile.page, 'bytedepth-mobile.png');
+  await screenshot(mobile.page, '06-mobile.png');
   for (const width of [320, 375, 390, 414, 768]) {
-    await mobile.page.setViewportSize({ width, height: 844 });
+    await mobile.page.setViewportSize({ width, height: 720 });
     assert.equal(await mobile.page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth), true, `Width ${width}px`);
-    assert.ok((await input(mobile.page).boundingBox()).width > 100);
+    const box = await input(mobile.page).boundingBox();
+    assert.ok(box.width > 100 && box.y + box.height < (width <= 560 ? 440 : 500), `Answer field on ${width}px: ${JSON.stringify(box)}`);
   }
+  await input(mobile.page).fill('SQLite');
+  await input(mobile.page).press('Enter');
+  await mobile.page.getByRole('status').getByText('SQLite', { exact: true }).waitFor();
+  for (let i = 0; i < 6; i++) {
+    await mobile.page.getByRole('button', { name: 'Next prompt' }).click();
+    await mobile.page.getByRole('button', { name: 'Skip prompt' }).click();
+  }
+  await mobile.page.getByRole('button', { name: 'See results' }).click();
+  await mobile.page.getByRole('heading', { name: 'Round complete' }).waitFor();
   await mobile.context.close();
-  console.log('Mobile navigation, timezone consistency, accessibility, and five responsive widths passed');
+  console.log('Mobile navigation, timezone consistency, accessibility, reveal and results, and five responsive widths passed');
 
   const regression = await setup({ viewport: { width: 1440, height: 1000 } });
   for (const [route, heading] of [['/', /learn technology/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {

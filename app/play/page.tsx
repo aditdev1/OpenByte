@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ByteDepth } from './byte-depth';
 
 const title = 'ByteDepth | Free Technology Trivia by OpenByte';
-const description = 'Play seven free technology trivia questions in Daily or Unlimited mode. Type your answers, learn something new, and see how deep your tech knowledge goes.';
+const description = 'Play seven open-ended tech prompts in free Daily or Unlimited rounds. Type one answer per prompt and score more for rarer finds.';
 
 export const metadata: Metadata = {
   title, description, alternates: { canonical: '/play/' },
