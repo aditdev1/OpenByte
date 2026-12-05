@@ -47,6 +47,12 @@ jobs:
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path + ' overflows at ' + width);
                 if (path === '/') {
                   assert(await page.locator('a[href="/hackathon/"]').count() > 0);
+                  assert.match(await page.locator('h1').innerText(), /Hacks 2027/);
+                  assert(await page.locator('main section').first().locator('a[href="https://forms.gle/wDaYkyC88M1fAuYS9"]').isVisible());
+                  assert.match(await page.locator('#mission-title').innerText(), /helping people learn technology/);
+                  const heroPhoto = page.locator('main section').first().locator('img').first();
+                  await heroPhoto.evaluate(img => img.decode());
+                  assert(await heroPhoto.evaluate(img => img.naturalWidth > 0));
                 }
                 if (path === '/hackathon/') {
                   await page.locator('h1').waitFor();
