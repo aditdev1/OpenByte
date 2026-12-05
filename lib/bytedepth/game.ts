@@ -1,3 +1,7 @@
+import { methodsExpansion } from './expansion/methods.ts';
+import { softwareExpansion } from './expansion/software.ts';
+import { systemsExpansion } from './expansion/systems.ts';
+import { balancedRound } from './rotation.ts';
 import { methods } from './methods.ts';
 import type { Group, Prompt } from './prompts.ts';
 import { ranks } from './ranks.ts';
@@ -8,7 +12,8 @@ import { systems } from './systems.ts';
 export const ROUND_SIZE = 7;
 export const MAX_SCORE = ROUND_SIZE * ranks[5].points;
 export const DAY_MS = 86_400_000;
-export const prompts = [...software, ...systems, ...methods];
+const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
+export const prompts = expandedRoster;
 export const bank = new Map(prompts.map(prompt => [prompt.id, prompt]));
 export type Mode = 'daily' | 'unlimited';
 export type Outcome = { mark: 'correct' | 'corrected' | 'missed' | 'skipped'; guess: string; answerId?: string };
@@ -71,14 +76,27 @@ function select(pool: Prompt[], random: () => number) {
   return shuffled(picked, random).map(prompt => prompt.id);
 }
 
+// Keep saved Daily rounds from the first release intact. The expanded schedule starts on a UTC Sunday.
+const expandedStart = Date.UTC(2026, 11, 6) / DAY_MS;
+
 export function dailyRound(day: string) {
   const serial = Date.parse(`${day}T00:00:00Z`) / DAY_MS;
-  return select(dailyRoster.map(id => bank.get(id)!), seeded(serial ^ 0x425944));
+  if (serial < expandedStart) return select(dailyRoster.map(id => bank.get(id)!), seeded(serial ^ 0x425944));
+
+  const dayOfWeek = (serial - expandedStart) % 7;
+  const sunday = serial - dayOfWeek;
+  const used = new Set<string>();
+  let round: string[] = [];
+  for (let i = 0; i <= dayOfWeek; i++) {
+    round = balancedRound(expandedRoster.filter(prompt => !used.has(prompt.id)), seeded((sunday + i) ^ 0x44455054));
+    round.forEach(id => used.add(id));
+  }
+  return round;
 }
 
-export function unlimitedRound(day: string, random = Math.random) {
+export function unlimitedRound(day: string, random = Math.random, recent: readonly string[] = []) {
   const active = new Set(dailyRound(day));
-  return select(prompts.filter(prompt => !active.has(prompt.id)), random);
+  return balancedRound(prompts.filter(prompt => !active.has(prompt.id)), random, recent);
 }
 
 export function roundScore(round: Round) {

@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { bank, dailyRound, matchedAnswer, submitAnswer } from '../lib/bytedepth/game.ts';
+import { ranks } from '../lib/bytedepth/ranks.ts';
+
+const require = createRequire(`${process.env.BYTEDEPTH_QA_MODULES ?? process.cwd()}/package.json`);
+const { chromium } = require('playwright-core');
+const base = process.env.BYTEDEPTH_BASE_URL ?? 'http://127.0.0.1:4175';
+const directory = process.env.BYTEDEPTH_SCREENSHOTS;
+if (!directory) throw new Error('Set BYTEDEPTH_SCREENSHOTS to a writable output directory');
+const view = { width: 1440, height: 960 };
+const day = '2026-12-06';
+const fixed = new Date(`${day}T21:15:00Z`);
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
+await mkdir(directory, { recursive: true });
+
+async function makePage(options = {}) {
+  const context = await browser.newContext({ viewport: view, ...options });
+  await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+  const page = await context.newPage();
+  await page.clock.setFixedTime(fixed);
+  return { page, context };
+}
+
+const getInput = page => page.getByRole('textbox', { name: 'Your answer' });
+const getReveal = page => page.getByRole('status');
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function shot(page, filename) {
+  await page.evaluate(() => document.fonts.ready);
+  // Let native animations finish without fast-forwarding the recording.
+  await pause(520);
+  await page.screenshot({ path: join(directory, filename), fullPage: true });
+}
+
+try {
+  const capture = await makePage({ recordVideo: { dir: process.env.BYTEDEPTH_VIDEO_SCRATCH ?? directory, size: view } });
+  const { page, context } = capture;
+  await page.goto(base + '/play/');
+  const play = page.getByRole('button', { name: 'Play Daily', exact: true });
+  await play.waitFor();
+  await shot(page, '01-landing.png');
+  await pause(1000);
+  await play.click();
+  const ids = dailyRound(day);
+  const guesses = ['Apple Calendar', 'ISBN', 'Hash lookup', 'Unpair device', 'Property-based testing', 'BRL-CAD', 'banana'];
+  for (const [index, id] of ids.entries()) {
+    const input = getInput(page);
+    await page.getByRole('heading', { name: bank.get(id).title }).waitFor();
+    if (index === 0) await shot(page, '02-daily.png');
+    await pause(1000);
+    await input.pressSequentially(guesses[index], { delay: 62 });
+    await pause(320);
+    await page.getByRole('button', { name: 'Submit', exact: true }).click();
+    const revealed = getReveal(page);
+    if (index < ranks.length) {
+      const rank = ranks[index];
+      const found = matchedAnswer(id, submitAnswer(id, guesses[index]));
+      assert.equal(found?.rank, index);
+      await revealed.getByText(rank.name, { exact: true }).waitFor();
+      await revealed.getByText(`+${rank.points} pts`, { exact: true }).waitFor();
+      await shot(page, `reveal-${index + 1}-${rank.name.toLowerCase()}.png`);
+    } else {
+      await revealed.getByText('Answer not recognized', { exact: true }).waitFor();
+      await shot(page, '04-incorrect.png');
+    }
+    await pause(1550);
+    await page.getByRole('button', { name: index === ids.length - 1 ? 'See results' : 'Next prompt' }).click();
+  }
+  await page.getByRole('heading', { name: 'Round complete' }).waitFor();
+  await page.getByText('300 / 700', { exact: true }).waitFor();
+  await shot(page, '05-results.png');
+  await pause(2350);
+  await page.getByRole('button', { name: 'Statistics' }).click();
+  await page.getByRole('dialog', { name: 'Your statistics' }).waitFor();
+  await shot(page, '06-statistics.png');
+  await pause(1900);
+  const video = page.video();
+  await context.close();
+  await video.saveAs(join(directory, 'gameplay-real-time.webm'));
+
+  const side = await makePage();
+  await side.page.goto(base + '/play/');
+  await side.page.getByRole('button', { name: 'Unlimited', exact: true }).click();
+  await side.page.getByRole('button', { name: 'Start round' }).click();
+  await getInput(side.page).waitFor();
+  await shot(side.page, '03-unlimited.png');
+  await side.context.close();
+
+  const typo = await makePage();
+  await typo.page.clock.setFixedTime(new Date('2026-12-05T21:15:00Z'));
+  await typo.page.goto(base + '/play/');
+  await typo.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
+  await getInput(typo.page).fill('Googel Sheets');
+  await getInput(typo.page).press('Enter');
+  await getReveal(typo.page).getByText('Spelling corrected', { exact: false }).waitFor();
+  await shot(typo.page, '07-autocorrect.png');
+  await typo.context.close();
+
+  const mobile = await makePage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  await mobile.page.goto(base + '/play/');
+  await mobile.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
+  await getInput(mobile.page).waitFor();
+  await getInput(mobile.page).blur();
+  await shot(mobile.page, '08-mobile.png');
+  await mobile.context.close();
+  console.log('Captured all six ranks, correct and incorrect answers, autocorrect, both modes, results, statistics, mobile, and a complete 300-point Daily round.');
+} finally {
+  await browser.close();
+}

@@ -7,7 +7,11 @@ export type Prompt = { id: string; group: Group; title: string; hint: string; so
 // Each row contains an editorial rank, a canonical term, optional documented names, and a learning note.
 export function prompt(id: string, group: Group, title: string, hint: string, source: string, rows: string): Prompt {
   const answers = rows.trim().split('\n').map(row => {
-    const [rank, answer, aliases, explanation, reference] = row.split('|');
+    const [rank, answer, aliases, explanation, reference, ...extra] = row.split('|');
+    if (!/^[0-5]$/.test(rank) || !answer?.trim() || !explanation?.trim() || extra.length ||
+        (reference !== undefined && !reference.startsWith('https://'))) {
+      throw new Error(`Invalid answer row for ${id}: ${row}`);
+    }
     return { id: answer, rank: Number(rank) as Rank, answer, aliases: aliases ? aliases.split(';') : [], explanation, source: reference };
   });
   return { id, group, title, hint, source, answers };

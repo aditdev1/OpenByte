@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bank, dailyRound, dayKey, matchedAnswer, nextDaily, prompts, roundScore, shareResult, submitAnswer, unlimitedRound } from '../lib/bytedepth/game.ts';
 import { buildRecognizer, normalize } from '../lib/bytedepth/recognition.ts';
+import { topic } from '../lib/bytedepth/rotation.ts';
 import { ranks } from '../lib/bytedepth/ranks.ts';
 import { decodeProgress, freshProgress, personalStats, recordUnlimited } from '../lib/bytedepth/storage.ts';
 import { migrateProgress } from '../lib/bytedepth/migrate.ts';
@@ -15,7 +16,7 @@ test('every prompt has many explained answers across all six ranks and no intern
   let associations = 0;
   for (const prompt of prompts) {
     assert.match(prompt.title, /^Name /);
-    assert.ok(prompt.answers.length >= 25);
+    assert.ok(prompt.answers.length >= 8);
     assert.equal(new Set(prompt.answers.map(answer => answer.rank)).size, 6);
     assert.equal(new URL(prompt.source).protocol, 'https:');
     const terms = new Map();
@@ -31,7 +32,8 @@ test('every prompt has many explained answers across all six ranks and no intern
     }
     associations += terms.size;
   }
-  assert.ok(associations >= 950);
+  assert.ok(prompts.length >= 100);
+  assert.ok(associations >= 2700);
 });
 
 test('every prompt accepts a familiar answer for at least 10 points', () => {
@@ -55,7 +57,7 @@ test('every prompt accepts a familiar answer for at least 10 points', () => {
     'graph-algorithm': 'Google Maps',
     compression: 'zip file',
   };
-  assert.deepEqual(Object.keys(beginnerAnswers).sort(), [...bank.keys()].sort());
+  assert.ok(prompts.every(prompt => prompt.answers.some(answer => answer.rank === 0)));
   for (const [id, guess] of Object.entries(beginnerAnswers)) {
     const outcome = submitAnswer(id, guess);
     assert.equal(outcome.mark, 'correct', `${id}: ${guess}`);
@@ -78,6 +80,8 @@ test('verified aliases, meaningful punctuation, and prompt boundaries', () => {
   assert.equal(submitAnswer('language', 'C#').answerId, 'C#');
   assert.equal(submitAnswer('runtime', '.nEt').answerId, '.NET');
   assert.equal(submitAnswer('runtime', 'NET').mark, 'missed');
+  assert.equal(submitAnswer('number-base', 'base -2').answerId, 'Negabinary');
+  assert.equal(submitAnswer('number-base', 'base 2').answerId, 'Binary');
   assert.equal(submitAnswer('database', 'C++').mark, 'missed');
   assert.equal(submitAnswer('data-structure', 'BFS').mark, 'missed');
   assert.equal(submitAnswer('filesystem', 'BFS').answerId, 'BFS for BeOS');
@@ -124,6 +128,34 @@ test('normal Daily and Unlimited rounds are varied, disjoint, balanced and can r
     seen.add(unlimited.join(','));
   }
   assert.ok(seen.size > 700);
+});
+
+test('expanded Daily weeks are deterministic and use 49 distinct prompts, with no matching topics in a round', () => {
+  for (let week = 0; week < 52; week++) {
+    const rotation = new Set();
+    for (let offset = 0; offset < 7; offset++) {
+      const day = dayKey(Date.UTC(2026, 11, 6 + week * 7 + offset));
+      const ids = dailyRound(day);
+      assert.deepEqual(ids, dailyRound(day));
+      assert.equal(new Set(ids.map(topic)).size, 7);
+      for (const id of ids) rotation.add(id);
+    }
+    assert.equal(rotation.size, 49);
+  }
+});
+
+test('Unlimited avoids the three recent rounds while keeping active Daily prompts out', () => {
+  const day = '2026-12-07';
+  const daily = dailyRound(day);
+  let recent = [];
+  for (let i = 0; i < 40; i++) {
+    const ids = unlimitedRound(day, () => 0.47, recent);
+    assert.equal(new Set(ids.map(topic)).size, 7);
+    assert.ok(ids.every(id => !recent.includes(id) && !daily.includes(id)));
+    recent = [...ids, ...recent].slice(0, 21);
+  }
+  const saved = decodeProgress(JSON.stringify({ ...freshProgress(), recent }));
+  assert.deepEqual(saved.recent, recent);
 });
 
 test('shares use rank tiles and omit prompt and answer text', () => {

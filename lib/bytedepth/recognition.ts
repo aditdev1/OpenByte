@@ -5,6 +5,7 @@ export function normalize(value: string) {
   return value.normalize('NFC').toLowerCase().trim()
     .replace(/[’‘]/g, "'")
     .replace(/(?<=\p{L})'(?=\p{L})/gu, '')
+    .replace(/(^|\s)[-−](?=\d)/g, '$1−')
     .replace(/[\p{Dash_Punctuation}\s]+/gu, ' ');
 }
 

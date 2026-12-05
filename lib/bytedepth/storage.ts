@@ -1,15 +1,16 @@
 import { bank, dailyRound, DAY_MS, dayKey, matchedAnswer, MAX_SCORE, ROUND_SIZE, roundScore, type Outcome, type Round } from './game.ts';
 
 export const STORAGE_KEY = 'openbyte.bytedepth.v2';
+export const UNLIMITED_HISTORY_SIZE = ROUND_SIZE * 3;
 export const LEGACY_KEY = 'openbyte.bytedepth.v1';
 export type Totals = { rounds: number; high: number; correct: number; ranks: number[] };
 export type Progress = {
   daily: Record<string, Round>; unlimited: Round | null; totals: Totals; sound: boolean;
-  archive: Record<string, Totals>;
+  archive: Record<string, Totals>; recent: string[];
 };
 
 const emptyTotals = (): Totals => ({ rounds: 0, high: 0, correct: 0, ranks: [0, 0, 0, 0, 0, 0] });
-export const freshProgress = (): Progress => ({ daily: {}, unlimited: null, totals: emptyTotals(), sound: false, archive: {} });
+export const freshProgress = (): Progress => ({ daily: {}, unlimited: null, totals: emptyTotals(), sound: false, archive: {}, recent: [] });
 
 const dateKey = (day: string) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day));
 
@@ -47,6 +48,9 @@ export function decodeProgress(raw: string | null): Progress {
       if (dateKey(day) && isTotals(totals) && totals.rounds === 1) clean.archive[day] = totals;
     }
     clean.unlimited = parseRound(data.unlimited);
+    if (Array.isArray(data.recent)) {
+      clean.recent = data.recent.slice(0, UNLIMITED_HISTORY_SIZE).filter((id: unknown): id is string => typeof id === 'string' && bank.has(id));
+    }
     clean.sound = data.sound === true;
     if (isTotals(data.totals)) clean.totals = data.totals;
   } catch { /* Malformed records fall back to an empty game. */ }
