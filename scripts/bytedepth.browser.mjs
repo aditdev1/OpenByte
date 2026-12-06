@@ -236,6 +236,12 @@ try {
   await timing.page.reload();
   await timing.page.getByRole('button', { name: 'Question timer', pressed: false }).waitFor();
   assert.equal(await timing.page.getByRole('timer', { name: 'Seconds left' }).count(), 0);
+  await input(timing.page).fill('this is not a recognized answer');
+  await input(timing.page).press('Enter');
+  await timing.page.getByText('Try again!', { exact: false }).waitFor();
+  await input(timing.page).fill('Array');
+  await input(timing.page).press('Enter');
+  await timing.page.getByRole('status').getByText('Array', { exact: true }).waitFor();
   await timing.context.close();
   console.log('Timer expiry continues across reload and untimed preference persists');
 
@@ -287,7 +293,7 @@ try {
   console.log('Sector field notes, gesture-only audio, cross-sector sound, mute, and independent mix persistence passed');
 
   const regression = await setup({ viewport: { width: 1440, height: 1000 } });
-  for (const [route, heading] of [['/', /learn technology/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {
+  for (const [route, heading] of [['/', /OpenByte\s+Hacks 2027/i], ['/hackathon/', /OpenByte\s+Hacks 2027/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {
     assert.equal((await regression.page.goto(base + route)).status(), 200);
     assert.match(await regression.page.getByRole('heading', { level: 1 }).innerText(), heading);
     if (route === '/') {
