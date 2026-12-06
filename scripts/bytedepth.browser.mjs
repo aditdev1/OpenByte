@@ -239,8 +239,26 @@ try {
   assert.equal(await audioCheck.page.evaluate(() => window.expeditionAudioStates.length), 1);
   await sound.click();
   await audioCheck.page.waitForFunction(() => window.expeditionAudioStates.at(-1)?.state === 'closed');
+  const mixerButton = audioCheck.page.getByRole('button', { name: 'Audio settings' });
+  await mixerButton.click();
+  const mixer = audioCheck.page.getByRole('dialog', { name: 'Audio settings' });
+  const music = mixer.getByRole('slider', { name: 'Music volume' });
+  const effects = mixer.getByRole('slider', { name: 'Sound effects volume' });
+  await assertAxe(audioCheck.page, 'Audio mixer');
+  assert.equal(await music.inputValue(), '42');
+  assert.equal(await effects.inputValue(), '68');
+  await music.press('Home');
+  assert.equal(await music.inputValue(), '0');
+  assert.equal(await effects.inputValue(), '68');
+  await effects.press('End');
+  assert.equal(await effects.inputValue(), '100');
+  await audioCheck.page.reload();
+  await mixerButton.click();
+  assert.equal(await music.inputValue(), '0');
+  assert.equal(await effects.inputValue(), '100');
+  assert.equal(await sound.getAttribute('aria-pressed'), 'false');
   await audioCheck.context.close();
-  console.log('Sector field notes and sound opt-in, cross-sector context, and mute passed');
+  console.log('Sector field notes, gesture-only audio, cross-sector sound, mute, and independent mix persistence passed');
 
   const regression = await setup({ viewport: { width: 1440, height: 1000 } });
   for (const [route, heading] of [['/', /learn technology/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {

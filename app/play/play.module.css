@@ -195,3 +195,24 @@
   .header .tools button { min-width: 38px; }
 }
 @media (prefers-reduced-motion: reduce) { .rank4::after, .rank5::after { display: none; } }
+
+.start h2, .results h2 {
+  font-family: 'Iowan Old Style', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.start h2 { color: #fff0cf; }
+.results h2 { color: #ffebba; }
+.results .finalScore { margin-block: 4px; }
+.audioMix { display: grid; gap: 15px; margin-top: 20px; }
+.audioMix > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 10px; }
+.audioMix span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.audioMix input { grid-column: 1 / -1; width: 100%; min-height: 28px; accent-color: var(--accent); }
+.dialogInner > .secondary { margin-top: 14px; }
+
+@media (max-width: 560px) {
+  .header .tools button { min-width: 34px; min-height: 44px; }
+  .start h2 { font-size: clamp(27px, 8vw, 40px); }
+}

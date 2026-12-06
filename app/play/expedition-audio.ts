@@ -1,3 +1,5 @@
+import type { AudioMix } from '../../lib/bytedepth/audio-mix';
+import { ANSWER_MELODIES, BEAT, SCORE } from './expedition-score';
 import type { SectorId } from '../../lib/bytedepth/sector-notes';
 
 // Rate, timbre, and pitches give each environment its own low-volume bed.
@@ -22,8 +24,17 @@ export class ExpeditionAudio {
   private readonly context = new AudioContext();
   private readonly noise = this.context.createBuffer(1, this.context.sampleRate * 3, this.context.sampleRate);
   private ambience: Ambience | undefined;
+  private readonly music = this.context.createGain();
+  private readonly effects = this.context.createGain();
+  private interval: ReturnType<typeof setInterval> | undefined;
+  private bar = 0;
+  private nextBar = 0;
 
-  constructor() {
+  constructor(mix: AudioMix) {
+    this.music.gain.value = mix.music / 100;
+    this.effects.gain.value = mix.effects / 100;
+    this.music.connect(this.context.destination);
+    this.effects.connect(this.context.destination);
     const samples = this.noise.getChannelData(0);
     // Wrap the noise into a loop with no transient at the seam.
     for (let i = 0; i < samples.length; i++) {
@@ -32,14 +43,21 @@ export class ExpeditionAudio {
   }
 
   async resume() {
-    if (this.context.state !== 'closed') await this.context.resume();
+    if (this.context.state === 'closed') return;
+    await this.context.resume();
+    if (this.context.state === 'running' && !this.interval) {
+      this.scheduleMusic();
+      this.interval = setInterval(() => this.scheduleMusic(), 220);
+    }
   }
 
   async suspend() {
+    this.stopScheduling();
     if (this.context.state === 'running') await this.context.suspend();
   }
 
   async close() {
+    this.stopScheduling();
     if (this.context.state !== 'closed') await this.context.close();
   }
 
@@ -65,7 +83,7 @@ export class ExpeditionAudio {
     const fade = ctx.createGain();
     fade.gain.setValueAtTime(0, t);
     fade.gain.linearRampToValueAtTime(.11, t + .8);
-    fade.connect(ctx.destination);
+    fade.connect(this.effects);
 
     const bed = ctx.createOscillator();
     bed.type = profile.wave;
@@ -104,22 +122,61 @@ export class ExpeditionAudio {
     this.ambience = { id, fade, sources, nodes: [...sources, fade, bedLevel, overtoneLevel, band, noiseLevel, pulseLevel] };
   }
 
-  playAnswer(rank?: number) {
+  setMix({ music, effects }: AudioMix) {
+    const now = this.context.currentTime;
+    this.music.gain.setTargetAtTime(music / 100, now, .025);
+    this.effects.gain.setTargetAtTime(effects / 100, now, .025);
+  }
+
+  private stopScheduling() {
+    clearInterval(this.interval);
+    this.interval = undefined;
+  }
+
+  private scheduleMusic() {
     const ctx = this.context;
     if (ctx.state !== 'running') return;
-    const notes = rank === undefined ? [230, 164] : [392, 523, 659, 784].slice(0, 2 + Math.floor(rank / 2));
-    notes.forEach((frequency, index) => {
-      const t = ctx.currentTime + index * .075;
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(.001, t);
-      gain.gain.exponentialRampToValueAtTime(.055, t + .025);
-      gain.gain.exponentialRampToValueAtTime(.001, t + .18);
-      oscillator.connect(gain).connect(ctx.destination);
-      oscillator.start(t);
-      oscillator.stop(t + .185);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-    });
+    if (this.nextBar < ctx.currentTime) this.nextBar = ctx.currentTime + .07;
+    if (this.nextBar > ctx.currentTime + .35) return;
+    const start = this.nextBar;
+    const phrase = SCORE[this.bar++ % SCORE.length];
+    this.nextBar += BEAT * 4;
+    this.note(phrase.bass, start, 2.65, .12, this.music);
+    phrase.chord.forEach((pitch, i) => this.note(pitch, start + .12 + i * .08, 2.4, .042, this.music));
+    for (const [beat, pitch] of phrase.melody) this.note(pitch, start + beat * BEAT, .83, .08, this.music);
+  }
+
+  private note(pitch: number, t: number, duration: number, volume: number, bus: GainNode, wave: OscillatorType = 'sine') {
+    const ctx = this.context;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = wave;
+    oscillator.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+    gain.gain.setValueAtTime(.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + Math.min(.09, duration * .15));
+    gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+    oscillator.connect(gain).connect(bus);
+    oscillator.start(t);
+    oscillator.stop(t + duration + .01);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  }
+
+  playTap() {
+    if (this.context.state !== 'running') return;
+    const t = this.context.currentTime;
+    this.note(77, t, .07, .035, this.effects, 'triangle');
+    this.note(81, t + .045, .11, .024, this.effects);
+  }
+
+  playAnswer(rank?: number, unlocked = false) {
+    const ctx = this.context;
+    if (ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const melody = rank === undefined ? [57, 54] : ANSWER_MELODIES[rank];
+    melody.forEach((pitch, i) => this.note(pitch, t + i * .082, rank === undefined ? .24 : .31, rank === undefined ? .05 : .075, this.effects, rank !== undefined && rank >= 3 ? 'triangle' : 'sine'));
+    if (unlocked) {
+      const arrival = t + .14 + melody.length * .082;
+      [50, 57, 66, 74].forEach((pitch, i) => this.note(pitch, arrival + i * .09, .52, .07, this.effects));
+    }
   }
 }

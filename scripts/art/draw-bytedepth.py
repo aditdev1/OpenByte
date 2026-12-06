@@ -1,7 +1,7 @@
 """Paint the original ByteDepth plates and sprites at native pixel resolution.
 
 Requires Pillow. Run from any directory. The static site uses the exported WebP
-files and never needs Python. The fixed seeds are for material grain only.
+files and never needs Python. Fixed seeds keep local details such as window lights reproducible.
 """
 from math import cos, sin, pi, sqrt
 from pathlib import Path
@@ -37,19 +37,6 @@ class Plate:
             self.rect(px, py, self.rng.randint(1, maxw), 1, self.rng.choice(colors))
 
     def save(self, name):
-        if name.endswith(('-bg', '-fg')):
-            pixels = self.im.load()
-            # Sparse dither on the plates preserves broad color and crisp edges.
-            for y in range(0, H-1, 2):
-                for x in range(0, W-2, 2):
-                    color = pixels[x, y]
-                    if not color[3] or self.rng.random() > (.14 if name.endswith('-fg') else .065):
-                        continue
-                    value = self.rng.choice((-6, -4, -3, 3, 4, 6))
-                    tint = tuple(max(0, min(255, channel + value)) for channel in color[:3]) + (color[3],)
-                    for dx,dy in [(0,0), (1,0), (0,1)]:
-                        if pixels[x+dx, y+dy] == color:
-                            pixels[x+dx, y+dy] = tint
         self.im.save(OUT / (name + '.webp'), lossless=True, method=6)
 
 
@@ -111,6 +98,30 @@ def rack_cable(p, x, y, tones):
     p.rect(x+19,y+22,2,4,'#808092')
 
 
+# Three-pixel stencils for equipment numbers. Lettering lives on the equipment.
+DIGITS = {
+    '0': ('111','101','101','101','111'), '1': ('010','110','010','010','111'),
+    '2': ('111','001','111','100','111'), '3': ('111','001','111','001','111'),
+    '4': ('101','101','111','001','001'), '5': ('111','100','111','001','111'),
+    '6': ('111','100','111','101','111'), '7': ('111','001','010','010','010'),
+}
+
+
+def stencil(p, x, y, number, color, scale=1):
+    for i, digit in enumerate(number):
+        for row, mask in enumerate(DIGITS[digit]):
+            for col, cell in enumerate(mask):
+                if cell == '1':
+                    p.rect(x+(4*i+col)*scale, y+row*scale, scale, scale, color)
+
+
+def hazard(p, x, y, length, paint, shadow):
+    p.rect(x, y, length, 5, shadow)
+    for i in range(1, length-4, 8):
+        p.poly([(x+i,y+4),(x+i+3,y+4),(x+i+7,y),(x+i+4,y)], paint)
+
+
+
 def launch():
     p = Plate('#27364c', 54)
     # Stacked coastal haze, drawn in stepped bands like distance on an old animation cel.
@@ -135,6 +146,13 @@ def launch():
         p.speck((x,y,w,7), ['#6a686d','#8a7974','#a08b78'],37,7)
     for y in [209,222,236,247,258,271,284]:
         p.speck((0,y,W,6), ['#60747b','#424f5d','#798486'],46,11)
+
+    # Offshore receiver pylons and the reflections beneath their navigation lights.
+    for x,y in [(225,213),(261,220),(302,215)]:
+        p.line([(x,y+7),(x,y-11),(x-3,y-14)],'#212d3b',2)
+        p.rect(x-4,y-15,3,2,'#d8a477')
+        p.line([(x-6,y+10),(x+8,y+10)],'#77807e')
+        p.line([(x-1,y+12),(x+5,y+12)],'#a38b75')
     p.save('launch-bg')
     f=Plate(seed=81)
     f.poly([(0,250),(56,264),(76,254),(131,261),(153,287),(220,290),(229,320),(0,320)],'#171f2c')
@@ -168,6 +186,14 @@ def launch():
     f.line([(x+5,y+15),(x+14,y-14),(x+22,y-11)], '#8f9690', 2)
     f.rect(x+20,y-13,6,4,'#d5ac77')
     panel(f, 406, 204, 32, 23)
+
+    # Dock number and the carabiner station where Tern starts.
+    roof(f, 129, 216, 63, 33, '#3a5660', '#273e47', '#87a19b')
+    f.rect(136,221,49,1,'#5c7a7c')
+    stencil(f,141,227,'01','#d9d8ad',2)
+    f.rect(175,228,7,8,'#263b46'); f.rect(177,231,3,3,'#cba377')
+    hazard(f,132,242,49,'#d8ab75','#364953')
+    pipe(f,[(0,287),(57,287),(73,276),(104,276)],('#1a2834','#587278','#a4b4a1'),7)
     f.save('launch-fg')
 
 
@@ -203,6 +229,15 @@ def copper():
     rack_cable(f, 55, 191, ['#713e48','#cb8660','#e2ae6b','#82727a'])
     beam(f, 308, 211, 3, 44, '#74565a','#a37a72','#242531')
     f.rect(303,209,12,19,'#332632'); f.rect(305,212,8,5,'#cf644f'); f.rect(305,220,8,4,'#745058')
+
+    # Ceramic isolators hold the live rail above the cross braces.
+    f.line([(0,251),(166,251),(202,262),(362,262),(395,251),(511,251)],'#d5ad83',2)
+    for x in [33,51,87,115,426,455,480]:
+        f.rect(x+1,247,2,11,'#41313c')
+        for y in (249,252,255): f.rect(x,y,5,1,'#bf9c7f')
+    roof(f, 391, 229, 44, 21, '#60434a', '#382b34', '#ac7c63')
+    stencil(f,400,234,'02','#f0c08d',2)
+    hazard(f,370,273,61,'#b6815a','#4c3642')
     f.save('copper-fg')
 
 
@@ -212,7 +247,7 @@ def crystal():
     p.poly([(0,26),(62,14),(117,41),(175,22),(205,40),(286,19),(316,39),(349,28),(409,67),(476,33),(512,47),(512,0),(0,0)],'#46354e')
     p.poly([(0,266),(67,211),(119,226),(188,155),(218,207),(264,232),(298,184),(339,193),(378,238),(441,161),(512,225),(512,320),(0,320)],'#322d4c')
     p.poly([(0,269),(83,241),(138,257),(216,237),(270,258),(337,252),(398,230),(512,230),(512,320),(0,320)],'#26354e')
-    for _ in range(240):
+    for _ in range(58):
         x,y=p.rng.randrange(W),p.rng.randrange(25,270)
         p.rect(x,y,p.rng.choice([1,1,2]),1,p.rng.choice(['#3a3658','#493f61','#4c4b73','#725c83']))
     for x,y,h in [(26,239,57),(111,240,35),(193,224,47),(369,235,62),(465,219,81)]:
@@ -253,6 +288,17 @@ def crystal():
     beam(f, 392, 224, 33, 10, '#6a5c7d','#968ba8','#28243c')
     f.poly([(397,222),(403,211),(410,215),(416,223)],'#b6a5c5')
     f.line([(397,222),(403,211),(406,217)],'#f5d8e8')
+
+    # Tram loading shelf and the oscillator housing with quartz in a spring clip.
+    beam(f,100,264,82,9,'#61556f','#ba8e9d','#322d49')
+    for x in (106,161): f.line([(x,273),(x+7,276),(x+13,285)],'#72607d',3)
+    roof(f,107,238,51,20,'#514764','#342d49','#a287a6')
+    stencil(f,115,243,'03','#d9b8db')
+    for x,y,d in [(34,246,1),(80,283,-1),(451,250,-1),(476,276,1)]:
+        f.line([(x,y),(x+6*d,y-8),(x+6*d,y-22)],'#c4a7cd')
+        f.line([(x+6*d,y-8),(x+13*d,y-13)],'#a280a8')
+    f.line([(414,228),(415,241),(403,248),(377,248)],'#c697ab',2)
+    hazard(f,106,262,46,'#ce9a9f','#51445d')
     f.save('crystal-fg')
 
 
@@ -262,7 +308,7 @@ def relay():
     p.poly([(0,147),(151,132),(219,143),(337,128),(512,149),(512,320),(0,320)],'#35565c')
     p.rect(0,155,512,165,'#23434c')
     for y in range(159,320,6):
-        for _ in range(84):
+        for _ in range(19):
             x=p.rng.randrange(W); width=p.rng.randrange(3,22)
             p.rect(x,y+p.rng.randrange(3),width,1,p.rng.choice(['#385b60','#496e6d','#4a7775','#284e58','#527d78']))
     for x,y,w,h in [(8,98,42,85),(128,119,61,53),(220,109,49,67),(365,86,44,99),(455,101,34,87)]:
@@ -292,6 +338,19 @@ def relay():
     for i, color in enumerate(['#518f90','#78adab','#a7c7af','#c1cdab']):
         f.line([(512,208+i*3),(476,208+i*3),(465,196+i*3),(435,196+i*3),(420,209+i*3)],color,2)
     for x in [442,476,494]: f.rect(x,208,2,10,'#546761')
+
+    # Fiber termination cabinet on a dry ledge with visible patch leads.
+    roof(f,32,213,53,44,'#476568','#283f48','#a7a990')
+    f.rect(40,222,39,17,'#233d47'); stencil(f,41,216,'04','#ded4a0')
+    for i, color in enumerate(('#cdb17c','#e59777','#90b6b3','#b3c29c')):
+        x = 46+i*8
+        f.rect(x,227,5,4,color)
+        f.line([(x+2,231),(x+2,244),(x+5,248),(74+i*2,248),(82+i*2,253)],color)
+    beam(f,31,258,99,5,'#789387','#b0ae93','#344c54')
+    for x in (23,119,408,481):
+        f.line([(x,260),(x,278),(x+9,278),(x+9,264)],'#b4a288',2)
+    for x,y in [(145,259),(273,270),(315,287),(185,305)]:
+        f.line([(x,y),(x+8,y),(x+11,y+1),(x+31,y+1)],'#84a698')
     f.save('relay-fg')
 
 
@@ -308,8 +367,7 @@ def orbit():
             z=sqrt(1-dx*dx-dy*dy)
             light=z*.58-dx*.57-dy*.37
             stripe=sin(dy*35+sin(dx*7)*1.7+dx*4)*.09
-            dither=(.03 if (x+y)%2 else -.03)
-            ix=max(0,min(6,int((light+stripe+dither+.34)*6)))
+            ix=max(0,min(6,int((light+stripe+.34)*6)))
             p.rect(x,y,1,1,['#202846','#303957','#47506a','#6a6d80','#8b818b','#ae938d','#c0a797'][ix])
     for offset in [0,3,8,12,15]:
         coords=[]
@@ -335,6 +393,17 @@ def orbit():
     f.line([(7,238),(21,220),(21,193),(37,176)], '#8394ad',2)
     f.line([(6,182),(22,206),(39,199),(42,180)], '#bab3bb', 2)
     f.rect(34,173,5,6,'#d2b49a')
+
+    # Tracking dish, gimbal and a numbered inspection hatch.
+    f.ellipse((422,172,476,225),'#2c385a','#8795ab',2)
+    f.poly([(421,182),(443,206),(463,203),(478,188),(470,207),(457,218),(439,217),(430,208)],'#a5a6ae')
+    f.line([(422,183),(441,207),(462,204),(477,189)],'#e3cdb1',2)
+    f.line([(443,206),(451,183),(467,180)],'#acbbca',2)
+    f.rect(464,178,7,4,'#dfb992')
+    beam(f,449,219,7,32,'#8e98a7','#bcc3c4','#35435b')
+    roof(f,73,263,54,20,'#4a596f','#31394f','#9699a9')
+    stencil(f,83,268,'05','#e0d9be',2)
+    hazard(f,83,284,51,'#ad9189','#42455d')
     f.save('orbit-fg')
 
 
@@ -370,6 +439,18 @@ def archive():
         f.rect(x-1,220,2,2,'#dbc2a0')
     f.line([(136,226),(145,240),(162,240),(172,230),(185,230),(192,220)],'#c6987d')
     f.rect(157,237,9,5,'#82747e')
+
+    # Read-head controls and cartridge library index numbers.
+    for x,y,num in [(23,113,'06'),(396,139,'06')]:
+        f.rect(x,y,31,10,'#322637')
+        stencil(f,x+4,y+2,num,'#e0bca1')
+        f.rect(x+21,y+3,6,3,'#ce937e')
+    for x in (147,181):
+        for dx,dy in [(-7,-4),(6,-4),(0,7)]:
+            f.rect(x+dx-1,220+dy,3,2,'#b48a92')
+    panel(f,135,252,48,25,'#e0a996')
+    f.line([(160,242),(160,250),(170,250)],'#c8877c')
+    hazard(f,346,277,61,'#b98683','#52394b')
     f.save('archive-fg')
 
 
@@ -415,6 +496,15 @@ def core():
             f.rect(x+i*4,y+i%2,1,21,'#cea582')
         beam(f,x-1,y+23,31,4,'#9e7467','#d8a981','#362434')
     panel(f, 73, 179, 33, 22, '#eed197')
+
+    # Raised gate label and coolant couplings on each pipe bend.
+    roof(f,410,248,45,21,'#735052','#422d38','#ba8e72')
+    stencil(f,420,253,'07','#ffd69a',2)
+    for x,y in [(98,115),(418,110),(135,191),(383,201)]:
+        f.rect(x-6,y-6,13,13,'#704e50')
+        f.rect(x-7,y-5,15,2,'#e2a87f'); f.rect(x-5,y+4,11,2,'#352b39')
+        f.rect(x-4,y-1,2,2,'#f3b986'); f.rect(x+4,y-1,2,2,'#f3b986')
+    for x in [179,318]: hazard(f,x,292,17,'#ddab70','#6c4b50')
     f.save('core-fg')
 
 
@@ -462,12 +552,20 @@ def robot():
         p.poly([(24,25),(27,22),(44,22),(47,25),(47,36),(43,39),(26,39),(23,35)],outline)
         p.poly([(27,24),(42,24),(45,26),(45,35),(42,37),(27,37),(25,34),(25,27)],'#32505e')
         p.line([(27,25),(35,25)],'#668e94'); p.rect(28,26,3,1,'#557986'); p.rect(42,35,2,1,'#768d84')
-        for x in [29,38]:
+        for eye, x in enumerate([29,38]):
             if mood=='idle': p.rect(x,29,3,5,'#e8f3c8')
             if mood=='blink': p.rect(x,33,4,1,'#e8f3c8')
-            if mood=='dive': p.line([(x,32),(x+2,34),(x+3,32)],'#e8f3c8')
-            if mood=='proud': p.line([(x,32),(x+2,29),(x+4,32)],'#e8f3c8')
-            if mood=='miss': p.line([(x,31),(x+4,30)],'#f9c3a1')
+            if mood=='dive':
+                p.rect(x,28,4,6,'#fef0bb')
+                p.rect(x+1,29,1,2,'#ffffde')
+            if mood=='proud':
+                p.line([(x,32),(x+2,29),(x+4,32)],'#e8f3c8')
+                p.rect(x-1,34,2,1,'#f5ad89')
+            if mood=='miss':
+                p.line([(x,30+eye*2),(x+2,33),(x+4,33-eye*2)],'#f9c3a1')
+        if mood=='proud': p.line([(34,34),(35,35),(36,34)],'#ebf2cb')
+        if mood=='miss': p.rect(35,35,2,1,'#d69488')
+        if mood=='dive': p.rect(35,35,2,2,'#fef0bb')
         for x in [15,49]:
             p.rect(x,28,6,12,outline); p.rect(x+1,29,4,9,edge); p.rect(x+1,30,3,3,'#e08d73')
         p.rect(28,44,13,5,outline); p.rect(30,45,9,2,'#747c73')
@@ -476,7 +574,16 @@ def robot():
         if mood=='proud': p.line([(24,49),(18,45),(13,47)],outline,5); p.line([(23,48),(17,45),(13,47)],warm,2)
         elif mood=='dive': p.line([(24,52),(17,49),(12,52),(13,59)],outline,4); p.line([(23,52),(17,50),(13,54)],warm,2)
         else: p.line([(24,51),(17,50),(12,55),(14,59)],outline,4); p.line([(23,51),(17,51),(14,55)],shade,2)
-        p.line([(47,51),(51,53),(53,58)],outline,4); p.line([(47,51),(50,54)],warm,2)
+        if mood=='proud':
+            p.line([(47,51),(53,47),(57,39)],outline,5)
+            p.line([(47,50),(53,47),(57,40)],warm,2)
+            p.rect(56,36,4,4,lit); p.rect(55,38,1,2,shade)
+        elif mood=='miss':
+            p.line([(47,52),(53,49),(53,43),(49,41)],outline,4)
+            p.line([(47,52),(52,49),(52,44),(49,42)],shade,2)
+        else:
+            p.line([(47,51),(51,53),(53,58)],outline,4)
+            p.line([(47,51),(50,54)],warm,2)
         for x in [23,42]:
             p.poly([(x,59),(x+7,59),(x+8,66),(x+5,68),(x-2,68),(x-2,65)],outline)
             p.rect(x-1,64,7,2,edge); p.rect(x,62,5,2,shade)

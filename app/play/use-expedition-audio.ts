@@ -1,12 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
+import type { AudioMix } from '../../lib/bytedepth/audio-mix';
 import type { SectorId } from '../../lib/bytedepth/sector-notes';
 import { ExpeditionAudio } from './expedition-audio';
 
-export function useExpeditionAudio(enabled: boolean, sector: SectorId) {
+export function useExpeditionAudio(enabled: boolean, sector: SectorId, mix: AudioMix) {
   const audio = useRef<ExpeditionAudio | null>(null);
   const current = useRef(sector);
+  const levels = useRef(mix);
 
   const mute = useCallback(() => {
     const active = audio.current;
@@ -17,11 +19,16 @@ export function useExpeditionAudio(enabled: boolean, sector: SectorId) {
   const activate = useCallback(() => {
     if (document.hidden) return;
     try {
-      const active = audio.current ??= new ExpeditionAudio();
+      const active = audio.current ??= new ExpeditionAudio(levels.current);
       active.playSector(current.current);
       void active.resume().catch(() => {});
     } catch { /* Audio is optional. The game works without Web Audio. */ }
   }, []);
+
+  useEffect(() => {
+    levels.current = mix;
+    audio.current?.setMix(mix);
+  }, [mix]);
 
   useEffect(() => {
     current.current = sector;
@@ -57,5 +64,5 @@ export function useExpeditionAudio(enabled: boolean, sector: SectorId) {
   }, [activate, enabled, mute]);
 
   useEffect(() => mute, [mute]);
-  return { activate, mute, answer: (rank?: number) => audio.current?.playAnswer(rank) };
+  return { activate, mute, tap: () => audio.current?.playTap(), answer: (rank?: number, unlocked?: boolean) => audio.current?.playAnswer(rank, unlocked) };
 }

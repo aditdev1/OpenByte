@@ -61,11 +61,13 @@ try {
       await shot(page, 'world-1-launch.png');
     }
     await pause(850);
-    const guess = prompt.answers.find(answer => answer.rank === 5).answer;
+    const expectedRank = index === 1 ? 4 : 5;
+    const miss = index === ids.length - 1;
+    const guess = miss ? 'banana' : prompt.answers.find(answer => answer.rank === expectedRank).answer;
     await input.pressSequentially(guess, { delay: 66 });
     await page.getByRole('button', { name: 'Submit', exact: true }).click();
-    await getReveal(page).getByText('Singularity', { exact: true }).waitFor();
-    await getReveal(page).getByText('+100 pts', { exact: true }).waitFor();
+    await getReveal(page).getByText(miss ? 'Answer not recognized' : ranks[expectedRank].name, { exact: true }).waitFor();
+    if (!miss) await getReveal(page).getByText(`+${ranks[expectedRank].points} pts`, { exact: true }).waitFor();
     if (index < environments.length - 1) {
       const sector = environments[index + 1];
       await world.getByRole('heading', { name: sector.name }).waitFor();
@@ -75,13 +77,18 @@ try {
     await page.getByRole('button', { name: index === ids.length - 1 ? 'See results' : 'Next prompt' }).click();
   }
   await page.getByRole('heading', { name: 'Round complete' }).waitFor();
-  await page.getByText('700 / 700', { exact: true }).waitFor();
+  await page.getByText('585 / 700', { exact: true }).waitFor();
   await shot(page, '05-results.png');
   await pause(2350);
   await page.getByRole('button', { name: 'Statistics' }).click();
   await page.getByRole('dialog', { name: 'Your statistics' }).waitFor();
   await shot(page, '06-statistics.png');
-  await pause(1900);
+  await pause(1300);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Audio settings' }).click();
+  await page.getByRole('slider', { name: 'Music volume' }).waitFor();
+  await shot(page, '09-audio-mixer.png');
+  await pause(1200);
   const sound = await page.evaluate(() => window.finishExpeditionRecording());
   assert.ok(sound.length > 10000);
   await writeFile(join(directory, 'recorded-audio.webm'), Uint8Array.from(sound));
@@ -138,7 +145,7 @@ try {
   await getInput(mobile.page).blur();
   await shot(mobile.page, '08-mobile.png');
   await mobile.context.close();
-  console.log('Captured all six ranks, correct and incorrect answers, autocorrect, both modes, results, statistics, mobile, and a complete 700-point Daily round across all seven sectors.');
+  console.log('Captured all six ranks, correct and incorrect answers, autocorrect, both modes, results, statistics, mobile, and a complete 585-point Daily round with music, answer effects, and a deliberate miss across all seven sectors.');
 } finally {
   await browser.close();
 }

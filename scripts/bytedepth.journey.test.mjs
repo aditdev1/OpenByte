@@ -59,3 +59,28 @@ test('every sector has a unique field note with an HTTPS reference', async () =>
     assert.equal(new URL(note.source).protocol, 'https:');
   }
 });
+
+test('audio controls restore independently, with safe defaults for older saves', () => {
+  const { audioMix, ...legacyProgress } = freshProgress();
+  assert.deepEqual(decodeProgress(JSON.stringify(legacyProgress)).audioMix, audioMix);
+  assert.deepEqual(decodeProgress(JSON.stringify({ ...legacyProgress, audioMix: { music: -5, effects: 180 } })).audioMix,
+    { music: 0, effects: 100 });
+  const quiet = { ...legacyProgress, sound: true, audioMix: { music: 0, effects: 37 } };
+  assert.deepEqual(decodeProgress(JSON.stringify(quiet)).audioMix, quiet.audioMix);
+  assert.equal(decodeProgress(JSON.stringify(quiet)).sound, true);
+});
+
+test('everyday additions count under the intended prompt and do not cross prompt boundaries', () => {
+  for (const [id, term, expected] of [
+    ['inside-computer', 'GPU', 'Graphics card'],
+    ['light-message', 'blinker', 'Turn signal'],
+    ['measure-distance', 'trundle wheel', 'Measuring wheel'],
+    ['display-layout', 'tab bar', 'Tabs'],
+    ['book-reader', 'Adobe Reader', 'Adobe Acrobat Reader'],
+  ]) {
+    const result = submitAnswer(id, term);
+    assert.equal(result.mark, 'correct');
+    assert.equal(bank.get(id).answers.find(answer => answer.id === result.answerId).answer, expected);
+    assert.equal(submitAnswer('calculator-app', term).mark, 'missed');
+  }
+});
