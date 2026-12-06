@@ -38,6 +38,14 @@ export function editDistance(a: string, b: string, weighted = false) {
   return rows[left.length][right.length];
 }
 
+// A compact pronunciation hint, used only alongside spelling evidence.
+function phoneticKey(word: string) {
+  return word.replace(/^kn/, 'n').replace(/^wr/, 'r')
+    .replace(/^wh/, 'w').replace(/ts/g, 's').replace(/ph/g, 'f').replace(/ck|qu/g, 'k').replace(/c(?=[eiy])/g, 's')
+    .replace(/c/g, 'k').replace(/x/g, 'ks').replace(/z/g, 's')
+    .replace(/([a-z])\1+/g, '$1').replace(/(?!^)[aeiouy]/g, '');
+}
+
 const letters = /^[\p{L} ]+$/u;
 
 export function buildRecognizer(entries: readonly AnswerTerm[]) {
@@ -61,6 +69,8 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     compact.set(key, owners);
   }
 
+  const candidates = [...compact].map(([term, ids]) => ({ term, ids, sound: phoneticKey(term) }));
+
   return function match(input: string): Match | null {
     const guess = normalize(input);
     if (!guess || guess.length > 120) return null;
@@ -73,13 +83,21 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     if (typed.length < 5 || !letters.test(plain) || new Set(typed).size < 3) return null;
 
     const scores = new Map<string, { cost: number; eligible: boolean }>();
-    for (const [term, ids] of compact) {
-      if (Math.abs(term.length - typed.length) > 2) continue;
+    const sound = phoneticKey(typed);
+    for (const { term, ids, sound: candidateSound } of candidates) {
       const length = Math.min(term.length, typed.length);
-      const limit = length >= 12 ? 20 : length >= 10 ? 17 : length >= 8 ? 14 : 10;
-      const cost = editDistance(typed, term, true);
-      if (cost > limit + 3) continue;
-      const eligible = cost <= limit;
+      const delta = Math.abs(term.length - typed.length);
+      // Complete only substantial prefixes. Other matching prefixes participate in the ambiguity check.
+      const prefix = term.length > typed.length && typed.length >= 6 &&
+        typed.length * 3 >= term.length * 2 && term.startsWith(typed);
+      if (!prefix && delta > 3) continue;
+      const spelling = prefix ? 0 : editDistance(typed, term, true);
+      const anchored = typed.slice(0, 2) === term.slice(0, 2) || typed.slice(-3) === term.slice(-3);
+      const phonetic = length >= 7 && sound.length >= 3 && sound === candidateSound && spelling <= (sound.length >= 4 ? 30 : 24);
+      const limit = length >= 13 && anchored ? 30 : length >= 10 && anchored ? 24 : length >= 8 ? 19 : length >= 7 && anchored ? 17 : 10;
+      const cost = Math.min(prefix ? 14 + Math.min(delta, 3) : spelling, phonetic ? 17 : Infinity);
+      const eligible = prefix || phonetic || cost <= limit;
+      if (!eligible && cost > limit + 4) continue;
       for (const id of ids) {
         const previous = scores.get(id);
         if (!previous || cost < previous.cost || (cost === previous.cost && eligible)) scores.set(id, { cost, eligible });
@@ -87,7 +105,7 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     }
     // A close runner-up can block a correction even when it falls just outside its own allowance.
     const [first, second] = [...scores].sort((a, b) => a[1].cost - b[1].cost);
-    if (!first?.[1].eligible || (second && second[1].cost - first[1].cost <= 3)) return null;
+    if (!first?.[1].eligible || (second && second[1].cost - first[1].cost <= 4)) return null;
     return { id: first[0], mark: 'corrected' };
   };
 }

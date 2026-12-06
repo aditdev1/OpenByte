@@ -1,3 +1,4 @@
+import { fieldGuide } from './expansion/field-guide.ts';
 import { coverage } from './expansion/coverage.ts';
 import { playerFeedback } from './expansion/player-feedback.ts';
 import { normalize } from './recognition.ts';
@@ -29,7 +30,7 @@ const additions = coverage.trim().split(/\n\s*\n/).flatMap(block => {
     return [id, rank, answer, aliases.join(';'), answer + ' ' + explanation + '.'].join('|');
   });
 });
-for (const row of [...playerFeedback.trim().split('\n'), ...additions]) {
+for (const row of [...playerFeedback.trim().split('\n'), ...additions, ...fieldGuide.trim().split('\n')]) {
   const [id, rank, answer, extra, explanation] = row.split('|');
   const prompt = catalog.get(id);
   if (!prompt) throw new Error(`Unknown ByteDepth prompt ${id}`);

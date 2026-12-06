@@ -221,3 +221,51 @@ test('autocorrect combines word breaks with plausible typos and preserves techni
     assert.equal(matchedAnswer(prompt, submitAnswer(prompt, typed))?.answer, expected, typed);
   }
 });
+
+test('recognizes reported misses safely and corrects realistic partial and phonetic guesses', () => {
+  for (const [id, typed, canonical] of [
+    ['chat-app', 'Telegram', 'Telegram'],
+    ['chat-app', 'wecaht', 'WeChat'],
+    ['chat-app', 'telegr', 'Telegram'],
+    ['chat-app', 'telegrahm', 'Telegram'],
+    ['chat-app', 'whassap', 'WhatsApp'],
+    ['image-editor', 'fotopea', 'Photopea'],
+    ['find-bug', 'debugger', 'Use a debugger'],
+    ['find-bug', 'deebuger', 'Use a debugger'],
+    ['adjust-text', 'subscrpt', 'Subscript'],
+    ['erase-or-recover', 'recovery tool', 'Use file recovery software'],
+    ['erase-or-recover', 'recuvery tole', 'Use file recovery software'],
+    ['disconnect', 'tin foil', 'Conductive foil shielding'],
+    ['disability-interface', 'pixel density', 'Change effective pixel density'],
+  ]) {
+    assert.equal(submitAnswer(id, typed).answerId, canonical, typed);
+  }
+  for (const [id, typed] of [['device-screen', 'pixel density'], ['network-coverage', 'tin foil'], ['language', 'C+'], ['protocol', 'htpt']]) {
+    assert.equal(submitAnswer(id, typed).mark, 'missed', typed);
+  }
+  const close = buildRecognizer([
+    { id: 'a', answer: 'Telegram', aliases: [] },
+    { id: 'b', answer: 'Telegraph', aliases: [] },
+  ]);
+  assert.equal(close('telegr'), null);
+});
+
+test('random guesses do not reliably resolve to catalog answers or rare finds', () => {
+  const ids = [...bank.keys()];
+  let seed = 761;
+  let accepted = 0;
+  let rare = 0;
+  for (let i = 0; i < 2048; i++) {
+    let guess = '';
+    for (let j = 0; j < 6 + i % 9; j++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      guess += String.fromCharCode(97 + (seed >>> 16) % 26);
+    }
+    const id = ids[i % ids.length];
+    const match = matchedAnswer(id, submitAnswer(id, guess));
+    if (match) accepted++;
+    if (match && match.rank >= 4) rare++;
+  }
+  assert.ok(accepted <= 2, `${accepted} random strings matched`);
+  assert.equal(rare, 0);
+});

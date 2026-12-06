@@ -4,15 +4,15 @@ ByteDepth is a free game at `/play/`. Each round presents seven open-ended techn
 
 ## Answer bank
 
-The current bank contains **111 prompts**, **1,950 canonical prompt–answer pairs**, and **3,960 normalized associations** including **2,010 aliases**. The bank covers 38 software prompts, 36 devices and systems prompts, and 37 problem-solving prompts. Each prompt has 9–58 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
+The current bank contains **111 prompts**, **2,057 canonical prompt–answer pairs**, and **4,193 normalized associations** including **2,136 aliases**. The bank covers 38 software prompts, 36 devices and systems prompts, and 37 problem-solving prompts. Each prompt has 9–59 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
 
 | Rarity | Points | Canonical pairs | Editorial guide |
 |---|---:|---:|---|
-| Bit | 10 | 407 | Widely recognized names or first examples in beginner material |
-| Byte | 15 | 215 | Mainstream tools or terms known early in their field |
-| Script | 30 | 295 | Common practitioner or introductory CS vocabulary |
-| Kernel | 60 | 514 | Named tools or techniques usually learned within a specialty |
-| Quantum | 85 | 319 | Technical or historical answers with limited exposure outside that specialty |
+| Bit | 10 | 409 | Widely recognized names or first examples in beginner material |
+| Byte | 15 | 225 | Mainstream tools or terms known early in their field |
+| Script | 30 | 331 | Common practitioner or introductory CS vocabulary |
+| Kernel | 60 | 563 | Named tools or techniques usually learned within a specialty |
+| Quantum | 85 | 329 | Technical or historical answers with limited exposure outside that specialty |
 | Singularity | 100 | 200 | Specialist, historical, or research-oriented terms rarely encountered in general introductory material |
 
 Each prompt uses plain language and gives a short clue without listing answers. Categories accept familiar school and everyday examples, such as Google Sheets for organizing data and alphabetical order for sorting. Rarity is assigned to an answer within a specific prompt. For example, a widely used embedded database such as SQLite earns Bit, while RocksDB, a storage engine encountered more often in systems work, earns Singularity. The tiers estimate familiarity for a general technology audience using adoption context, where a term is taught or used, and the background a player generally needs to encounter it. These are editorial estimates and can vary across audiences. They do not represent measured guess frequency or percentiles.
@@ -79,3 +79,7 @@ The next catalog expansion adds 431 canonical answers and 209 normalized aliases
 Autocorrect checks registered spellings first. It then compares an accent-folded form with spaces removed. Weighted optimal string alignment gives common keyboard slips and swapped letters lower costs than arbitrary changes. Short matches and answers containing meaningful symbols still need an exact spelling or registered alias. A nearby second candidate triggers a retry. Accepted corrections remain visible after submission.
 
 An independent edit-distance reference is the [RapidFuzz project](https://github.com/rapidfuzz/RapidFuzz). ByteDepth implements its own local matching policy for trivia answers. The workspace proxy blocked the public Krillion site, so Krillion's matching rules could not be tested directly.
+
+The field-guide expansion adds 107 canonical answers and 126 normalized aliases, with new accepted forms for all 111 prompts. Corrections can now complete substantial unique prefixes or consider closely spelled terms with matching pronunciation clues. The edit budget grows with length and evidence. A narrow lead over another answer triggers a retry. Short acronyms and meaningful symbols still use the registered dictionary. Foil is recognized as conductive shielding in the wireless disconnection prompt. Pixel density is recognized as a scaling setting where applicable.
+
+The [independent OpenKrillion project](https://github.com/VulcanEon/openkrillion.com-service) documents answer correction and rejection as distinct outcomes. The original Krillion site was inaccessible from the workspace and no public specification for James Method was verified. ByteDepth implements independent, tested rules for the requested behavior.
