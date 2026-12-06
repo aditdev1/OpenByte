@@ -258,3 +258,13 @@
     .plate > img { left: calc(50% + var(--pan, 0px)); }
   }
 }
+
+.noteDesktop strong::before, .noteMobile > div strong::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 2px 0;
+  background: var(--signal);
+  box-shadow: 2px 2px #425569;
+}

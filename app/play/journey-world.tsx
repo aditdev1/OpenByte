@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { environments, journeyPosition } from '../../lib/bytedepth/journey';
 import { SECTOR_NOTES } from '../../lib/bytedepth/sector-notes';
 import { MAX_SCORE } from '../../lib/bytedepth/game';
+import { LearnMore } from './learn-more';
 import s from './journey-world.module.css';
 
 const directory = '/bytedepth/';
@@ -28,7 +29,7 @@ export function JourneyWorld({ points, landing = false, complete = false, reacti
   const palette = { '--signal': world.signal, '--camera': camera, '--depth': `${score / MAX_SCORE * 100}%` } as CSSProperties;
   const note = SECTOR_NOTES[world.id];
   const event = complete ? 'finish' : reaction ? reaction.points >= 60 ? 'boost' : reaction.points ? 'step' : 'miss' : undefined;
-  const noteBody = <><strong>{note.topic}</strong><p>{note.fact} <a href={note.source} target="_blank" rel="noreferrer">Source</a></p></>;
+  const noteBody = <><strong>{note.topic}</strong><p>{note.fact}</p><LearnMore source={note.source} /></>;
   return <section className={s.world} style={palette} aria-label="Expedition world" data-environment={world.id} data-landing={landing} data-complete={complete}>
     <div aria-hidden="true" className={s.scenery}>
       {(['bg', 'fg'] as const).map(layer => <div className={`${s.reel} ${s[layer]}`} key={layer}>

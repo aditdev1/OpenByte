@@ -128,13 +128,13 @@ note-app|Name an app that can keep notes.|Think of where you jot down homework o
 
 calendar|Name a digital calendar.|Think of where you might add an event or check when a class starts.|https://support.google.com/calendar/
 0|Google Calendar||Google Calendar organizes events with reminders and shared calendars.
-0|Apple Calendar|iCal;iPhone Calendar|Apple Calendar displays events from local and connected online calendars.
+0|Apple Calendar|iCal;iPhone Calendar|Apple Calendar displays events from local and connected online calendars.|https://support.apple.com/guide/calendar/welcome/mac
 0|Outlook Calendar|Microsoft Outlook;Outlook|Outlook includes a calendar that can send meeting invitations.
 1|Samsung Calendar||Samsung Calendar displays schedules on Galaxy devices and connects to calendar accounts.
 2|Proton Calendar||Proton Calendar encrypts event information for its users.
 3|Thunderbird Calendar|Lightning|Thunderbird’s calendar supports invitations and remote calendar accounts.
 4|GNOME Calendar||GNOME Calendar connects the GNOME desktop to local and online calendar accounts.
-5|Khal||Khal displays and edits synchronized calendars in a terminal.|https://github.com/pimutils/khal
+5|Khal||Khal lets you read and edit calendars in a terminal using local iCalendar files, which can be synced separately.|https://github.com/pimutils/khal
 
 map-feature|Name a feature you can find in a map app.|Think about what you click to see traffic, get directions, or look at a place.|https://support.google.com/maps/
 0|Directions|route;navigation|Directions connect a starting location and destination through a series of steps.

@@ -1,3 +1,4 @@
+import { readDiscoveries, recordDiscovery, type Discovery } from './discoveries.ts';
 import { readAudioMix, type AudioMix } from './audio-mix.ts';
 import { appendOutcome, bank, dailyRound, DAY_MS, dayKey, matchedAnswer, MAX_SCORE, ROUND_SIZE, roundScore, type Outcome, type Round } from './game.ts';
 
@@ -7,11 +8,11 @@ export const LEGACY_KEY = 'openbyte.bytedepth.v1';
 export type Totals = { rounds: number; high: number; correct: number; ranks: number[] };
 export type Progress = {
   daily: Record<string, Round>; unlimited: Round | null; totals: Totals; sound: boolean; audioMix: AudioMix;
-  archive: Record<string, Totals>; recent: string[]; timed: boolean;
+  archive: Record<string, Totals>; recent: string[]; timed: boolean; discoveries: Discovery[];
 };
 
 const emptyTotals = (): Totals => ({ rounds: 0, high: 0, correct: 0, ranks: [0, 0, 0, 0, 0, 0] });
-export const freshProgress = (): Progress => ({ daily: {}, unlimited: null, totals: emptyTotals(), sound: false, audioMix: readAudioMix(null), archive: {}, recent: [], timed: true });
+export const freshProgress = (): Progress => ({ daily: {}, unlimited: null, totals: emptyTotals(), sound: false, audioMix: readAudioMix(null), archive: {}, recent: [], timed: true, discoveries: [] });
 
 const dateKey = (day: string) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day));
 
@@ -51,6 +52,7 @@ export function decodeProgress(raw: string | null): Progress {
       if (dateKey(day) && isTotals(totals) && totals.rounds === 1) clean.archive[day] = totals;
     }
     clean.unlimited = parseRound(data.unlimited);
+    clean.discoveries = readDiscoveries(data.discoveries, clean.daily, clean.unlimited);
     if (Array.isArray(data.recent)) {
       clean.recent = data.recent.slice(0, UNLIMITED_HISTORY_SIZE).filter((id: unknown): id is string => typeof id === 'string' && bank.has(id));
     }
@@ -80,10 +82,20 @@ function tally(round: Round): Totals {
   return totals;
 }
 
+export function recordDaily(progress: Progress, day: string, round: Round, outcome: Outcome): Progress {
+  if (round.answers.length >= ROUND_SIZE) return progress;
+  return {
+    ...progress,
+    daily: { ...progress.daily, [day]: appendOutcome(round, outcome) },
+    discoveries: recordDiscovery(progress.discoveries, round.ids[round.answers.length], outcome),
+  };
+}
+
 export function recordUnlimited(progress: Progress, round: Round, outcome: Outcome): Progress {
   if (round.answers.length >= ROUND_SIZE) return progress;
   const updated = appendOutcome(round, outcome);
   return { ...progress, unlimited: updated,
+    discoveries: recordDiscovery(progress.discoveries, round.ids[round.answers.length], outcome),
     totals: updated.answers.length === ROUND_SIZE ? mergeTotals(progress.totals, tally(updated)) : progress.totals };
 }
 

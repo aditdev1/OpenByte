@@ -142,7 +142,7 @@ identifier|Name a code or label that can identify something.|Think of the marks 
 1|ISBN|International Standard Book Number|An ISBN identifies a specific edition and format of a published book.
 2|Universal Product Code|UPC|A UPC typically encodes a retail item identifier in a linear barcode.
 3|DOI|Digital Object Identifier|A DOI gives a persistent identifier to a publication or another digital object.
-4|Data Matrix|DataMatrix|A Data Matrix code fits data into a grid and is used on small manufactured parts.
+4|Data Matrix|DataMatrix|A Data Matrix code fits data into a grid and is used on small manufactured parts.|https://www.gs1.org/standards/gs1-datamatrix
 5|ISNI|International Standard Name Identifier|ISNI identifies public identities of contributors such as authors and researchers.|https://isni.org/
 
 charge-battery|Name a way to recharge a battery or battery-powered device.|Think of what you do when a phone or camera is nearly out of charge.|https://www.usb.org/
@@ -272,7 +272,7 @@ disconnect|Name a setting or action that stops wireless connections.|Think of wh
 0|Turn off Bluetooth|disable bluetooth;bluetooth off|Turning off Bluetooth disconnects most nearby Bluetooth connections.
 1|Turn off mobile data|mobile data off;disable cellular data|Turning off mobile data stops cellular internet traffic while possibly allowing calls.
 2|Forget network|forget this network;remove saved network|Forgetting a saved network removes credentials and prevents automatic reconnection.
-3|Unpair device|unpair;forget bluetooth device|Unpairing removes a saved Bluetooth relationship with a device.
+3|Unpair device|unpair;forget bluetooth device|Unpairing removes a saved Bluetooth relationship with a device.|https://support.google.com/android/answer/9075925
 4|Disable network adapter|disable adapter;disable network interface|Disabling the relevant adapter blocks connections using that interface.
 5|Hardware radio switch|radio kill switch;hardware rfkill|Some computers have a hardware control that can disable a radio independently of an application.
 `);

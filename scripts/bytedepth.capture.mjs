@@ -79,7 +79,14 @@ try {
   await page.getByRole('heading', { name: 'Round complete' }).waitFor();
   await page.getByText('585 / 700', { exact: true }).waitFor();
   await shot(page, '05-results.png');
-  await pause(2350);
+  await pause(1400);
+  await page.getByRole('button', { name: 'Review answers' }).click();
+  await shot(page, '17-answer-review.png');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Log', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Discovery Log' }).locator('summary').first().click();
+  await shot(page, '18-discovery-log.png');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Statistics' }).click();
   await page.getByRole('dialog', { name: 'Your statistics' }).waitFor();
   await shot(page, '06-statistics.png');
@@ -176,6 +183,10 @@ try {
   await shot(mobile.page, '12-mobile-results.png');
   await mobile.page.getByText('Review answers', { exact: true }).click();
   await shot(mobile.page, '16-mobile-review.png');
+  await mobile.page.keyboard.press('Escape');
+  await mobile.page.getByRole('button', { name: 'Log', exact: true }).click();
+  await mobile.page.getByRole('dialog', { name: 'Discovery Log' }).locator('summary').first().click();
+  await shot(mobile.page, '19-mobile-log.png');
   await mobile.context.close();
   console.log('Captured all six ranks, correct and incorrect answers, autocorrect, both modes, results, statistics, mobile, and a complete 585-point Daily round with music, answer effects, and a deliberate miss across all seven sectors.');
 } finally {

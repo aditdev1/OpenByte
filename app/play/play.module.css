@@ -353,3 +353,18 @@
   .shell *, .shell *::before, .shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .rank4::after, .rank5::after { display: none; }
 }
+
+.learnMore { display: inline-block; margin-top: 5px; padding-block: 3px; color: #ffe0a8; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.logTool { font-size: 11px; }
+.logSearch { display: grid; gap: 5px; margin-top: 12px; }
+.logSearch input { padding: 8px; min-height: 44px; background: #141e29; border: 1px solid #879ca0; color: inherit; }
+.logEntries details { border-bottom: 1px solid #688088; padding-bottom: 5px; }
+.logEntries summary { cursor: pointer; padding-block: 12px; font-weight: 650; }
+.logEntries summary span { margin-left: 8px; font-size: 12px; }
+.reviewSteps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.reviewSteps button { min-height: 44px; background: #15232e; color: var(--parchment); border: 1px solid #789399; }
+.reviewSteps button[aria-current] { background: var(--mint); color: #12212a; }
+@media (max-width: 620px) {
+  .miniWordmark { font-size: clamp(12px, 3.7vw, 18px); }
+  .tools button { min-width: clamp(29px, 8.4vw, 41px); }
+}

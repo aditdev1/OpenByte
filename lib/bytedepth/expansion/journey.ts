@@ -36,7 +36,7 @@ translation-app|Name a tool that can translate text into another language.|Think
 0|Microsoft Translator|Bing Translator|Microsoft Translator offers text translation for many languages.
 1|Reverso Context|Reverso|Reverso Context provides translations with examples of wording in context.|https://context.reverso.net/translation/
 2|Yandex Translate|Yandex Translator|Yandex Translate accepts typed text and supports translation between many languages.|https://translate.yandex.com/
-3|Lingva Translate|Lingva|Lingva is an alternative web interface for translation.|https://github.com/thedaviddelta/lingva-translate
+3|Lingva Translate|Lingva|Lingva Translate provides an alternative web interface for Google Translate.|https://github.com/thedaviddelta/lingva-translate
 1|DeepL|DeepL Translator|DeepL translates text and documents between supported languages.
 2|Papago|Naver Papago|Papago is a translation service developed by Naver.
 3|Apertium||Apertium uses language rules and dictionaries for machine translation.

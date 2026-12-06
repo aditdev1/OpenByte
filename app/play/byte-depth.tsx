@@ -5,13 +5,15 @@ import { ArrowLeft, ArrowRight, CalendarBlank, ChartBar, Infinity as InfinityIco
   ArrowBendDownLeft, FlagCheckered, Question, SlidersHorizontal, SpeakerHigh, SpeakerSlash, Timer, X } from '@phosphor-icons/react';
 import type { AudioMix } from '../../lib/bytedepth/audio-mix';
 import { ranks } from '../../lib/bytedepth/ranks';
-import { appendOutcome, bank, clearDeadline, dailyRound, dayKey, matchedAnswer, MAX_SCORE, nextDaily, ROUND_SIZE,
+import { bank, clearDeadline, dailyRound, dayKey, matchedAnswer, MAX_SCORE, nextDaily, ROUND_SIZE,
   roundScore, shareResult, submitAnswer, unlimitedRound, type Mode } from '../../lib/bytedepth/game';
-import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordUnlimited, STORAGE_KEY, UNLIMITED_HISTORY_SIZE,
+import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordDaily, recordUnlimited, STORAGE_KEY, UNLIMITED_HISTORY_SIZE,
   type Progress } from '../../lib/bytedepth/storage';
 import { journeyPosition, QUESTION_SECONDS, remainingSeconds, reportLink } from '../../lib/bytedepth/journey';
 import { useExpeditionAudio } from './use-expedition-audio';
 import { JourneyWorld } from './journey-world';
+import { LearnMore } from './learn-more';
+import { DiscoveryLog } from './discovery-log';
 import styles from './play.module.css';
 
 const groupLabels = { software: 'Software', systems: 'Devices & systems', methods: 'Problem solving' };
@@ -46,7 +48,8 @@ export function ByteDepth() {
   const [mode, setMode] = useState<Mode>('daily');
   const [guess, setGuess] = useState('');
   const [feedback, setFeedback] = useState<number | null>(null);
-  const [panel, setPanel] = useState<'help' | 'stats' | 'audio'>('help');
+  const [panel, setPanel] = useState<'help' | 'stats' | 'audio' | 'log' | 'review'>('help');
+  const [reviewIndex, setReviewIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const [manualShare, setManualShare] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -213,7 +216,7 @@ export function ByteDepth() {
       if (expired) submitted = { mark: 'timeout', guess: '' };
       recorded = true;
       if (mode === 'unlimited') return recordUnlimited(value, saved, submitted);
-      return { ...value, daily: { ...value.daily, [day]: appendOutcome(saved, submitted) } };
+      return recordDaily(value, day, saved, submitted);
     });
     if (!recorded) return;
     setFeedback(index);
@@ -232,9 +235,11 @@ export function ByteDepth() {
     } else focusQuestion();
   }
 
-  function openPanel(name: 'help' | 'stats' | 'audio', trigger: HTMLButtonElement) {
+  function openPanel(name: 'help' | 'stats' | 'audio' | 'log' | 'review', trigger: HTMLButtonElement) {
     dialogTrigger.current = trigger;
     setPanel(name);
+    if (name === 'log') expeditionAudio.log();
+    if (name === 'review') setReviewIndex(0);
     dialog.current?.showModal();
     dialogTitle.current?.focus();
   }
@@ -247,6 +252,10 @@ export function ByteDepth() {
     } catch { setManualShare(true); }
   }
 
+  const reviewPrompt = complete ? bank.get(round?.ids[reviewIndex] ?? '') : undefined;
+  const reviewAttempt = round?.answers[reviewIndex];
+  const reviewAnswer = reviewPrompt && matchedAnswer(reviewPrompt.id, reviewAttempt);
+  const reviewSample = reviewAnswer || reviewPrompt?.answers.find(item => item.rank === 0);
   const example = prompt?.answers.find(item => item.rank === 0);
   return (
     <div className={styles.shell} data-landing={landing} onClickCapture={event => {
@@ -259,6 +268,7 @@ export function ByteDepth() {
         {!landing && <h1 className={styles.miniWordmark}>ByteDepth</h1>}
         <div className={styles.tools}>
           <button type="button" onClick={event => openPanel('help', event.currentTarget)} aria-label="How to play" title="How to play"><Question size={20} aria-hidden="true" /></button>
+          <button className={styles.logTool} data-cue="log" type="button" onClick={event => openPanel('log', event.currentTarget)}>Log</button>
           <button type="button" onClick={event => openPanel('stats', event.currentTarget)} aria-label="Statistics" title="Statistics"><ChartBar size={20} aria-hidden="true" /></button>
           <button type="button" onClick={event => openPanel('audio', event.currentTarget)} aria-label="Audio settings" title="Audio settings"><SlidersHorizontal size={20} aria-hidden="true" /></button>
           <button type="button" onClick={toggleSound} aria-label="Sound" aria-pressed={progress.sound} title={progress.sound ? 'Mute sound' : 'Enable sound'}>{progress.sound ? <SpeakerHigh size={20} aria-hidden="true" /> : <SpeakerSlash size={20} aria-hidden="true" />}</button>
@@ -315,13 +325,7 @@ export function ByteDepth() {
               <button className={styles.secondary} type="button" onClick={() => start('unlimited')}>{mode === 'daily' ? 'Play Unlimited' : 'New round'} <ArrowRight size={17} aria-hidden="true" /></button>
             </div>
             {manualShare && <textarea className={styles.shareText} aria-label="Shareable result" readOnly value={shareResult(round, mode, day)} onFocus={event => event.currentTarget.select()} />}
-            <details className={styles.review}><summary>Review answers</summary><ol>{round.ids.map((id, i) => {
-              const item = bank.get(id)!;
-              const attempt = round.answers[i];
-              const found = matchedAnswer(id, attempt);
-              const sample = found ?? item.answers.find(candidate => candidate.rank === 0) ?? item.answers[0];
-              return <li key={id}><strong>{item.title}</strong><p>{found ? `${found.answer} · ${ranks[found.rank].name} · ${ranks[found.rank].points} pts` : `${attempt.mark === 'skipped' ? 'Skipped' : attempt.mark === 'timeout' ? 'Time’s up' : `“${attempt.guess}” wasn’t recognized`} · Example: ${sample.answer}`}</p><p>{sample.explanation} <a href={sample.source ?? item.source}>Reference</a></p></li>;
-            })}</ol></details>
+            <button className={styles.quiet} type="button" onClick={event => openPanel('review', event.currentTarget)}>Review answers</button>
           </div> : prompt && <div className={styles.console}>
             <div className={styles.progressBar}>
               <div className={styles.questionCount}>
@@ -351,8 +355,8 @@ export function ByteDepth() {
             {outcome ? <>
               <div className={`${styles.reveal} ${answer ? styles[`rank${answer.rank}`] : ''}`} style={answer ? rankStyle(answer.rank) : undefined} role="status">
                 <div className={styles.revealBadge}><span aria-hidden="true" className={styles.rankGlyph}>{rank?.icon ?? '–'}</span><strong>{rank?.name ?? (outcome.mark === 'skipped' ? 'Skipped' : outcome.mark === 'timeout' ? 'Time’s up' : 'Answer not recognized')}</strong><b>{rank ? `+${rank.points}` : '0'} pts</b></div>
-                {answer ? <><h3>{answer.answer}</h3>{outcome.mark === 'corrected' && <p className={styles.corrected}>Spelling corrected from “{outcome.guess}”.</p>}<p>{answer.explanation} <a href={answer.source ?? prompt.source}>Reference</a></p></>
-                  : example && <><p>{outcome.mark === 'skipped' || outcome.mark === 'timeout' ? 'Here’s one answer you could give.' : `“${outcome.guess}” isn’t in our answer list for this prompt.`}</p><p><strong>Example: {example.answer}.</strong> {example.explanation} <a href={example.source ?? prompt.source}>Reference</a></p></>}
+                {answer ? <><h3>{answer.answer}</h3>{outcome.mark === 'corrected' && <p className={styles.corrected}>Spelling corrected from “{outcome.guess}”.</p>}<p>{answer.explanation}</p><LearnMore source={answer.source ?? prompt.source} topic={!answer.source} /></>
+                  : example && <><p>{outcome.mark === 'skipped' || outcome.mark === 'timeout' ? 'Here’s one answer you could give.' : `“${outcome.guess}” isn’t in our answer list for this prompt.`}</p><p><strong>Example: {example.answer}.</strong> {example.explanation}</p><LearnMore source={example.source ?? prompt.source} topic={!example.source} /></>}
               </div>
               {entered && <p className={styles.arrival}><span aria-hidden="true">◆</span> Arrived at <strong>{location.world.name}</strong></p>}
               <div className={styles.revealActions}>
@@ -374,8 +378,20 @@ export function ByteDepth() {
       </main>
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="byte-dialog-title" onClose={() => dialogTrigger.current?.focus()} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className={styles.dialogInner}>
-          <div className={styles.dialogHead}><h2 id="byte-dialog-title" ref={dialogTitle} tabIndex={-1}>{panel === 'help' ? 'How to play' : panel === 'audio' ? 'Audio settings' : 'Your statistics'}</h2><button type="button" aria-label="Close" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
-          {panel === 'help' ? <>
+          <div className={styles.dialogHead}><h2 id="byte-dialog-title" ref={dialogTitle} tabIndex={-1}>{panel === 'help' ? 'How to play' : panel === 'audio' ? 'Audio settings' : panel === 'log' ? 'Discovery Log' : panel === 'review' ? 'Review answers' : 'Your statistics'}</h2><button type="button" aria-label="Close" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
+          {panel === 'log' ? <DiscoveryLog entries={progress.discoveries} /> : panel === 'review' ? <>
+            {reviewPrompt && reviewSample && <div className={styles.reviewPages}>
+              <div className={styles.reviewSteps} role="group" aria-label="Review question">
+                {Array.from({ length: ROUND_SIZE }, (_, i) => <button key={i} type="button" aria-current={i === reviewIndex ? 'step' : undefined} onClick={() => setReviewIndex(i)}>{i + 1}</button>)}
+              </div>
+              <p role="status">Question {reviewIndex + 1} of {ROUND_SIZE}</p>
+              <h3>{reviewPrompt.title}</h3>
+              <p>{reviewAnswer ? ranks[reviewAnswer.rank].name + ' · ' + ranks[reviewAnswer.rank].points + ' pts' : reviewAttempt?.mark === 'timeout' ? 'Time’s up · Example answer' : reviewAttempt?.mark === 'skipped' ? 'Skipped · Example answer' : 'Unrecognized answer · Example answer'}</p>
+              {reviewAttempt?.guess && (!reviewAnswer || reviewAttempt.mark === 'corrected') && <p>You entered “{reviewAttempt.guess}”.</p>}
+              <p><strong>{reviewSample.answer}</strong> {reviewSample.explanation}</p>
+              <LearnMore source={reviewSample.source ?? reviewPrompt.source} topic={!reviewSample.source} />
+            </div>}
+          </> : panel === 'help' ? <>
             <p>Give one answer to each of seven prompts. Common answers count. Rarer answers earn more, up to 700 points in either mode.</p>
             <ul><li>Submit once per prompt to reveal your answer’s score and learn about your answer.</li><li>Known aliases and close, unambiguous spellings count. Some valid answers may still be missing.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight UTC. Finish consecutive Daily rounds to build a streak.</li></ul>
             <h3>Answer rarities</h3>

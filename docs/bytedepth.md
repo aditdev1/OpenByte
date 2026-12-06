@@ -65,3 +65,9 @@ BYTEDEPTH_QA_MODULES=/tmp/bytedepth-browser \
 BYTEDEPTH_BASE_URL=http://localhost:3000 \
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/bytedepth.browser.mjs
 ```
+
+## Discovery Log and learning links
+
+The Log stores one entry per prompt and recognized canonical answer. Aliases and spelling corrections use the same entry. Existing Daily rounds and the most recent saved Unlimited round can populate the Log. Older Unlimited attempts retained only aggregate statistics, so their individual answers cannot be recovered. The Log and round review run locally.
+
+Learn More names the publisher or website. A link labeled “Learn more about this topic” points to the prompt’s broader background material. A successful HTTP check confirms that the page was reachable when tested. It does not establish that every answer under the topic is covered by the page. The December 6 source audit attempted 261 unique URLs. Four responded successfully and 257 were blocked by the cloud proxy before an HTTP response from the destination. Those rows are recorded in the review’s source-audit CSV.

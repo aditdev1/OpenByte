@@ -11,7 +11,7 @@ number-base|Name a way to write numbers using a base.|Think of ordinary numbers,
 4|Sexagesimal|base 60;base sixty|Sexagesimal uses powers of sixty and survives in subdivisions of hours and angles.
 5|Negabinary|base -2;negative binary;negative base two|Negabinary uses powers of negative two to represent positive and negative integers without a separate minus sign.
 
-boolean-operation|Name a logic operation a program could use to make a true-or-false decision.|Think about how a rule checks whether one thing, both things, or neither thing is true.|https://www.nist.gov/dads/HTML/boolean.html
+boolean-operation|Name a logic operation a program could use to make a true-or-false decision.|Think about how a rule checks whether one thing, both things, or neither thing is true.|https://xlinux.nist.gov/dads/HTML/boolean.html
 0|AND|logical and;conjunction|AND is true when both inputs are true.
 0|OR|logical or;disjunction|Inclusive OR is true when at least one input is true.
 0|NOT|logical not;negation|NOT changes true to false and false to true.
@@ -21,12 +21,12 @@ boolean-operation|Name a logic operation a program could use to make a true-or-f
 4|XNOR|logical equivalence;exclusive nor|XNOR is true when both inputs have the same truth value.
 5|Material implication|implication;material conditional|Material implication is false only when its first input is true and its second input is false.
 
-find-information|Name a way to find an item in a list.|Think of looking for a name, a word, or a value when you have many to choose from.|https://www.nist.gov/dads/
+find-information|Name a way to find an item in a list.|Think of looking for a name, a word, or a value when you have many to choose from.|https://xlinux.nist.gov/dads/
 0|Look through it|go through it;check each item;scan the list;read one by one;linear search;sequential search|Linear search checks entries one at a time until it finds a match or runs out.
 0|Find command|Ctrl F;Ctrl+F;Command F;Cmd+F;search box|A Find command helps you locate a word or phrase in a document or list.
 0|Filter the list|filter;filtering|Filtering shows only entries that match a condition, which can make a target easier to spot.
 1|Binary search|half interval search;divide in half|Binary search repeatedly narrows a sorted list to the half that can still contain the target.
-2|Hash lookup|hash table lookup;hashing|A hash lookup uses a function to find where a key is likely to be stored.
+2|Hash lookup|hash table lookup;hashing|A hash lookup uses a function to find where a key is likely to be stored.|https://docs.python.org/3/faq/design.html#how-are-dictionaries-implemented-in-cpython
 3|Jump search|block search|Jump search moves ahead in blocks on a sorted list, then searches within the likely block.
 4|Interpolation search||Interpolation search estimates an index from the target value and the values at the ends of a sorted range.
 5|Fibonacci search||Fibonacci search uses Fibonacci numbers to divide a sorted search range.
@@ -200,7 +200,7 @@ check-program|Name a way to check whether a program works correctly.|Think about
 1|Unit test|unit testing|A unit test focuses on a small function or other component.
 2|Integration test|integration testing|An integration test checks whether connected components work together.
 3|End-to-end test|E2E test;end to end testing|An end-to-end test follows a complete workflow through the system.
-4|Property-based testing|property testing|Property-based testing generates inputs and checks a general rule for each result.
+4|Property-based testing|property testing|Property-based testing generates inputs and checks a general rule for each result.|https://hypothesis.readthedocs.io/en/latest/
 5|Metamorphic testing||Metamorphic testing changes an input and checks a relationship between the original and transformed results.
 
 show-time|Name a way an app can show how much time is passing.|Think of clocks used for sports, ovens, or school quizzes.|https://developer.mozilla.org/en-US/docs/Web/API/Performance_API

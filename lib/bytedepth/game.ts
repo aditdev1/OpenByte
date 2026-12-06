@@ -38,8 +38,12 @@ export function submitAnswer(promptId: string, input: string): Outcome {
   return match ? { mark: match.mark, guess, answerId: match.id } : { mark: 'missed', guess };
 }
 
+export function answerForId(promptId: string, answerId: string) {
+  return answerByPrompt.get(promptId)?.get(answerId);
+}
+
 export function matchedAnswer(promptId: string, outcome?: Outcome) {
-  return outcome?.answerId ? answerByPrompt.get(promptId)?.get(outcome.answerId) : undefined;
+  return outcome?.answerId ? answerForId(promptId, outcome.answerId) : undefined;
 }
 
 export function dayKey(now = Date.now()) {

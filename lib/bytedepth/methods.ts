@@ -1,7 +1,7 @@
 import { prompt } from './prompts.ts';
 
 export const methods = [
-  prompt('sorting', 'methods', 'Name a way to put a list in order.', 'Think of how you would organize names, numbers, or dates.', 'https://www.nist.gov/dads/', `
+  prompt('sorting', 'methods', 'Name a way to put a list in order.', 'Think of how you would organize names, numbers, or dates.', 'https://xlinux.nist.gov/dads/', `
 0|Alphabetical order|alphabetically;alphabetical sorting;A to Z;A-Z;abc order|Alphabetical order sorts text the way words are arranged in a dictionary.
 0|Numerical order|numeric order;by number;by value|Numerical order compares the values of numbers instead of treating them as text.
 0|Chronological order|chronologically;by date;date order|Chronological order sorts events or items by when they happened.
@@ -75,7 +75,7 @@ export const methods = [
 5|HDBSCAN|hierarchical DBSCAN|HDBSCAN builds a density-based clustering hierarchy and selects stable clusters from it.|https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html
 5|Locally linear embedding|LLE|LLE learns low-dimensional coordinates that preserve how each point is reconstructed from its neighbors.
 `),
-  prompt('data-structure', 'methods', 'Name a way to organize information in a program.', 'Think of ways to keep track of a bunch of items or arrange information in rows and columns.', 'https://www.nist.gov/dads/', `
+  prompt('data-structure', 'methods', 'Name a way to organize information in a program.', 'Think of ways to keep track of a bunch of items or arrange information in rows and columns.', 'https://xlinux.nist.gov/dads/', `
 0|Table|data table|A table arranges data into rows and columns so related information is easy to find.
 0|Dictionary|key-value pairs|A dictionary stores values under keys, so you can look up a value by its label.
 0|Array||An array stores elements in positions that can be accessed using an index.
@@ -110,7 +110,7 @@ export const methods = [
 5|Pairing heap||A pairing heap links heap-ordered trees and pairs children when removing the root.
 5|Count–min sketch|count min sketch|A count–min sketch estimates item frequencies using several hashed arrays of counters.
 `),
-  prompt('graph-algorithm', 'methods', 'Name a map app or an algorithm that works with connections.', 'Think of what gives you directions to a friend’s house, or how a program works with a network of roads.', 'https://www.nist.gov/dads/', `
+  prompt('graph-algorithm', 'methods', 'Name a map app or an algorithm that works with connections.', 'Think of what gives you directions to a friend’s house, or how a program works with a network of roads.', 'https://xlinux.nist.gov/dads/', `
 0|Google Maps||Google Maps can give directions for walking, driving, cycling, or public transit.|https://www.google.com/maps
 0|Apple Maps|Apple map|Apple Maps can show routes and give turn-by-turn directions.|https://www.apple.com/maps/
 0|Waze||Waze uses traffic information to provide driving directions.|https://www.waze.com/
@@ -144,7 +144,7 @@ export const methods = [
 5|Gomory–Hu tree algorithm|Gomory Hu algorithm;Gomory Hu|A Gomory–Hu tree represents all pairwise minimum cut values of an undirected graph with a weighted tree.
 5|Lengauer–Tarjan algorithm|Lengauer Tarjan|Lengauer–Tarjan computes dominators in a directed graph, as used by compilers to analyze control flow.
 `),
-  prompt('compression', 'methods', 'Name a way to make files smaller without losing information.', 'Think of what you would do if an email attachment was too big to send.', 'https://www.nist.gov/dads/', `
+  prompt('compression', 'methods', 'Name a way to make files smaller without losing information.', 'Think of what you would do if an email attachment was too big to send.', 'https://xlinux.nist.gov/dads/', `
 0|ZIP|zip file;zipping;zip compression|A ZIP archive packs files together and can shrink them without changing what you get back.
 0|7-Zip|7zip;7 zip|7-Zip is a program for making and opening compressed archives.|https://www.7-zip.org/
 0|WinZip|Win Zip|WinZip is a program for creating and opening compressed ZIP archives.|https://www.winzip.com/

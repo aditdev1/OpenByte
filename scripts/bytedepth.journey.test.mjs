@@ -84,3 +84,19 @@ test('everyday additions count under the intended prompt and do not cross prompt
     assert.equal(submitAnswer('calculator-app', term).mark, 'missed');
   }
 });
+
+test('recognized discoveries backfill from old saves and survive Unlimited replacement', async () => {
+  const { recordDaily } = await import('../lib/bytedepth/storage.ts');
+  const ids = dailyRound('2026-12-06');
+  const term = bank.get(ids[0]).answers[0].answer;
+  const found = submitAnswer(ids[0], term);
+  const base = freshProgress();
+  const old = decodeProgress(JSON.stringify({ daily: { '2026-12-06': { ids, answers: [found] } } }));
+  assert.deepEqual(old.discoveries, [{ promptId: ids[0], answerId: found.answerId }]);
+  const round = { ids, answers: [] };
+  const next = recordDaily(base, '2026-12-06', round, found);
+  const same = recordUnlimited(next, round, found);
+  assert.deepEqual(same.discoveries, next.discoveries);
+  const other = recordUnlimited(same, round, submitAnswer(ids[0], 'zzzzz'));
+  assert.deepEqual(decodeProgress(JSON.stringify(other)).discoveries, next.discoveries);
+});

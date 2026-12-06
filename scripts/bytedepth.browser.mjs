@@ -105,6 +105,21 @@ try {
   }
   await page.getByRole('heading', { name: 'Round complete' }).waitFor();
   await assertAxe(page, 'Results');
+  await page.getByRole('button', { name: 'Review answers' }).click();
+  const review = page.getByRole('dialog', { name: 'Review answers' });
+  await review.getByText('RocksDB', { exact: true }).waitFor();
+  await review.getByRole('button', { name: '4', exact: true }).click();
+  await review.getByText('Unrecognized answer · Example answer').waitFor();
+  await assertAxe(page, 'Round review');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Log', exact: true }).click();
+  const log = page.getByRole('dialog', { name: 'Discovery Log' });
+  await log.getByRole('searchbox').fill('rocks');
+  await log.locator('summary').click();
+  await log.getByRole('link', { name: /Learn more.*RocksDB/ }).waitFor();
+  await assertAxe(page, 'Discovery Log');
+  await page.keyboard.press('Escape');
+
   await screenshot(page, '05-results.png');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Copy result' }).click();

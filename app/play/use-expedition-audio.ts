@@ -69,6 +69,7 @@ export function useExpeditionAudio(enabled: boolean, sector: SectorId, mix: Audi
     activate, mute,
     tap: () => audio.current?.playTap(),
     answer: (rank?: Rank, unlocked?: boolean) => audio.current?.playAnswer(rank, unlocked),
+    log: () => audio.current?.playLog(),
     finish: () => audio.current?.playFinish(),
   };
 }

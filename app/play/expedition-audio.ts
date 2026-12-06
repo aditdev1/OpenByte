@@ -194,6 +194,13 @@ export class ExpeditionAudio {
     }
   }
 
+  playLog() {
+    if (this.context.state !== 'running') return;
+    const now = this.context.currentTime;
+    this.note(62, now, .16, .052, this.effects, 'triangle');
+    this.note(69, now + .09, .28, .045, this.effects);
+  }
+
   playFinish() {
     if (this.context.state !== 'running') return;
     const t = this.context.currentTime;
