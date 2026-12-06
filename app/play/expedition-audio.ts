@@ -175,7 +175,7 @@ export class ExpeditionAudio {
     this.note(pitch, t + .025, .13, .026, this.effects);
   }
 
-  playAnswer(rank?: Rank, unlocked = false) {
+  playAnswer(rank?: Rank, unlocked = false, clutch = false) {
     const ctx = this.context;
     if (ctx.state !== 'running') return;
     const t = ctx.currentTime;
@@ -187,11 +187,18 @@ export class ExpeditionAudio {
     const variant = this.answerIndex++ % 3;
     const melody = ANSWER_MELODIES[rank][variant];
     melody.forEach((pitch, i) => this.note(pitch, t + i * (.081 + variant * .009), i === melody.length - 1 ? .39 : .24, i === 0 ? .055 : .074, this.effects, i === 0 ? 'triangle' : 'sine'));
+    if (clutch) this.note(86, t + .06, .4, .053, this.effects);
     if (unlocked) {
       const arrival = t + .28 + melody.length * .088;
       this.note(50, arrival, .57, .068, this.effects, 'triangle');
       ARRIVAL_MELODIES[variant].forEach((pitch, i) => this.note(pitch + 12, arrival + i * .12, .51, .054, this.effects));
     }
+  }
+
+  playTick(seconds: number) {
+    if (this.context.state !== 'running') return;
+    const t = this.context.currentTime;
+    this.note(seconds === 10 ? 62 : 72 - seconds, t, .14, .037, this.effects, 'triangle');
   }
 
   playLog() {

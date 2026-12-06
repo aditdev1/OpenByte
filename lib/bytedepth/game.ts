@@ -1,3 +1,8 @@
+import { fieldGuide } from './expansion/field-guide.ts';
+import { coverage } from './expansion/coverage.ts';
+import { playerFeedback } from './expansion/player-feedback.ts';
+import { normalize } from './recognition.ts';
+import type { Rank } from './ranks.ts';
 import { journeyPrompts } from './expansion/journey.ts';
 import { methodsExpansion } from './expansion/methods.ts';
 import { softwareExpansion } from './expansion/software.ts';
@@ -15,6 +20,26 @@ export const MAX_SCORE = ROUND_SIZE * ranks[5].points;
 export const DAY_MS = 86_400_000;
 const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
 export const prompts = [...expandedRoster, ...journeyPrompts];
+const catalog = new Map(prompts.map(prompt => [prompt.id, prompt]));
+const additions = coverage.trim().split(/\n\s*\n/).flatMap(block => {
+  const [header, ...rows] = block.split('\n');
+  const [id, rank] = header.split(' ');
+  return rows.map(row => {
+    const [names, explanation] = row.split('|');
+    const [answer, ...aliases] = names.split(';');
+    return [id, rank, answer, aliases.join(';'), answer + ' ' + explanation + '.'].join('|');
+  });
+});
+for (const row of [...playerFeedback.trim().split('\n'), ...additions, ...fieldGuide.trim().split('\n')]) {
+  const [id, rank, answer, extra, explanation] = row.split('|');
+  const prompt = catalog.get(id);
+  if (!prompt) throw new Error(`Unknown ByteDepth prompt ${id}`);
+  const aliases = extra ? extra.split(';') : [];
+  const claimed = new Set(prompt.answers.flatMap(item => [item.answer, ...item.aliases]).map(normalize));
+  const existing = prompt.answers.find(item => normalize(item.answer) === normalize(answer) || item.aliases.some(alias => normalize(alias) === normalize(answer)));
+  if (existing) existing.aliases.push(...aliases.filter(alias => !claimed.has(normalize(alias))));
+  else prompt.answers.push({ id: answer, answer, aliases: aliases.filter(alias => !claimed.has(normalize(alias))), rank: Number(rank) as Rank, explanation });
+}
 export const bank = new Map(prompts.map(prompt => [prompt.id, prompt]));
 export type Mode = 'daily' | 'unlimited';
 export type Outcome = { mark: 'correct' | 'corrected' | 'missed' | 'skipped' | 'timeout'; guess: string; answerId?: string };
@@ -46,12 +71,25 @@ export function matchedAnswer(promptId: string, outcome?: Outcome) {
   return outcome?.answerId ? answerForId(promptId, outcome.answerId) : undefined;
 }
 
+const easternDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
 export function dayKey(now = Date.now()) {
-  return new Date(now).toISOString().slice(0, 10);
+  return easternDay.format(now);
 }
 
 export function nextDaily(now: number) {
-  const seconds = Math.ceil((DAY_MS - now % DAY_MS) / 1000);
+  const today = dayKey(now);
+  // Search whole epoch seconds. Eastern calendar days can last 23, 24, or 25 hours.
+  let low = Math.floor(now / 1000);
+  let high = low + 26 * 3600;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (dayKey(middle * 1000) === today) low = middle;
+    else high = middle;
+  }
+  const seconds = high - Math.floor(now / 1000);
   return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
     .map(value => String(value).padStart(2, '0')).join(':');
 }

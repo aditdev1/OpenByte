@@ -103,9 +103,9 @@ test('limited typo correction reports its result and rejects ambiguous or improb
   assert.equal(match('clearr').mark, 'corrected');
 });
 
-test('Daily uses UTC and a fixed release roster', () => {
+test('Daily uses Eastern Time and a fixed release roster', () => {
   assert.deepEqual(dailyRound('2026-12-05'), ['database', 'runtime', 'data-structure', 'linux-distro', 'ml', 'defense', 'component']);
-  const instant = Date.parse('2026-12-05T19:00:00-05:00');
+  const instant = Date.parse('2026-12-06T00:00:00-05:00');
   assert.equal(dayKey(instant - 1), '2026-12-05');
   assert.equal(nextDaily(instant - 1), '00:00:01');
   assert.equal(dayKey(instant), '2026-12-06');
@@ -134,7 +134,7 @@ test('expanded Daily weeks are deterministic and use 49 distinct prompts, with n
   for (let week = 0; week < 52; week++) {
     const rotation = new Set();
     for (let offset = 0; offset < 7; offset++) {
-      const day = dayKey(Date.UTC(2026, 11, 6 + week * 7 + offset));
+      const day = dayKey(Date.UTC(2026, 11, 6 + week * 7 + offset, 12));
       const ids = dailyRound(day);
       assert.deepEqual(ids, dailyRound(day));
       assert.equal(new Set(ids.map(topic)).size, 7);
@@ -198,4 +198,74 @@ test('v1 migration preserves completed history and excludes partial quiz rounds'
   assert.equal(personalStats(migrated, '2026-12-05').streak, 1);
   migrated.daily['2026-12-04'] = perfect(dailyRound('2026-12-04'));
   assert.equal(personalStats(migrated, '2026-12-05').daily.rounds, 2);
+});
+
+test('Eastern reset handles both daylight-saving transitions', () => {
+  assert.equal(nextDaily(Date.parse('2026-03-08T05:00:00Z')), '23:00:00');
+  assert.equal(nextDaily(Date.parse('2026-11-01T04:00:00Z')), '25:00:00');
+  assert.equal(dayKey(Date.parse('2026-07-02T03:59:59Z')), '2026-07-01');
+  assert.equal(dayKey(Date.parse('2026-07-02T04:00:00Z')), '2026-07-02');
+  assert.equal(submitAnswer('web-browser', 'GoogleChrome!').mark, 'corrected');
+});
+
+test('autocorrect combines word breaks with plausible typos and preserves technical symbols', () => {
+  for (const [prompt, typed, expected] of [
+    ['database', 'gogle sherts!', 'Google Sheets'],
+    ['web-browser', 'googlechrmoe', 'Google Chrome'],
+    ['database', 'cokroach db', 'CockroachDB'],
+    ['image-editor', 'photpoea', 'Photopea'],
+    ['language', 'C+', undefined],
+    ['runtime', 'NET', undefined],
+    ['protocol', 'ntpp', undefined],
+  ]) {
+    assert.equal(matchedAnswer(prompt, submitAnswer(prompt, typed))?.answer, expected, typed);
+  }
+});
+
+test('recognizes reported misses safely and corrects realistic partial and phonetic guesses', () => {
+  for (const [id, typed, canonical] of [
+    ['chat-app', 'Telegram', 'Telegram'],
+    ['chat-app', 'wecaht', 'WeChat'],
+    ['chat-app', 'telegr', 'Telegram'],
+    ['chat-app', 'telegrahm', 'Telegram'],
+    ['chat-app', 'whassap', 'WhatsApp'],
+    ['image-editor', 'fotopea', 'Photopea'],
+    ['find-bug', 'debugger', 'Use a debugger'],
+    ['find-bug', 'deebuger', 'Use a debugger'],
+    ['adjust-text', 'subscrpt', 'Subscript'],
+    ['erase-or-recover', 'recovery tool', 'Use file recovery software'],
+    ['erase-or-recover', 'recuvery tole', 'Use file recovery software'],
+    ['disconnect', 'tin foil', 'Conductive foil shielding'],
+    ['disability-interface', 'pixel density', 'Change effective pixel density'],
+  ]) {
+    assert.equal(submitAnswer(id, typed).answerId, canonical, typed);
+  }
+  for (const [id, typed] of [['device-screen', 'pixel density'], ['network-coverage', 'tin foil'], ['language', 'C+'], ['protocol', 'htpt']]) {
+    assert.equal(submitAnswer(id, typed).mark, 'missed', typed);
+  }
+  const close = buildRecognizer([
+    { id: 'a', answer: 'Telegram', aliases: [] },
+    { id: 'b', answer: 'Telegraph', aliases: [] },
+  ]);
+  assert.equal(close('telegr'), null);
+});
+
+test('random guesses do not reliably resolve to catalog answers or rare finds', () => {
+  const ids = [...bank.keys()];
+  let seed = 761;
+  let accepted = 0;
+  let rare = 0;
+  for (let i = 0; i < 2048; i++) {
+    let guess = '';
+    for (let j = 0; j < 6 + i % 9; j++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      guess += String.fromCharCode(97 + (seed >>> 16) % 26);
+    }
+    const id = ids[i % ids.length];
+    const match = matchedAnswer(id, submitAnswer(id, guess));
+    if (match) accepted++;
+    if (match && match.rank >= 4) rare++;
+  }
+  assert.ok(accepted <= 2, `${accepted} random strings matched`);
+  assert.equal(rare, 0);
 });

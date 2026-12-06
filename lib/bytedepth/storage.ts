@@ -1,6 +1,6 @@
 import { readDiscoveries, recordDiscovery, type Discovery } from './discoveries.ts';
 import { readAudioMix, type AudioMix } from './audio-mix.ts';
-import { appendOutcome, bank, dailyRound, DAY_MS, dayKey, matchedAnswer, MAX_SCORE, ROUND_SIZE, roundScore, type Outcome, type Round } from './game.ts';
+import { appendOutcome, bank, dailyRound, DAY_MS, matchedAnswer, MAX_SCORE, ROUND_SIZE, roundScore, type Outcome, type Round } from './game.ts';
 
 export const STORAGE_KEY = 'openbyte.bytedepth.v2';
 export const UNLIMITED_HISTORY_SIZE = ROUND_SIZE * 3;
@@ -107,7 +107,7 @@ export function personalStats(progress: Progress, day: string) {
   let cursor = Date.parse(day);
   if (!completed[day]) cursor -= DAY_MS;
   let streak = 0;
-  while (completed[dayKey(cursor)]) {
+  while (completed[new Date(cursor).toISOString().slice(0, 10)]) {
     streak++;
     cursor -= DAY_MS;
   }

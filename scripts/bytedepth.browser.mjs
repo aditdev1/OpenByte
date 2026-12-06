@@ -45,7 +45,7 @@ try {
   await page.goto(base);
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Play', exact: true }).click();
   assert.match(page.url(), /\/play\/$/);
-  await page.getByText('02:45:00', { exact: true }).waitFor();
+  await page.getByText('07:45:00', { exact: true }).waitFor();
   const startMenu = page.getByRole('group', { name: 'Start a round' });
   await startMenu.getByRole('button', { name: 'Play Daily' }).waitFor();
   await startMenu.getByRole('button', { name: 'Play Unlimited' }).waitFor();
@@ -75,8 +75,21 @@ try {
   await assertAxe(page, 'Desktop play');
   await screenshot(page, '02-daily.png');
 
+  const progressBeforeCorrection = () => page.evaluate(key => localStorage.getItem(key), STORAGE_KEY);
+  await page.waitForFunction(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0]?.deadline, STORAGE_KEY);
+  const beforeCorrection = await progressBeforeCorrection();
   await input(page).fill('RoksDB');
+  assert.equal(await game(page).getByRole('button', { name: 'Confirm answer' }).count(), 0);
   assert.equal(await game(page).getByText('Spelling corrected', { exact: false }).count(), 0);
+  await input(page).press('Enter');
+  await game(page).getByRole('button', { name: 'Confirm answer' }).waitFor();
+  assert.equal(await input(page).inputValue(), 'RocksDB');
+  assert.equal(await progressBeforeCorrection(), beforeCorrection);
+  assert.equal(await game(page).getByText('Singularity', { exact: true }).count(), 0);
+  assert.equal(await game(page).getByText('+100 pts', { exact: true }).count(), 0);
+  assert.equal(await game(page).getByRole('link', { name: /Learn more/ }).filter({ hasText: 'RocksDB' }).count(), 0);
+  await game(page).getByRole('timer').waitFor();
+  await assertAxe(page, 'Pending correction');
   await input(page).press('Enter');
   const reveal = game(page).getByRole('status');
   await reveal.getByText('Spelling corrected', { exact: false }).waitFor();
@@ -96,10 +109,16 @@ try {
       await input(page).press('Enter');
     } else await page.getByRole('button', { name: 'Skip prompt' }).click();
     if (index === 3) {
-      await reveal.getByText('Answer not recognized', { exact: false }).waitFor();
-      const report = new URL(await page.getByRole('link', { name: 'Suggest this answer by email' }).getAttribute('href'));
+      await page.getByRole('status').getByText('Try again!', { exact: false }).waitFor();
+      const savedRound = () => page.evaluate(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0], STORAGE_KEY);
+      const before = await savedRound();
+      await input(page).fill('stillnotavalidanswer');
+      await input(page).press('Enter');
+      assert.deepEqual(await savedRound(), before);
+      const report = new URL(await page.getByRole('link', { name: 'Suggest this answer' }).getAttribute('href'));
       assert.equal(report.protocol, 'mailto:');
-      assert.match(report.searchParams.get('body'), /zzzzzzzz/);
+      assert.match(report.searchParams.get('body'), /stillnotavalidanswer/);
+      await page.getByRole('button', { name: 'Skip prompt' }).click();
     }
     await page.getByRole('button', { name: index === 6 ? 'See results' : 'Next prompt' }).click();
   }
@@ -109,7 +128,7 @@ try {
   const review = page.getByRole('dialog', { name: 'Review answers' });
   await review.getByText('RocksDB', { exact: true }).waitFor();
   await review.getByRole('button', { name: '4', exact: true }).click();
-  await review.getByText('Unrecognized answer · Example answer').waitFor();
+  await review.getByText('Skipped · Example answer').waitFor();
   await assertAxe(page, 'Round review');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Log', exact: true }).click();
@@ -159,7 +178,7 @@ try {
   await input(page).waitFor();
 
   const tomorrow = dailyRound('2026-12-06');
-  await page.clock.setFixedTime(new Date('2026-12-06T00:00:01Z'));
+  await page.clock.setFixedTime(new Date('2026-12-06T05:00:01Z'));
   await page.getByRole('button', { name: 'Daily', exact: true }).click();
   await page.getByRole('button', { name: 'Play Daily' }).click();
   await page.getByRole('heading', { name: bank.get(tomorrow[0]).title }).waitFor();
@@ -182,7 +201,7 @@ try {
   await mobile.page.getByRole('heading', { name: bank.get(daily[0]).title }).waitFor();
   assert.equal(await input(mobile.page).evaluate(element => element === document.activeElement), false);
   assert.match(await mobile.page.locator('meta[name="viewport"]').getAttribute('content'), /interactive-widget=resizes-content/);
-  assert.equal(await mobile.page.getByText('02:45:00', { exact: true }).count(), 1);
+  assert.equal(await mobile.page.getByText('07:45:00', { exact: true }).count(), 1);
   await input(mobile.page).blur();
   await mobile.page.locator('summary').filter({ hasText: 'Field note' }).click();
   await mobile.page.locator('details[open]').getByText('Deep-space radio').waitFor();
@@ -197,9 +216,15 @@ try {
   }
   assert.equal(await input(mobile.page).getAttribute('aria-describedby'), 'current-prompt prompt-hint');
   assert.equal(await mobile.page.locator('#prompt-hint').innerText(), bank.get(daily[0]).hint);
+  await mobile.page.setViewportSize({ width: 390, height: 844 });
+  await input(mobile.page).fill('RoksDB');
+  await input(mobile.page).press('Enter');
+  await mobile.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
   await input(mobile.page).fill('Google Sheets');
+  assert.equal(await mobile.page.getByRole('button', { name: 'Confirm answer' }).count(), 0);
   await input(mobile.page).press('Enter');
   await mobile.page.getByRole('status').getByText('Google Sheets', { exact: true }).waitFor();
+  assert.equal(await mobile.page.getByText('Spelling corrected', { exact: false }).count(), 0);
   for (let i = 0; i < 6; i++) {
     await mobile.page.getByRole('button', { name: 'Next prompt' }).click();
     await mobile.page.getByRole('button', { name: 'Skip prompt' }).click();
@@ -214,6 +239,13 @@ try {
   await timing.page.getByRole('button', { name: 'Play Daily' }).click();
   await timing.page.getByText(`${QUESTION_SECONDS}s`, { exact: true }).waitFor();
   await timing.page.waitForFunction(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0]?.deadline, STORAGE_KEY);
+  await input(timing.page).fill('Googel Sheets');
+  await input(timing.page).press('Enter');
+  await timing.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
+  await input(timing.page).fill('RoksDB');
+  assert.equal(await timing.page.getByRole('button', { name: 'Confirm answer' }).count(), 0);
+  await input(timing.page).press('Enter');
+  await timing.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
   await timing.page.clock.setFixedTime(new Date(fixed.getTime() + QUESTION_SECONDS * 1000 + 1));
   await timing.page.getByRole('status').getByText('Time’s up', { exact: true }).waitFor();
   await timing.page.getByRole('button', { name: 'Next prompt' }).click();
@@ -230,6 +262,12 @@ try {
   await timing.page.reload();
   await timing.page.getByRole('button', { name: 'Question timer', pressed: false }).waitFor();
   assert.equal(await timing.page.getByRole('timer', { name: 'Seconds left' }).count(), 0);
+  await input(timing.page).fill('this is not a recognized answer');
+  await input(timing.page).press('Enter');
+  await timing.page.getByText('Try again!', { exact: false }).waitFor();
+  await input(timing.page).fill('Array');
+  await input(timing.page).press('Enter');
+  await timing.page.getByRole('status').getByText('Array', { exact: true }).waitFor();
   await timing.context.close();
   console.log('Timer expiry continues across reload and untimed preference persists');
 
@@ -281,7 +319,7 @@ try {
   console.log('Sector field notes, gesture-only audio, cross-sector sound, mute, and independent mix persistence passed');
 
   const regression = await setup({ viewport: { width: 1440, height: 1000 } });
-  for (const [route, heading] of [['/', /learn technology/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {
+  for (const [route, heading] of [['/', /OpenByte\s+Hacks 2027/i], ['/hackathon/', /OpenByte\s+Hacks 2027/i], ['/classes/', /Arduino/i], ['/donate/', /Give to OpenByte/i], ['/privacy/', /Privacy Policy/i]]) {
     assert.equal((await regression.page.goto(base + route)).status(), 200);
     assert.match(await regression.page.getByRole('heading', { level: 1 }).innerText(), heading);
     if (route === '/') {

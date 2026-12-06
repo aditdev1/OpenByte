@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CalendarBlank, ChartBar, Infinity as InfinityIco
 import type { AudioMix } from '../../lib/bytedepth/audio-mix';
 import { ranks } from '../../lib/bytedepth/ranks';
 import { bank, clearDeadline, dailyRound, dayKey, matchedAnswer, MAX_SCORE, nextDaily, ROUND_SIZE,
-  roundScore, shareResult, submitAnswer, unlimitedRound, type Mode } from '../../lib/bytedepth/game';
+  roundScore, shareResult, submitAnswer, unlimitedRound, type Mode, type Outcome } from '../../lib/bytedepth/game';
 import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordDaily, recordUnlimited, STORAGE_KEY, UNLIMITED_HISTORY_SIZE,
   type Progress } from '../../lib/bytedepth/storage';
 import { journeyPosition, QUESTION_SECONDS, remainingSeconds, reportLink } from '../../lib/bytedepth/journey';
@@ -46,7 +46,9 @@ export function ByteDepth() {
   const [now, setNow] = useState<number | null>(null);
   const [progress, setProgress] = useState<Progress>(freshProgress);
   const [mode, setMode] = useState<Mode>('daily');
+  const [retry, setRetry] = useState<string | null>(null);
   const [guess, setGuess] = useState('');
+  const [correction, setCorrection] = useState<Outcome | null>(null);
   const [feedback, setFeedback] = useState<number | null>(null);
   const [panel, setPanel] = useState<'help' | 'stats' | 'audio' | 'log' | 'review'>('help');
   const [reviewIndex, setReviewIndex] = useState(0);
@@ -106,6 +108,8 @@ export function ByteDepth() {
       setProgress(decodeProgress(event.newValue));
       setFeedback(null);
       setGuess('');
+      setCorrection(null);
+      setRetry(null);
     };
     window.addEventListener('storage', syncStorage);
     return () => {
@@ -119,6 +123,8 @@ export function ByteDepth() {
   useEffect(() => {
     setFeedback(null);
     setGuess('');
+    setCorrection(null);
+    setRetry(null);
     setCopied(false);
     setManualShare(false);
   }, [mode, roundIdentity]);
@@ -130,7 +136,7 @@ export function ByteDepth() {
       if (raw) base = decodeProgress(raw);
     } catch { /* Use in-memory progress instead. */ }
     const updated = update(base);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* Use in-memory progress instead. */ }
+    try { if (updated !== base) localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* Use in-memory progress instead. */ }
     setProgress(updated);
   }
 
@@ -158,6 +164,13 @@ export function ByteDepth() {
     if (progress.timed && round?.deadline && prompt && !outcome && seconds === 0) submit('timeout');
   }, [seconds, prompt?.id, progress.timed, round?.deadline, outcome]);
 
+  const urgency = round && round.deadline && !outcome && !complete && progress.timed && seconds > 0
+    ? seconds <= 5 ? 'panic' : seconds <= 10 ? 'nervous' : undefined : undefined;
+
+  useEffect(() => {
+    if (urgency && (seconds === 10 || seconds <= 5)) expeditionAudio.tick(seconds);
+  }, [urgency, seconds]);
+
   function toggleSound() {
     const enabled = !progress.sound;
     if (enabled) expeditionAudio.activate();
@@ -182,6 +195,8 @@ export function ByteDepth() {
     setNow(current);
     setMode(selected);
     setGuess('');
+    setCorrection(null);
+    setRetry(null);
     setFeedback(null);
     setCopied(false);
     setManualShare(false);
@@ -206,29 +221,58 @@ export function ByteDepth() {
       setNow(current);
       return;
     }
-    let submitted = submitAnswer(prompt.id, action === 'answer' ? guess : '');
+    let submitted = action === 'answer' && correction ? correction : submitAnswer(prompt.id, action === 'answer' ? guess : '');
+    const suggested = !correction && submitted.mark === 'corrected' ? matchedAnswer(prompt.id, submitted) : undefined;
+    let offerCorrection = false;
     let recorded = false;
+    let retryable = false;
     commit(value => {
       const saved = mode === 'daily' ? value.daily[day] : value.unlimited;
       if (!saved || saved.ids.some((id, i) => id !== round.ids[i]) || saved.answers.length !== index) return value;
       const expired = value.timed && saved.deadline !== undefined && saved.deadline <= current;
       if (action === 'timeout' && !expired) return value;
       if (expired) submitted = { mark: 'timeout', guess: '' };
+      if (!expired && suggested) {
+        offerCorrection = true;
+        return value;
+      }
+      if (submitted.mark === 'missed') {
+        retryable = true;
+        return value;
+      }
       recorded = true;
       if (mode === 'unlimited') return recordUnlimited(value, saved, submitted);
       return recordDaily(value, day, saved, submitted);
     });
+    if (offerCorrection && suggested) {
+      setCorrection(submitted);
+      setGuess(suggested.answer);
+      setRetry(null);
+      input.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (retryable) {
+      setRetry(submitted.guess);
+      setGuess('');
+      expeditionAudio.answer();
+      input.current?.focus({ preventScroll: true });
+      return;
+    }
     if (!recorded) return;
+    setCorrection(null);
+    setRetry(null);
     setFeedback(index);
     const found = matchedAnswer(prompt.id, submitted);
     const unlocked = found !== undefined && journeyPosition(points + ranks[found.rank].points).index !== location.index;
-    expeditionAudio.answer(found?.rank, unlocked);
+    expeditionAudio.answer(found?.rank, unlocked, Boolean(found && round.deadline && progress.timed && round.deadline - current <= 5000));
     requestAnimationFrame(() => next.current?.focus());
   }
 
   function advance() {
     setFeedback(null);
     setGuess('');
+    setCorrection(null);
+    setRetry(null);
     if (round?.answers.length === ROUND_SIZE) {
       expeditionAudio.finish();
       requestAnimationFrame(() => results.current?.focus({ preventScroll: true }));
@@ -283,7 +327,7 @@ export function ByteDepth() {
           {mode === 'daily' && <div className={styles.countdown}><span>Daily resets in</span><span>{now === null ? '––:––:––' : nextDaily(now)}</span></div>}
         </div>}
         <section className={styles.game} aria-label="Current round" data-phase={!round ? 'landing' : complete ? 'results' : outcome ? 'reveal' : 'question'}>
-          <JourneyWorld points={points} landing={landing} complete={complete} reaction={outcome ? { key: index, points: rank?.points ?? 0, entered } : undefined} />
+          <JourneyWorld points={points} landing={landing} complete={complete} urgency={urgency} reaction={outcome ? { key: index, points: rank?.points ?? 0, entered } : undefined} />
           {!round ? <>
             <div className={styles.titlePlate}>
               <h1>Byte<span>Depth</span></h1>
@@ -340,7 +384,7 @@ export function ByteDepth() {
                 })}</ol>
               </div>
               <span className={styles.score} aria-label="Round score"><span>Score</span><strong><Score value={points} /></strong><span> / {MAX_SCORE}</span></span>
-              <div className={styles.clock} data-low={!outcome && progress.timed && seconds <= 10}
+              <div className={styles.clock} data-urgency={urgency}
                 data-running={!outcome && progress.timed} style={{ '--time': `${seconds / QUESTION_SECONDS * 100}%` } as CSSProperties}>
                 <button type="button" aria-label="Question timer" title={progress.timed ? 'Turn off question timer' : 'Turn on question timer'} aria-pressed={progress.timed} onClick={toggleTimer}>
                   <Timer size={16} aria-hidden="true" />
@@ -366,10 +410,12 @@ export function ByteDepth() {
             </> : <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
               <label className={styles.srOnly} htmlFor="byte-answer">Your answer</label>
               <div className={styles.answerRow}>
-                <div className={styles.answerSlot}><span aria-hidden="true">›</span><input ref={input} id="byte-answer" inputMode="text" enterKeyHint="go" value={guess} onChange={event => setGuess(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt prompt-hint" /></div>
-                <button className={styles.primary} type="submit" disabled={!guess.trim()}>Submit <ArrowBendDownLeft size={17} aria-hidden="true" /></button>
+                <div className={styles.answerSlot}><span aria-hidden="true">›</span><input ref={input} id="byte-answer" inputMode="text" enterKeyHint="go" value={guess} onChange={event => { setGuess(event.target.value); setCorrection(null); }}
+                  onKeyDown={event => { if (event.key === 'Enter' && event.repeat) event.preventDefault(); }} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt prompt-hint" /></div>
+                <button className={styles.primary} type="submit" disabled={!guess.trim()}>{correction ? 'Confirm answer' : 'Submit'} <ArrowBendDownLeft size={17} aria-hidden="true" /></button>
               </div>
-              <button className={styles.quiet} type="button" data-cue="skip" onClick={() => submit('skip')}>Skip prompt</button>
+              <div className={styles.retry} role="status">{correction ? <>Suggested answer: {guess}. Press Enter or choose Confirm answer, or edit it.</> : retry && <>Try again! <a href={reportLink(prompt.title, retry)}>Suggest this answer</a></>}</div>
+              <button className={styles.quiet} type="button" data-cue="skip"  onClick={() => submit('skip')}>Skip prompt</button>
             </form>}
             </div>
           </div>}
@@ -393,7 +439,7 @@ export function ByteDepth() {
             </div>}
           </> : panel === 'help' ? <>
             <p>Give one answer to each of seven prompts. Common answers count. Rarer answers earn more, up to 700 points in either mode.</p>
-            <ul><li>Submit once per prompt to reveal your answer’s score and learn about your answer.</li><li>Known aliases and close, unambiguous spellings count. Some valid answers may still be missing.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight UTC. Finish consecutive Daily rounds to build a streak.</li></ul>
+            <ul><li>Keep trying until you find a valid answer, skip, or run out of time. A retry keeps the same timer and score.</li><li>Exact answers and known aliases submit immediately. If you get a spelling correction, confirm it or edit your answer. The clock keeps running.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight Eastern Time. Finish consecutive Daily rounds to build a streak.</li></ul>
             <h3>Answer rarities</h3>
             <ol className={styles.rarityList}>{ranks.map((item, i) => <li key={item.name} style={rankStyle(i)}><span aria-hidden="true">{item.icon}</span> {item.name} <b>{item.points} pts</b></li>)}</ol>
           </> : panel === 'audio' ? <>

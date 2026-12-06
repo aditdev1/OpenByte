@@ -60,13 +60,25 @@ try {
       await shot(page, '02-daily.png');
       await shot(page, 'world-1-launch.png');
     }
-    await pause(850);
+    if (index === 0) {
+      await input.fill('banana');
+      await input.press('Enter');
+      await page.getByText('Try again!', { exact: false }).waitFor();
+      await shot(page, '04-retry.png');
+      await page.getByText('10s', { exact: true }).waitFor();
+      await shot(page, '20-nervous.png', 0);
+      await page.getByText('5s', { exact: true }).waitFor();
+      await shot(page, '21-panic.png', 0);
+    } else await pause(850);
     const expectedRank = index === 1 ? 4 : 5;
     const miss = index === ids.length - 1;
     const guess = miss ? 'banana' : prompt.answers.find(answer => answer.rank === expectedRank).answer;
     await input.pressSequentially(guess, { delay: 66 });
     await page.getByRole('button', { name: 'Submit', exact: true }).click();
-    await getReveal(page).getByText(miss ? 'Answer not recognized' : ranks[expectedRank].name, { exact: true }).waitFor();
+    if (miss) {
+      await page.getByText('Try again!', { exact: false }).waitFor();
+      await getReveal(page).getByText('Time’s up', { exact: true }).waitFor();
+    } else await getReveal(page).getByText(ranks[expectedRank].name, { exact: true }).waitFor();
     if (!miss) await getReveal(page).getByText(`+${ranks[expectedRank].points} pts`, { exact: true }).waitFor();
     if (index < environments.length - 1) {
       const sector = environments[index + 1];
@@ -121,7 +133,7 @@ try {
       await shot(rarities.page, `reveal-${index + 1}-${rank.name.toLowerCase()}.png`, 1680);
       await rarities.page.getByRole('button', { name: 'Next prompt' }).click();
     } else {
-      await revealed.getByText('Answer not recognized', { exact: true }).waitFor();
+      await rarities.page.getByText('Try again!', { exact: false }).waitFor();
       await shot(rarities.page, '04-incorrect.png');
     }
   }
@@ -146,6 +158,8 @@ try {
   await typo.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
   await getInput(typo.page).fill('Googel Sheets');
   await getInput(typo.page).press('Enter');
+  await typo.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
+  await getInput(typo.page).press('Enter');
   await getReveal(typo.page).getByText('Spelling corrected', { exact: false }).waitFor();
   await shot(typo.page, '07-autocorrect.png');
   await typo.context.close();
@@ -153,7 +167,7 @@ try {
   const timer = await makePage();
   await timer.page.goto(base + '/play/');
   await timer.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
-  await timer.page.getByRole('timer', { name: 'Seconds left' }).getByText('25s').waitFor();
+  await timer.page.getByRole('timer', { name: 'Seconds left' }).getByText('20s').waitFor();
   await timer.page.clock.fastForward(26000);
   await getReveal(timer.page).getByText('Time’s up', { exact: true }).waitFor();
   await shot(timer.page, '14-timeout.png');

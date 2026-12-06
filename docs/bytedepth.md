@@ -1,18 +1,18 @@
 # ByteDepth
 
-ByteDepth is a free game at `/play/`. Each round presents seven open-ended technology prompts. A player submits one answer to each prompt, sees its points and rarity, and learns a fact about the term. The website runs the game locally from a static export.
+ByteDepth is a free game at `/play/`. Each round presents seven open-ended technology prompts. A player can retry each prompt until a recognized answer, skip, or timeout, sees its points and rarity, and learns a fact about the term. The website runs the game locally from a static export.
 
 ## Answer bank
 
-The current bank contains **111 prompts**, **1,408 canonical prompt–answer pairs**, and **3,101 normalized associations** including **1,693 aliases**. The bank covers 38 software prompts, 36 devices and systems prompts, and 37 problem-solving prompts. Each prompt has 8–40 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
+The current bank contains **111 prompts**, **2,057 canonical prompt–answer pairs**, and **4,193 normalized associations** including **2,136 aliases**. The bank covers 38 software prompts, 36 devices and systems prompts, and 37 problem-solving prompts. Each prompt has 9–59 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
 
 | Rarity | Points | Canonical pairs | Editorial guide |
 |---|---:|---:|---|
-| Bit | 10 | 402 | Widely recognized names or first examples in beginner material |
-| Byte | 15 | 196 | Mainstream tools or terms known early in their field |
-| Script | 30 | 208 | Common practitioner or introductory CS vocabulary |
-| Kernel | 60 | 204 | Named tools or techniques usually learned within a specialty |
-| Quantum | 85 | 198 | Technical or historical answers with limited exposure outside that specialty |
+| Bit | 10 | 409 | Widely recognized names or first examples in beginner material |
+| Byte | 15 | 225 | Mainstream tools or terms known early in their field |
+| Script | 30 | 331 | Common practitioner or introductory CS vocabulary |
+| Kernel | 60 | 563 | Named tools or techniques usually learned within a specialty |
+| Quantum | 85 | 329 | Technical or historical answers with limited exposure outside that specialty |
 | Singularity | 100 | 200 | Specialist, historical, or research-oriented terms rarely encountered in general introductory material |
 
 Each prompt uses plain language and gives a short clue without listing answers. Categories accept familiar school and everyday examples, such as Google Sheets for organizing data and alphabetical order for sorting. Rarity is assigned to an answer within a specific prompt. For example, a widely used embedded database such as SQLite earns Bit, while RocksDB, a storage engine encountered more often in systems work, earns Singularity. The tiers estimate familiarity for a general technology audience using adoption context, where a term is taught or used, and the background a player generally needs to encounter it. These are editorial estimates and can vary across audiences. They do not represent measured guess frequency or percentiles.
@@ -29,7 +29,7 @@ To add an answer, first check that it qualifies as a complete answer to the prom
 
 ## Scheduling, scoring, and saves
 
-Each Daily uses a deterministic UTC-date seed. The expanded rotation takes effect December 6, 2026 UTC and preserves the earlier Daily schedule so saved results still load. The expanded Daily uses 49 distinct prompts per UTC week. Closely related prompts are separated within each round. Unlimited excludes the current Daily’s prompts. It prefers new topics, followed by new prompts in familiar topics, before reusing anything from the three most recent Unlimited rounds. The nine expedition prompts join Unlimited immediately and the expanded Daily rotation at the next UTC week boundary. Saved rounds before that boundary keep their original prompts. Both modes draw two prompts each from software, systems, and methods, then a seventh from one group. Each match earns the selected answer’s points, with 700 available from seven Singularity answers. Results, streaks, and recent prompts remain on the device.
+Each Daily uses a deterministic America/New_York calendar-date seed. The expanded rotation takes effect December 6, 2026 Eastern Time and preserves the earlier Daily schedule so saved results still load. The expanded Daily uses 49 distinct prompts per Eastern calendar week. Closely related prompts are separated within each round. Unlimited excludes the current Daily’s prompts. It prefers new topics, followed by new prompts in familiar topics, before reusing anything from the three most recent Unlimited rounds. The nine expedition prompts join Unlimited immediately and the expanded Daily rotation at the next Eastern calendar week boundary. Saved rounds before that boundary keep their original prompts. Both modes draw two prompts each from software, systems, and methods, then a seventh from one group. Each match earns the selected answer’s points, with 700 available from seven Singularity answers. Results, streaks, and recent prompts remain on the device.
 
 Exact matches are evaluated before fuzzy matching. Recognition preserves meaningful punctuation in terms like C++, C#, and .NET. Fuzzy matching is scoped to the current prompt and considers unknown letter-based guesses with at least five characters. It permits one edit, or two when both strings have at least 12 characters. Tied interpretations are rejected. Corrections and an educational note are shown after submission. The game can reject a legitimate term if it is absent from the local catalog.
 
@@ -43,7 +43,7 @@ The robot’s distance and the route indicator follow total score. Sector thresh
 
 Every sector has a [field note](../lib/bytedepth/sector-notes.ts) with a source link, covering deep-space radio, twisted-pair copper, quartz timing, optical fiber, solar power, checksums, and heat pipes. The note collapses into a disclosure on small or short screens. Sector soundscapes crossfade as you descend. “Lantern on the Line” is an original 16-bar soundtrack that plays alongside button cues, six sets of answer chimes, rotating sector-arrival phrases, and a round-completion cadence. Web Audio synthesizes all sounds locally. Sound is off initially and starts with a user gesture. Audio settings stores an independent Music volume and Sound effects volume. The effects channel also controls sector ambience. The speaker button mutes both and keeps your saved levels.
 
-Timed play gives each new question 25 seconds. A missed deadline scores zero for that question. The countdown stops during feedback, and the next question gets a fresh deadline. A running timer continues if the tab is hidden or reloaded. The clock button toggles untimed play for either mode, and the preference is saved in the browser. An unrecognized typed answer includes a link that opens a prefilled draft to OpenByte in the player’s email app. The player must review and send it. ByteDepth itself does not collect suggestions or submit requests.
+Timed play gives each new question 20 seconds. A missed deadline scores zero for that question. Unrecognized guesses leave the deadline and score intact. The countdown stops when the question is finalized, and the next question gets a fresh deadline. A running timer continues if the tab is hidden or reloaded. The clock button toggles untimed play for either mode, and the preference is saved in the browser. An unrecognized typed answer includes a link that opens a prefilled draft to OpenByte in the player’s email app. The player must review and send it. ByteDepth itself does not collect suggestions or submit requests.
 
 ## Validation
 
@@ -56,9 +56,9 @@ npm run build
 npm install --prefix /tmp/bytedepth-browser playwright-core @axe-core/playwright
 ```
 
-Start `npm run dev -- --port 3000` and run the command below, or serve `out/` with `python3 -m http.server 4174 --bind 127.0.0.1 --directory out` and set `BYTEDEPTH_BASE_URL=http://127.0.0.1:4174`. `BYTEDEPTH_SCREENSHOTS` optionally captures review states. The browser regression fixture uses the December 5, 2026 UTC Daily round to check backward compatibility.
+Start `npm run dev -- --port 3000` and run the command below, or serve `out/` with `python3 -m http.server 4174 --bind 127.0.0.1 --directory out` and set `BYTEDEPTH_BASE_URL=http://127.0.0.1:4174`. `BYTEDEPTH_SCREENSHOTS` optionally captures review states. The browser regression fixture uses the December 5, 2026 Eastern Daily round to check backward compatibility.
 
-`scripts/bytedepth.capture.mjs` records a full seven-answer run of the December 6 UTC Daily at real-time speed, visiting all seven sectors and including a deliberate unrecognized answer. It also captures both modes, each sector, all six rarities, autocorrect, unrecognized and timed-out guesses, untimed play, results, statistics, audio settings, help, and mobile play. It uses Playwright’s video encoder and writes to `BYTEDEPTH_SCREENSHOTS`. The capture harness also records the game’s actual Web Audio output in `recorded-audio.webm`. Use `recorded-audio-offset.txt` as the millisecond delay when muxing that stream with the screen recording.
+`scripts/bytedepth.capture.mjs` records a full seven-answer run of the December 6 Eastern Daily at real-time speed, visiting all seven sectors and including a deliberate unrecognized answer. It also captures both modes, each sector, all six rarities, autocorrect, unrecognized and timed-out guesses, untimed play, results, statistics, audio settings, help, and mobile play. It uses Playwright’s video encoder and writes to `BYTEDEPTH_SCREENSHOTS`. The capture harness also records the game’s actual Web Audio output in `recorded-audio.webm`. Use `recorded-audio-offset.txt` as the millisecond delay when muxing that stream with the screen recording.
 
 ```bash
 BYTEDEPTH_QA_MODULES=/tmp/bytedepth-browser \
@@ -71,3 +71,15 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/bytedepth.browser.mj
 The Log stores one entry per prompt and recognized canonical answer. Aliases and spelling corrections use the same entry. Existing Daily rounds and the most recent saved Unlimited round can populate the Log. Older Unlimited attempts retained only aggregate statistics, so their individual answers cannot be recovered. The Log and round review run locally.
 
 Learn More names the publisher or website. A link labeled “Learn more about this topic” points to the prompt’s broader background material. A successful HTTP check confirms that the page was reachable when tested. It does not establish that every answer under the topic is covered by the page. The December 6 source audit attempted 261 unique URLs. Four responded successfully and 257 were blocked by the cloud proxy before an HTTP response from the destination. Those rows are recorded in the review’s source-audit CSV.
+
+The player-feedback catalog adds a distinct canonical answer to every prompt, plus 108 normalized aliases. New ranks were assigned by familiarity and existing ranks were preserved so saved outcomes keep their point values. Some new entries use topical background links.
+
+The next catalog expansion adds 431 canonical answers and 209 normalized aliases. Additional coverage includes languages, storage and networking protocols, accessibility, file formats, development tools, and consumer applications. The catalog uses editorial rarity estimates. Existing answer IDs and points stay stable.
+
+Autocorrect checks registered spellings first. It then compares an accent-folded form with spaces removed. Weighted optimal string alignment gives common keyboard slips and swapped letters lower costs than arbitrary changes. Short matches and answers containing meaningful symbols still need an exact spelling or registered alias. A nearby second candidate triggers a retry. A possible correction fills the input only after submission. Players must confirm it or edit the answer while the clock continues. The reveal and score update occur only after confirmation.
+
+An independent edit-distance reference is the [RapidFuzz project](https://github.com/rapidfuzz/RapidFuzz). ByteDepth implements its own local matching policy for trivia answers. The workspace proxy blocked the public Krillion site, so Krillion's matching rules could not be tested directly.
+
+The field-guide expansion adds 107 canonical answers and 126 normalized aliases, with new accepted forms for all 111 prompts. Corrections can now complete substantial unique prefixes or consider closely spelled terms with matching pronunciation clues. The edit budget grows with length and evidence. A narrow lead over another answer triggers a retry. Short acronyms and meaningful symbols still use the registered dictionary. Foil is recognized as conductive shielding in the wireless disconnection prompt. Pixel density is recognized as a scaling setting where applicable.
+
+The [independent OpenKrillion project](https://github.com/VulcanEon/openkrillion.com-service) documents answer correction and rejection as distinct outcomes. The original Krillion site was inaccessible from the workspace and no public specification for James Method was verified. ByteDepth implements independent, tested rules for the requested behavior.

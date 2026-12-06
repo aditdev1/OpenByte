@@ -18,10 +18,11 @@ const propsBySector = {
 
 const moods = ['idle', 'blink', 'dive', 'proud', 'miss'] as const;
 
-export function JourneyWorld({ points, landing = false, complete = false, reaction }: {
+export function JourneyWorld({ points, landing = false, complete = false, urgency, reaction }: {
   points: number;
   landing?: boolean;
   complete?: boolean;
+  urgency?: 'panic' | 'nervous';
   reaction?: { key: number; points: number; entered: boolean };
 }) {
   const { world, index, next, progress, score } = journeyPosition(points);
@@ -66,7 +67,7 @@ export function JourneyWorld({ points, landing = false, complete = false, reacti
       <div className={s.scale} aria-hidden="true"><i /><u />{environments.map(({ id, at }, i) => <b key={id} style={{ top: `${at / MAX_SCORE * 100}%` }} data-reached={score >= at} data-here={i === index} />)}</div>
     </aside>}
     <div aria-hidden="true" className={s.explorer}>
-      <div className={s.rig} key={reaction ? `${reaction.key}-${event}` : event ?? 'idle'} data-reaction={event} data-entered={reaction?.entered}>
+      <div className={s.rig} key={reaction ? `${reaction.key}-${event}` : event ?? 'idle'} data-reaction={event} data-urgency={urgency} data-entered={reaction?.entered}>
         <div className={s.tether} />
         <div className={s.beacon} />
         <div className={s.tern}>{moods.map(mood =>
