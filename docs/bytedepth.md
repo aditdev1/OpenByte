@@ -4,15 +4,15 @@ ByteDepth is a free game at `/play/`. Each round presents seven open-ended techn
 
 ## Answer bank
 
-The current bank contains **111 prompts**, **1,519 canonical prompt–answer pairs**, and **3,320 normalized associations** including **1,801 aliases**. The bank covers 38 software prompts, 36 devices and systems prompts, and 37 problem-solving prompts. Each prompt has 9–41 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
+The current bank contains **111 prompts**, **1,950 canonical prompt–answer pairs**, and **3,960 normalized associations** including **2,010 aliases**. The bank covers 38 software prompts, 36 devices and systems prompts, and 37 problem-solving prompts. Each prompt has 9–58 canonical answers and supports all six rarities. A distinct association is one prompt paired with one normalized canonical term or documented alias. Typo corrections, case changes, duplicate punctuation variants after normalization, and legacy quiz entries are excluded from the total. The longer-term 10,000-association goal remains open.
 
 | Rarity | Points | Canonical pairs | Editorial guide |
 |---|---:|---:|---|
 | Bit | 10 | 407 | Widely recognized names or first examples in beginner material |
-| Byte | 15 | 206 | Mainstream tools or terms known early in their field |
-| Script | 30 | 258 | Common practitioner or introductory CS vocabulary |
-| Kernel | 60 | 236 | Named tools or techniques usually learned within a specialty |
-| Quantum | 85 | 212 | Technical or historical answers with limited exposure outside that specialty |
+| Byte | 15 | 215 | Mainstream tools or terms known early in their field |
+| Script | 30 | 295 | Common practitioner or introductory CS vocabulary |
+| Kernel | 60 | 514 | Named tools or techniques usually learned within a specialty |
+| Quantum | 85 | 319 | Technical or historical answers with limited exposure outside that specialty |
 | Singularity | 100 | 200 | Specialist, historical, or research-oriented terms rarely encountered in general introductory material |
 
 Each prompt uses plain language and gives a short clue without listing answers. Categories accept familiar school and everyday examples, such as Google Sheets for organizing data and alphabetical order for sorting. Rarity is assigned to an answer within a specific prompt. For example, a widely used embedded database such as SQLite earns Bit, while RocksDB, a storage engine encountered more often in systems work, earns Singularity. The tiers estimate familiarity for a general technology audience using adoption context, where a term is taught or used, and the background a player generally needs to encounter it. These are editorial estimates and can vary across audiences. They do not represent measured guess frequency or percentiles.
@@ -73,3 +73,9 @@ The Log stores one entry per prompt and recognized canonical answer. Aliases and
 Learn More names the publisher or website. A link labeled “Learn more about this topic” points to the prompt’s broader background material. A successful HTTP check confirms that the page was reachable when tested. It does not establish that every answer under the topic is covered by the page. The December 6 source audit attempted 261 unique URLs. Four responded successfully and 257 were blocked by the cloud proxy before an HTTP response from the destination. Those rows are recorded in the review’s source-audit CSV.
 
 The player-feedback catalog adds a distinct canonical answer to every prompt, plus 108 normalized aliases. New ranks were assigned by familiarity and existing ranks were preserved so saved outcomes keep their point values. Some new entries use topical background links.
+
+The next catalog expansion adds 431 canonical answers and 209 normalized aliases. Additional coverage includes languages, storage and networking protocols, accessibility, file formats, development tools, and consumer applications. The catalog uses editorial rarity estimates. Existing answer IDs and points stay stable.
+
+Autocorrect checks registered spellings first. It then compares an accent-folded form with spaces removed. Weighted optimal string alignment gives common keyboard slips and swapped letters lower costs than arbitrary changes. Short matches and answers containing meaningful symbols still need an exact spelling or registered alias. A nearby second candidate triggers a retry. Accepted corrections remain visible after submission.
+
+An independent edit-distance reference is the [RapidFuzz project](https://github.com/rapidfuzz/RapidFuzz). ByteDepth implements its own local matching policy for trivia answers. The workspace proxy blocked the public Krillion site, so Krillion's matching rules could not be tested directly.

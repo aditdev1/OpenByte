@@ -10,17 +10,28 @@ export function normalize(value: string) {
 }
 
 // Restricted Damerau–Levenshtein (optimal string alignment).
-export function editDistance(a: string, b: string) {
+const keyboardRows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const keyboard = new Map(keyboardRows.flatMap((row, y) => [...row].map((key, x) => [key, { x: x + y * .3, y }] as const)));
+
+function substitution(a: string, b: string) {
+  if (a === b) return 0;
+  const left = keyboard.get(a);
+  const right = keyboard.get(b);
+  return left && right && Math.abs(left.y - right.y) <= 1 && Math.abs(left.x - right.x) <= 1.05 ? 7 : 10;
+}
+
+export function editDistance(a: string, b: string, weighted = false) {
   const left = Array.from(a);
   const right = Array.from(b);
+  const unit = weighted ? 10 : 1;
   const rows = Array.from({ length: left.length + 1 }, (_, i) =>
-    Array.from({ length: right.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+    Array.from({ length: right.length + 1 }, (_, j) => i === 0 ? j * unit : j === 0 ? i * unit : 0));
   for (let i = 1; i <= left.length; i++) {
     for (let j = 1; j <= right.length; j++) {
-      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1,
-        rows[i - 1][j - 1] + Number(left[i - 1] !== right[j - 1]));
+      rows[i][j] = Math.min(rows[i - 1][j] + unit, rows[i][j - 1] + unit,
+        rows[i - 1][j - 1] + (weighted ? substitution(left[i - 1], right[j - 1]) : Number(left[i - 1] !== right[j - 1])));
       if (i > 1 && j > 1 && left[i - 1] === right[j - 2] && left[i - 2] === right[j - 1]) {
-        rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+        rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + (weighted ? 6 : 1));
       }
     }
   }
@@ -58,19 +69,25 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     const plain = guess.replace(/(?<=\p{L})[.!?]$/u, '');
     const common = letters.test(plain) ? compact.get(simplify(plain)) : undefined;
     if (common) return common.size === 1 ? { id: [...common][0], mark: 'corrected' } : null;
-    if (guess.length < 5 || !letters.test(guess) || new Set(guess.replaceAll(' ', '')).size < 3) return null;
+    const typed = simplify(plain);
+    if (typed.length < 5 || !letters.test(plain) || new Set(typed).size < 3) return null;
 
-    let nearest = Infinity;
-    const owners = new Set<string>();
-    for (const [term, ids] of lexicon) {
-      if (term.length < 5 || !letters.test(term) || Math.abs(term.length - guess.length) > 2) continue;
-      const distance = editDistance(guess, term);
-      const limit = Math.min(term.length, guess.length) >= 12 ? 2 : 1;
-      if (distance > limit || distance > nearest) continue;
-      if (distance < nearest) owners.clear();
-      nearest = distance;
-      for (const owner of ids) owners.add(owner);
+    const scores = new Map<string, { cost: number; eligible: boolean }>();
+    for (const [term, ids] of compact) {
+      if (Math.abs(term.length - typed.length) > 2) continue;
+      const length = Math.min(term.length, typed.length);
+      const limit = length >= 12 ? 20 : length >= 10 ? 17 : length >= 8 ? 14 : 10;
+      const cost = editDistance(typed, term, true);
+      if (cost > limit + 3) continue;
+      const eligible = cost <= limit;
+      for (const id of ids) {
+        const previous = scores.get(id);
+        if (!previous || cost < previous.cost || (cost === previous.cost && eligible)) scores.set(id, { cost, eligible });
+      }
     }
-    return owners.size === 1 ? { id: [...owners][0], mark: 'corrected' } : null;
+    // A close runner-up can block a correction even when it falls just outside its own allowance.
+    const [first, second] = [...scores].sort((a, b) => a[1].cost - b[1].cost);
+    if (!first?.[1].eligible || (second && second[1].cost - first[1].cost <= 3)) return null;
+    return { id: first[0], mark: 'corrected' };
   };
 }

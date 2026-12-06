@@ -207,3 +207,17 @@ test('Eastern reset handles both daylight-saving transitions', () => {
   assert.equal(dayKey(Date.parse('2026-07-02T04:00:00Z')), '2026-07-02');
   assert.equal(submitAnswer('web-browser', 'GoogleChrome!').mark, 'corrected');
 });
+
+test('autocorrect combines word breaks with plausible typos and preserves technical symbols', () => {
+  for (const [prompt, typed, expected] of [
+    ['database', 'gogle sherts!', 'Google Sheets'],
+    ['web-browser', 'googlechrmoe', 'Google Chrome'],
+    ['database', 'cokroach db', 'CockroachDB'],
+    ['image-editor', 'photpoea', 'Photopea'],
+    ['language', 'C+', undefined],
+    ['runtime', 'NET', undefined],
+    ['protocol', 'ntpp', undefined],
+  ]) {
+    assert.equal(matchedAnswer(prompt, submitAnswer(prompt, typed))?.answer, expected, typed);
+  }
+});

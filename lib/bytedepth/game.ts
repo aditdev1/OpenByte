@@ -1,3 +1,4 @@
+import { coverage } from './expansion/coverage.ts';
 import { playerFeedback } from './expansion/player-feedback.ts';
 import { normalize } from './recognition.ts';
 import type { Rank } from './ranks.ts';
@@ -19,7 +20,16 @@ export const DAY_MS = 86_400_000;
 const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
 export const prompts = [...expandedRoster, ...journeyPrompts];
 const catalog = new Map(prompts.map(prompt => [prompt.id, prompt]));
-for (const row of playerFeedback.trim().split('\n')) {
+const additions = coverage.trim().split(/\n\s*\n/).flatMap(block => {
+  const [header, ...rows] = block.split('\n');
+  const [id, rank] = header.split(' ');
+  return rows.map(row => {
+    const [names, explanation] = row.split('|');
+    const [answer, ...aliases] = names.split(';');
+    return [id, rank, answer, aliases.join(';'), answer + ' ' + explanation + '.'].join('|');
+  });
+});
+for (const row of [...playerFeedback.trim().split('\n'), ...additions]) {
   const [id, rank, answer, extra, explanation] = row.split('|');
   const prompt = catalog.get(id);
   if (!prompt) throw new Error(`Unknown ByteDepth prompt ${id}`);
