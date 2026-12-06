@@ -1,0 +1,129 @@
+import { journeyPrompts } from './expansion/journey.ts';
+import { methodsExpansion } from './expansion/methods.ts';
+import { softwareExpansion } from './expansion/software.ts';
+import { systemsExpansion } from './expansion/systems.ts';
+import { balancedRound } from './rotation.ts';
+import { methods } from './methods.ts';
+import type { Group, Prompt } from './prompts.ts';
+import { ranks } from './ranks.ts';
+import { buildRecognizer } from './recognition.ts';
+import { software } from './software.ts';
+import { systems } from './systems.ts';
+
+export const ROUND_SIZE = 7;
+export const MAX_SCORE = ROUND_SIZE * ranks[5].points;
+export const DAY_MS = 86_400_000;
+const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
+export const prompts = [...expandedRoster, ...journeyPrompts];
+export const bank = new Map(prompts.map(prompt => [prompt.id, prompt]));
+export type Mode = 'daily' | 'unlimited';
+export type Outcome = { mark: 'correct' | 'corrected' | 'missed' | 'skipped' | 'timeout'; guess: string; answerId?: string };
+export type Round = { ids: string[]; answers: Outcome[]; deadline?: number };
+
+export function clearDeadline({ deadline: _, ...round }: Round): Round {
+  return round;
+}
+
+export function appendOutcome(round: Round, outcome: Outcome): Round {
+  return { ...clearDeadline(round), answers: [...round.answers, outcome] };
+}
+
+const matchers = new Map(prompts.map(prompt => [prompt.id, buildRecognizer(prompt.answers)]));
+const answerByPrompt = new Map(prompts.map(prompt => [prompt.id, new Map(prompt.answers.map(answer => [answer.id, answer]))]));
+
+export function submitAnswer(promptId: string, input: string): Outcome {
+  const guess = input.trim().slice(0, 120);
+  if (!guess) return { mark: 'skipped', guess };
+  const match = matchers.get(promptId)?.(guess);
+  return match ? { mark: match.mark, guess, answerId: match.id } : { mark: 'missed', guess };
+}
+
+export function answerForId(promptId: string, answerId: string) {
+  return answerByPrompt.get(promptId)?.get(answerId);
+}
+
+export function matchedAnswer(promptId: string, outcome?: Outcome) {
+  return outcome?.answerId ? answerForId(promptId, outcome.answerId) : undefined;
+}
+
+export function dayKey(now = Date.now()) {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+export function nextDaily(now: number) {
+  const seconds = Math.ceil((DAY_MS - now % DAY_MS) / 1000);
+  return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
+    .map(value => String(value).padStart(2, '0')).join(':');
+}
+
+function shuffled<T>(items: readonly T[], random: () => number) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let value = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    value = value + Math.imul(value ^ value >>> 7, 61 | value) ^ value;
+    return ((value ^ value >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const groups: Group[] = ['software', 'systems', 'methods'];
+// Stable release roster. New prompts can join Unlimited without changing past Daily rounds.
+const dailyRoster = [
+  'language', 'linux-distro', 'database', 'kernel', 'web-framework', 'editor', 'runtime',
+  'protocol', 'cpu-architecture', 'sensor', 'filesystem', 'component', 'defense',
+  'sorting', 'ml', 'data-structure', 'graph-algorithm', 'compression',
+];
+
+function select(pool: Prompt[], random: () => number) {
+  const buckets = groups.map(group => shuffled(pool.filter(prompt => prompt.group === group), random));
+  const extra = shuffled(buckets.filter(bucket => bucket.length >= 3), random)[0];
+  const picked = buckets.flatMap(bucket => bucket.slice(0, bucket === extra ? 3 : 2));
+  return shuffled(picked, random).map(prompt => prompt.id);
+}
+
+// Keep saved Daily rounds from the first release intact. The expanded schedule starts on a UTC Sunday.
+const expandedStart = Date.UTC(2026, 11, 6) / DAY_MS;
+
+export function dailyRound(day: string) {
+  const serial = Date.parse(`${day}T00:00:00Z`) / DAY_MS;
+  if (serial < expandedStart) return select(dailyRoster.map(id => bank.get(id)!), seeded(serial ^ 0x425944));
+
+  const dayOfWeek = (serial - expandedStart) % 7;
+  const sunday = serial - dayOfWeek;
+  const roster = sunday >= expandedStart + 7 ? prompts : expandedRoster;
+  const used = new Set<string>();
+  let round: string[] = [];
+  for (let i = 0; i <= dayOfWeek; i++) {
+    round = balancedRound(roster.filter(prompt => !used.has(prompt.id)), seeded((sunday + i) ^ 0x44455054));
+    round.forEach(id => used.add(id));
+  }
+  return round;
+}
+
+export function unlimitedRound(day: string, random = Math.random, recent: readonly string[] = []) {
+  const active = new Set(dailyRound(day));
+  return balancedRound(prompts.filter(prompt => !active.has(prompt.id)), random, recent);
+}
+
+export function roundScore(round: Round) {
+  return round.answers.reduce((total, outcome, i) => {
+    const answer = matchedAnswer(round.ids[i], outcome);
+    return total + (answer ? ranks[answer.rank].points : 0);
+  }, 0);
+}
+
+export function shareResult(round: Round, mode: Mode, day: string) {
+  const tiles = round.answers.map((outcome, i) => {
+    const answer = matchedAnswer(round.ids[i], outcome);
+    return answer ? ranks[answer.rank].share : '⬛';
+  }).join('');
+  return `ByteDepth · ${mode === 'daily' ? day : 'Unlimited'}\n${roundScore(round)}/${MAX_SCORE} points\n${tiles}\nhttps://openbyte-np.org/play/`;
+}

@@ -12,6 +12,7 @@ import styles from "../app/page.module.css";
 import { HACKATHON } from "../lib/hackathon";
 
 const navigation = [
+  { label: "Play", href: "/play/" },
   { label: "OpenByte Hacks", href: "/hackathon/" },
   { label: "Our programs", href: "#programs" },
   { label: "Meet the team", href: "#team" },
