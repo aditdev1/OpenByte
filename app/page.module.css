@@ -96,7 +96,7 @@
 .brandLogo { width: 144px; height: auto; mix-blend-mode: multiply; }
 .desktopNav,
 .headerActions { display: flex; align-items: center; gap: 32px; }
-.desktopNav { margin-left: 64px; }
+.desktopNav { margin-left: clamp(0px, 3vw, 48px); gap: clamp(14px, 2.2vw, 28px); }
 .desktopNav a,
 .donateLink {
   display: inline-flex;
@@ -286,7 +286,9 @@
   .hero { min-height: 800px; }
 }
 @media (max-width: 1100px) {
-  .desktopNav { gap: 24px; margin-left: 0; }
+  .desktopNav { gap: 15px; margin-left: 0; }
+  .header { gap: 20px; }
+  .headerActions { gap: 14px; }
   .hero { padding-inline: 40px; }
   .heroContent { gap: 24px; }
   .teamLink { gap: 12px; }
@@ -347,3 +349,51 @@
   background: rgb(4 25 30 / 65%); text-decoration: underline; text-underline-offset: 4px;
 }
 .heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+/* Campaign-first homepage; the original mission continues directly below. */
+.hacksHero { min-height: min(760px, calc(100svh - 116px)); }
+.hacksHero .photograph img { object-position: 50% 48%; }
+.hacksHero .photoShade {
+  background: linear-gradient(90deg, rgb(3 22 29 / 93%) 0%, rgb(3 22 29 / 65%) 39%, rgb(3 22 29 / 13%) 78%),
+              linear-gradient(0deg, rgb(3 22 29 / 70%), transparent 65%);
+}
+.hacksHero .introduction h1 { font-size: clamp(64px, 8vw, 116px); }
+.hacksHero .description { margin-top: 12px; max-width: 48ch; }
+.page .hacksTagline { margin-top: 20px; color: white; font-size: clamp(21px, 2.2vw, 32px); font-weight: 500; line-height: 1.25; letter-spacing: -.025em; }
+.hacksActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.hacksSecondary { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 52px; padding: 14px 20px; color: white; border: 1px solid rgb(255 255 255 / 60%); border-radius: 8px; font-size: 14px; font-weight: 500; }
+.hacksSecondary:hover { background: rgb(255 255 255 / 14%); }
+.hacksPhotoCredit { flex: 0 1 220px; text-align: right; color: #dbe7e8; font-size: 12px; line-height: 1.5; }
+.missionFeature { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(56px, 8vw, 112px) clamp(12px, 3.5vw, 48px) clamp(32px, 5vw, 64px); }
+.missionCopy { min-width: 0; }
+.page .missionLabel { color: var(--hero-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .075em; }
+.missionCopy h2 { color: var(--hero-ink); font-family: inherit; font-size: clamp(32px, 4.3vw, 62px); font-weight: 500; letter-spacing: -.055em; line-height: 1.06; margin: 16px 0 20px; }
+.missionCopy > p:not(.missionLabel) { color: var(--hero-muted); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; max-width: 44ch; }
+.missionActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 24px 0; }
+.missionActions a, .missionTeam { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--hero-ink); font-size: 14px; font-weight: 500; }
+.missionActions a:not(.missionPrimary):hover, .missionTeam:hover { text-decoration: underline; text-underline-offset: 4px; }
+.missionActions .missionPrimary { background: var(--hero-ink); color: white; border-radius: 8px; padding: 12px 16px; }
+.missionActions .missionPrimary:hover { background: var(--hero-dark-hover); }
+.missionTeam img { width: 48px; height: 44px; object-fit: cover; border-radius: 6px; }
+.missionPhoto { margin: 0; min-width: 0; }
+.missionPhoto img { width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: 16px; }
+.missionPhoto figcaption { color: var(--hero-muted); font-size: 12px; line-height: 1.5; margin-top: 8px; }
+@media (max-width: 900px) {
+  .hacksHero { min-height: min(720px, calc(100svh - 100px)); }
+  .hacksHero .heroContent { padding-top: 100px; gap: 24px; }
+  .hacksHero .introduction h1 { font-size: clamp(56px, 9vw, 90px); }
+  .hacksPhotoCredit { flex: auto; text-align: left; }
+  .missionFeature { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .hacksHero { min-height: max(540px, calc(100svh - 92px)); }
+  .hacksHero .photoShade { background: linear-gradient(0deg, rgb(3 22 29 / 96%) 5%, rgb(3 22 29 / 82%) 45%, rgb(3 22 29 / 22%) 80%), linear-gradient(180deg, rgb(3 22 29 / 55%), transparent 25%); }
+  .hacksHero .photograph img { object-position: 27% center; }
+  .hacksHero .heroContent { padding-top: 70px; gap: 16px; }
+  .hacksHero .introduction h1 { font-size: clamp(43px, 12vw, 66px); }
+  .page .hacksTagline { margin-top: 14px; }
+  .hacksHero .heroMeta { flex-wrap: wrap; gap: 4px 12px; }
+  .hacksActions { gap: 10px; }
+  .hacksActions > a { width: 100%; justify-content: space-between; min-height: 48px; }
+  .hacksPhotoCredit { font-size: 11px; }
+}

@@ -8,6 +8,7 @@ import s from "../app/page.module.css";
 
 const LINKS = [
   { href: "/play/", label: "Play" },
+  { href: "/hackathon/", label: "OpenByte Hacks" },
   { href: "/#programs", label: "Our programs" },
   { href: "/#team", label: "Our story" },
   { href: "/#contact", label: "Get in touch" },

@@ -9,9 +9,11 @@ import { HandHeart } from "@phosphor-icons/react/dist/csr/HandHeart";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import styles from "../app/page.module.css";
+import { HACKATHON } from "../lib/hackathon";
 
 const navigation = [
   { label: "Play", href: "/play/" },
+  { label: "OpenByte Hacks", href: "/hackathon/" },
   { label: "Our programs", href: "#programs" },
   { label: "Meet the team", href: "#team" },
   { label: "Get in touch", href: "#contact" },
@@ -107,43 +109,63 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
         </nav>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className={styles.hero} aria-labelledby="hero-title" data-hero-scene>
+        <section className={`${styles.hero} ${styles.hacksHero}`} aria-labelledby="hero-title" data-hero-scene>
           <picture className={styles.photograph} ref={photoRef}>
-            <source media="(max-width: 640px)" type="image/webp"
-              srcSet="/media/openbyte-workshops/workshop-mentoring.webp" />
-            <img src="/media/openbyte-workshops/workshop-mentoring-wide.webp"
-              width={1280} height={720} fetchPriority="high" loading="eager" decoding="async"
-              alt="Students collaborating on Arduino electronics projects during an OpenByte workshop" data-hero-depth />
+            <source media="(max-width: 640px)" type="image/webp" srcSet="/media/student-project-800.webp" />
+            <img src="/media/student-project-1200.webp"
+              width={1200} height={900} fetchPriority="high" loading="eager" decoding="async"
+              alt="Students presenting a website they built at a previous OpenByte coding workshop" data-hero-depth />
           </picture>
           <div className={styles.photoShade} aria-hidden="true" />
           <div className={styles.heroMeta}>
-            <p>Ashburn, Virginia</p>
+            <p>January 9, 2027 · Stone Bridge High School</p>
+            <p>Registration open</p>
           </div>
           <div className={styles.heroContent}>
             <div className={styles.introduction}>
               <h1 id="hero-title" data-hero-copy>
-                <span>We’re students</span>
-                <span>helping people</span>
-                <span>learn technology.</span>
+                <span>OpenByte</span>
+                <span>Hacks 2027.</span>
               </h1>
+              <p className={styles.hacksTagline} data-hero-copy>A free hackathon for grades 7–12.</p>
               <p className={styles.description} data-hero-copy>
-                We teach kids coding and electronics, help older adults with
-                everyday tech, and collect donated devices.
+                Build a project, attend beginner-friendly workshops, and compete for prizes.
+                No coding experience needed.
               </p>
-              <div className={styles.heroActions} data-hero-copy>
-                <a className={styles.primaryButton} href="/classes/" data-motion-link>
-                  Explore our classes <ArrowUpRight size={20} aria-hidden="true" />
+              <div className={`${styles.heroActions} ${styles.hacksActions}`} data-hero-copy>
+                <a className={styles.primaryButton} href={HACKATHON.studentUrl} data-motion-link>
+                  Register as a student <ArrowUpRight size={20} aria-hidden="true" />
                 </a>
-                <a className={styles.eventLink} href="#progress">Our impact</a>
+                <a className={styles.hacksSecondary} href="/hackathon/">
+                  Learn more <ArrowRight size={18} aria-hidden="true" />
+                </a>
               </div>
             </div>
-            <a className={styles.teamLink} href="#team">
+            <p className={styles.hacksPhotoCredit}>Student project presentations at a previous OpenByte workshop.</p>
+          </div>
+        </section>
+        <section className={styles.missionFeature} aria-labelledby="mission-title">
+          <div className={styles.missionCopy}>
+            <p className={styles.missionLabel}>About OpenByte · Ashburn, Virginia</p>
+            <h2 id="mission-title">We’re students helping people learn technology.</h2>
+            <p>We teach kids coding and electronics, help older adults with everyday tech, and collect donated devices.</p>
+            <div className={styles.missionActions}>
+              <a href="/classes/" className={styles.missionPrimary}>Explore our classes <ArrowUpRight size={18} aria-hidden="true" /></a>
+              <a href="#progress">Our impact <ArrowRight size={18} aria-hidden="true" /></a>
+            </div>
+            <a href="#team" className={styles.missionTeam}>
               <img src="/media/hero/openbyte-team.webp" width={72} height={64} loading="lazy" decoding="async" alt="" />
-              <span className={styles.teamText}>
-                <strong>Meet the founders <ArrowUpRight size={18} aria-hidden="true" /></strong>
-              </span>
+              Meet the founders <ArrowUpRight size={18} aria-hidden="true" />
             </a>
           </div>
+          <figure className={styles.missionPhoto}>
+            <picture>
+              <source media="(max-width: 640px)" srcSet="/media/openbyte-workshops/workshop-mentoring.webp" />
+              <img src="/media/openbyte-workshops/workshop-mentoring-wide.webp" width={1280} height={720} loading="lazy" decoding="async"
+                alt="Students collaborating on Arduino electronics projects during an OpenByte workshop" />
+            </picture>
+            <figcaption>Hands-on learning at an OpenByte workshop.</figcaption>
+          </figure>
         </section>
         <nav className={styles.programs} id="program-shortcuts" aria-label="Explore OpenByte programs">
           <a href="/classes/">

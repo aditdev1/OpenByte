@@ -4,6 +4,7 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: "https://openbyte-np.org/play/", changeFrequency: "daily", priority: 0.8 },
+    { url: "https://openbyte-np.org/hackathon/", changeFrequency: "weekly", priority: 0.9 },
     { url: "https://openbyte-np.org/donate/", changeFrequency: "weekly", priority: 0.9 },
     {
       url: "https://openbyte-np.org/classes/",
