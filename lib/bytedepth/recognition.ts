@@ -2,7 +2,7 @@ type AnswerTerm = { id: string; answer: string; aliases: readonly string[] };
 export type Match = { id: string; mark: 'correct' | 'corrected' };
 
 export function normalize(value: string) {
-  return value.normalize('NFC').toLowerCase().trim()
+  return value.normalize('NFKC').toLowerCase().trim()
     .replace(/[’‘]/g, "'")
     .replace(/(?<=\p{L})'(?=\p{L})/gu, '')
     .replace(/(^|\s)[-−](?=\d)/g, '$1−')
@@ -39,11 +39,25 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     }
   }
 
+  const compact = new Map<string, Set<string>>();
+  const simplify = (term: string) => term.normalize('NFD').replace(/\p{M}/gu, '').replaceAll(' ', '');
+  for (const [term, ids] of lexicon) {
+    if (!letters.test(term)) continue;
+    const key = simplify(term);
+    if (key.length < 5) continue;
+    const owners = compact.get(key) ?? new Set<string>();
+    for (const id of ids) owners.add(id);
+    compact.set(key, owners);
+  }
+
   return function match(input: string): Match | null {
     const guess = normalize(input);
     if (!guess || guess.length > 120) return null;
     const exact = lexicon.get(guess);
     if (exact) return exact.size === 1 ? { id: [...exact][0], mark: 'correct' } : null;
+    const plain = guess.replace(/(?<=\p{L})[.!?]$/u, '');
+    const common = letters.test(plain) ? compact.get(simplify(plain)) : undefined;
+    if (common) return common.size === 1 ? { id: [...common][0], mark: 'corrected' } : null;
     if (guess.length < 5 || !letters.test(guess) || new Set(guess.replaceAll(' ', '')).size < 3) return null;
 
     let nearest = Infinity;

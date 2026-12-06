@@ -68,7 +68,8 @@ export function useExpeditionAudio(enabled: boolean, sector: SectorId, mix: Audi
   return {
     activate, mute,
     tap: () => audio.current?.playTap(),
-    answer: (rank?: Rank, unlocked?: boolean) => audio.current?.playAnswer(rank, unlocked),
+    answer: (rank?: Rank, unlocked?: boolean, clutch?: boolean) => audio.current?.playAnswer(rank, unlocked, clutch),
+    tick: (seconds: number) => audio.current?.playTick(seconds),
     log: () => audio.current?.playLog(),
     finish: () => audio.current?.playFinish(),
   };

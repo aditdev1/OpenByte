@@ -45,7 +45,7 @@ try {
   await page.goto(base);
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Play', exact: true }).click();
   assert.match(page.url(), /\/play\/$/);
-  await page.getByText('02:45:00', { exact: true }).waitFor();
+  await page.getByText('07:45:00', { exact: true }).waitFor();
   const startMenu = page.getByRole('group', { name: 'Start a round' });
   await startMenu.getByRole('button', { name: 'Play Daily' }).waitFor();
   await startMenu.getByRole('button', { name: 'Play Unlimited' }).waitFor();
@@ -96,10 +96,16 @@ try {
       await input(page).press('Enter');
     } else await page.getByRole('button', { name: 'Skip prompt' }).click();
     if (index === 3) {
-      await reveal.getByText('Answer not recognized', { exact: false }).waitFor();
-      const report = new URL(await page.getByRole('link', { name: 'Suggest this answer by email' }).getAttribute('href'));
+      await page.getByRole('status').getByText('Try again!', { exact: false }).waitFor();
+      const savedRound = () => page.evaluate(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0], STORAGE_KEY);
+      const before = await savedRound();
+      await input(page).fill('stillnotavalidanswer');
+      await input(page).press('Enter');
+      assert.deepEqual(await savedRound(), before);
+      const report = new URL(await page.getByRole('link', { name: 'Suggest this answer' }).getAttribute('href'));
       assert.equal(report.protocol, 'mailto:');
-      assert.match(report.searchParams.get('body'), /zzzzzzzz/);
+      assert.match(report.searchParams.get('body'), /stillnotavalidanswer/);
+      await page.getByRole('button', { name: 'Skip prompt' }).click();
     }
     await page.getByRole('button', { name: index === 6 ? 'See results' : 'Next prompt' }).click();
   }
@@ -109,7 +115,7 @@ try {
   const review = page.getByRole('dialog', { name: 'Review answers' });
   await review.getByText('RocksDB', { exact: true }).waitFor();
   await review.getByRole('button', { name: '4', exact: true }).click();
-  await review.getByText('Unrecognized answer · Example answer').waitFor();
+  await review.getByText('Skipped · Example answer').waitFor();
   await assertAxe(page, 'Round review');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Log', exact: true }).click();
@@ -159,7 +165,7 @@ try {
   await input(page).waitFor();
 
   const tomorrow = dailyRound('2026-12-06');
-  await page.clock.setFixedTime(new Date('2026-12-06T00:00:01Z'));
+  await page.clock.setFixedTime(new Date('2026-12-06T05:00:01Z'));
   await page.getByRole('button', { name: 'Daily', exact: true }).click();
   await page.getByRole('button', { name: 'Play Daily' }).click();
   await page.getByRole('heading', { name: bank.get(tomorrow[0]).title }).waitFor();
@@ -182,7 +188,7 @@ try {
   await mobile.page.getByRole('heading', { name: bank.get(daily[0]).title }).waitFor();
   assert.equal(await input(mobile.page).evaluate(element => element === document.activeElement), false);
   assert.match(await mobile.page.locator('meta[name="viewport"]').getAttribute('content'), /interactive-widget=resizes-content/);
-  assert.equal(await mobile.page.getByText('02:45:00', { exact: true }).count(), 1);
+  assert.equal(await mobile.page.getByText('07:45:00', { exact: true }).count(), 1);
   await input(mobile.page).blur();
   await mobile.page.locator('summary').filter({ hasText: 'Field note' }).click();
   await mobile.page.locator('details[open]').getByText('Deep-space radio').waitFor();

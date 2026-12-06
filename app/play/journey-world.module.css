@@ -268,3 +268,9 @@
   background: var(--signal);
   box-shadow: 2px 2px #425569;
 }
+
+.rig[data-urgency='nervous'] { animation: ternWorry .8s ease-in-out infinite alternate; }
+.rig[data-urgency='panic'] { animation: ternWorry .25s ease-in-out infinite alternate; }
+.rig[data-urgency='panic'] .idle, .rig[data-urgency='panic'] .blink { opacity: 0; animation: none; }
+.rig[data-urgency='panic'] .dive { opacity: 1; }
+@keyframes ternWorry { from { transform: scale(.96) rotate(-3deg); } to { transform: scale(1.065) rotate(4deg); } }

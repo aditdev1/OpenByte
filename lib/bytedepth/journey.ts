@@ -19,7 +19,7 @@ export function journeyPosition(points: number) {
   return { world, index, next, progress: (score - world.at) / span, score };
 }
 
-export const QUESTION_SECONDS = 25;
+export const QUESTION_SECONDS = 20;
 
 export function remainingSeconds(deadline: number, now: number) {
   return Math.max(0, Math.min(QUESTION_SECONDS, Math.ceil((deadline - now) / 1000)));
