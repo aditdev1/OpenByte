@@ -120,10 +120,15 @@ try {
   }
   await rarities.context.close();
 
+  const help = await makePage();
+  await help.page.goto(base + '/play/');
+  await help.page.getByRole('button', { name: 'How to play' }).click();
+  await shot(help.page, '13-how-to-play.png');
+  await help.context.close();
+
   const side = await makePage();
   await side.page.goto(base + '/play/');
-  await side.page.getByRole('button', { name: 'Unlimited', exact: true }).click();
-  await side.page.getByRole('button', { name: 'Start round' }).click();
+  await side.page.getByRole('button', { name: 'Play Unlimited', exact: true }).click();
   await getInput(side.page).waitFor();
   await shot(side.page, '03-unlimited.png');
   await side.context.close();
@@ -138,12 +143,39 @@ try {
   await shot(typo.page, '07-autocorrect.png');
   await typo.context.close();
 
+  const timer = await makePage();
+  await timer.page.goto(base + '/play/');
+  await timer.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
+  await timer.page.getByRole('timer', { name: 'Seconds left' }).getByText('25s').waitFor();
+  await timer.page.clock.fastForward(26000);
+  await getReveal(timer.page).getByText('Time’s up', { exact: true }).waitFor();
+  await shot(timer.page, '14-timeout.png');
+  await timer.page.getByRole('button', { name: 'Next prompt' }).click();
+  await timer.page.getByRole('button', { name: 'Question timer' }).click();
+  await timer.page.getByText('Untimed', { exact: true }).waitFor();
+  await shot(timer.page, '15-untimed.png');
+  await timer.context.close();
+
   const mobile = await makePage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await mobile.page.goto(base + '/play/');
+  await shot(mobile.page, '10-mobile-start.png');
   await mobile.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
   await getInput(mobile.page).waitFor();
   await getInput(mobile.page).blur();
   await shot(mobile.page, '08-mobile.png');
+  await getInput(mobile.page).fill('Apple Calendar');
+  await getInput(mobile.page).press('Enter');
+  await getReveal(mobile.page).getByText('Bit', { exact: true }).waitFor();
+  await shot(mobile.page, '11-mobile-reveal.png');
+  for (let i = 0; i < 6; i++) {
+    await mobile.page.getByRole('button', { name: 'Next prompt' }).click();
+    await mobile.page.getByRole('button', { name: 'Skip prompt' }).click();
+  }
+  await mobile.page.getByRole('button', { name: 'See results' }).click();
+  await mobile.page.getByRole('heading', { name: 'Round complete' }).waitFor();
+  await shot(mobile.page, '12-mobile-results.png');
+  await mobile.page.getByText('Review answers', { exact: true }).click();
+  await shot(mobile.page, '16-mobile-review.png');
   await mobile.context.close();
   console.log('Captured all six ranks, correct and incorrect answers, autocorrect, both modes, results, statistics, mobile, and a complete 585-point Daily round with music, answer effects, and a deliberate miss across all seven sectors.');
 } finally {

@@ -46,6 +46,9 @@ try {
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Play', exact: true }).click();
   assert.match(page.url(), /\/play\/$/);
   await page.getByText('02:45:00', { exact: true }).waitFor();
+  const startMenu = page.getByRole('group', { name: 'Start a round' });
+  await startMenu.getByRole('button', { name: 'Play Daily' }).waitFor();
+  await startMenu.getByRole('button', { name: 'Play Unlimited' }).waitFor();
   await assertAxe(page, 'Desktop landing');
   await screenshot(page, '01-landing.png');
 
@@ -77,7 +80,7 @@ try {
   await input(page).press('Enter');
   const reveal = game(page).getByRole('status');
   await reveal.getByText('Spelling corrected', { exact: false }).waitFor();
-  assert.match(await reveal.innerText(), /Singularity.*\+100 pts.*RocksDB.*RoksDB/s);
+  assert.match(await reveal.textContent(), /Singularity.*\+100 pts.*RocksDB.*RoksDB/s);
   assert.equal(await expedition.getAttribute('data-environment'), 'copper');
   await assertAxe(page, 'Answer reveal');
   await screenshot(page, '04-reveal.png');
@@ -121,7 +124,7 @@ try {
   await page.getByRole('button', { name: 'Sound', exact: true }).click();
 
   await page.getByRole('button', { name: 'Unlimited', exact: true }).click();
-  await page.getByRole('button', { name: 'Start round' }).click();
+  await page.getByRole('button', { name: 'Play Unlimited' }).click();
   await input(page).waitFor();
   await input(page).blur();
   await screenshot(page, '03-unlimited.png');
@@ -162,6 +165,8 @@ try {
   await mobile.page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Play', exact: true }).click();
   await mobile.page.getByRole('button', { name: 'Play Daily' }).click();
   await mobile.page.getByRole('heading', { name: bank.get(daily[0]).title }).waitFor();
+  assert.equal(await input(mobile.page).evaluate(element => element === document.activeElement), false);
+  assert.match(await mobile.page.locator('meta[name="viewport"]').getAttribute('content'), /interactive-widget=resizes-content/);
   assert.equal(await mobile.page.getByText('02:45:00', { exact: true }).count(), 1);
   await input(mobile.page).blur();
   await mobile.page.locator('summary').filter({ hasText: 'Field note' }).click();

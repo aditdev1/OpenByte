@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import type { AudioMix } from '../../lib/bytedepth/audio-mix';
+import type { Rank } from '../../lib/bytedepth/ranks';
 import type { SectorId } from '../../lib/bytedepth/sector-notes';
 import { ExpeditionAudio } from './expedition-audio';
 
@@ -64,5 +65,10 @@ export function useExpeditionAudio(enabled: boolean, sector: SectorId, mix: Audi
   }, [activate, enabled, mute]);
 
   useEffect(() => mute, [mute]);
-  return { activate, mute, tap: () => audio.current?.playTap(), answer: (rank?: number, unlocked?: boolean) => audio.current?.playAnswer(rank, unlocked) };
+  return {
+    activate, mute,
+    tap: () => audio.current?.playTap(),
+    answer: (rank?: Rank, unlocked?: boolean) => audio.current?.playAnswer(rank, unlocked),
+    finish: () => audio.current?.playFinish(),
+  };
 }

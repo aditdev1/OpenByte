@@ -1,5 +1,6 @@
 import type { AudioMix } from '../../lib/bytedepth/audio-mix';
-import { ANSWER_MELODIES, BEAT, SCORE } from './expedition-score';
+import type { Rank } from '../../lib/bytedepth/ranks';
+import { ANSWER_MELODIES, ARRIVAL_MELODIES, BEAT, SCORE } from './expedition-score';
 import type { SectorId } from '../../lib/bytedepth/sector-notes';
 
 // Rate, timbre, and pitches give each environment its own low-volume bed.
@@ -29,6 +30,9 @@ export class ExpeditionAudio {
   private interval: ReturnType<typeof setInterval> | undefined;
   private bar = 0;
   private nextBar = 0;
+  private tapIndex = 0;
+  private answerIndex = 0;
+  private lastTap = -1;
 
   constructor(mix: AudioMix) {
     this.music.gain.value = mix.music / 100;
@@ -164,19 +168,36 @@ export class ExpeditionAudio {
   playTap() {
     if (this.context.state !== 'running') return;
     const t = this.context.currentTime;
-    this.note(77, t, .07, .035, this.effects, 'triangle');
-    this.note(81, t + .045, .11, .024, this.effects);
+    if (t - this.lastTap < .065) return;
+    this.lastTap = t;
+    const pitch = [69, 74, 71][this.tapIndex++ % 3];
+    this.note(pitch - 12, t, .075, .041, this.effects, 'triangle');
+    this.note(pitch, t + .025, .13, .026, this.effects);
   }
 
-  playAnswer(rank?: number, unlocked = false) {
+  playAnswer(rank?: Rank, unlocked = false) {
     const ctx = this.context;
     if (ctx.state !== 'running') return;
     const t = ctx.currentTime;
-    const melody = rank === undefined ? [57, 54] : ANSWER_MELODIES[rank];
-    melody.forEach((pitch, i) => this.note(pitch, t + i * .082, rank === undefined ? .24 : .31, rank === undefined ? .05 : .075, this.effects, rank !== undefined && rank >= 3 ? 'triangle' : 'sine'));
-    if (unlocked) {
-      const arrival = t + .14 + melody.length * .082;
-      [50, 57, 66, 74].forEach((pitch, i) => this.note(pitch, arrival + i * .09, .52, .07, this.effects));
+    if (rank === undefined) {
+      this.note(57, t, .2, .045, this.effects, 'triangle');
+      this.note(54, t + .10, .28, .034, this.effects);
+      return;
     }
+    const variant = this.answerIndex++ % 3;
+    const melody = ANSWER_MELODIES[rank][variant];
+    melody.forEach((pitch, i) => this.note(pitch, t + i * (.081 + variant * .009), i === melody.length - 1 ? .39 : .24, i === 0 ? .055 : .074, this.effects, i === 0 ? 'triangle' : 'sine'));
+    if (unlocked) {
+      const arrival = t + .28 + melody.length * .088;
+      this.note(50, arrival, .57, .068, this.effects, 'triangle');
+      ARRIVAL_MELODIES[variant].forEach((pitch, i) => this.note(pitch + 12, arrival + i * .12, .51, .054, this.effects));
+    }
+  }
+
+  playFinish() {
+    if (this.context.state !== 'running') return;
+    const t = this.context.currentTime;
+    [50, 57, 62, 66].forEach((pitch, i) => this.note(pitch, t + i * .11, .7, .068, this.effects));
+    [69, 74].forEach(pitch => this.note(pitch, t + .48, .73, .072, this.effects));
   }
 }

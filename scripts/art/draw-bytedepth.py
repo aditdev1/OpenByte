@@ -194,6 +194,18 @@ def launch():
     f.rect(175,228,7,8,'#263b46'); f.rect(177,231,3,3,'#cba377')
     hazard(f,132,242,49,'#d8ab75','#364953')
     pipe(f,[(0,287),(57,287),(73,276),(104,276)],('#1a2834','#587278','#a4b4a1'),7)
+
+    # A collapsible field aerial frames the far side of the launch line.
+    x, y = 323, 171
+    f.line([(x-8,y+55),(x+9,y+22),(x+21,y+22),(x+37,y+55)], '#25383e', 4)
+    f.line([(x-6,y+55),(x+10,y+24),(x+19,y+24),(x+35,y+55)], '#708b86', 2)
+    beam(f,x+12,y-1,5,52,'#506963','#95ada1','#25363f')
+    for dx, yy in [(14,4),(21,11),(27,18)]:
+        f.line([(x-8,y+yy),(x+dx,y+yy)], '#a7a991', 2)
+        f.rect(x-9,y+yy-1,3,3,'#dce0b6')
+    f.rect(x+11,y-5,7,4,'#ba7e65'); f.rect(x+12,y-5,4,1,'#ffd295')
+    f.line([(x+17,y+54),(x+22,y+57),(x+40,y+57),(x+54,y+63)], '#be9d7a', 2)
+
     f.save('launch-fg')
 
 
@@ -238,6 +250,19 @@ def copper():
     roof(f, 391, 229, 44, 21, '#60434a', '#382b34', '#ac7c63')
     stencil(f,400,234,'02','#f0c08d',2)
     hazard(f,370,273,61,'#b6815a','#4c3642')
+
+    # Stacked porcelain bushings and the cooling fins on a rail transformer.
+    roof(f, 111, 155, 52, 43, '#35535a', '#282e39', '#809285')
+    for dx in range(5,46,6):
+        f.rect(111+dx,169,3,24,'#466668')
+        f.rect(112+dx,170,1,21,'#879a88')
+    for x in (120, 140, 155):
+        f.line([(x,155),(x,139),(x+5,130),(x+13,130)], '#d59b74', 2)
+        for yy in (142,146,150):
+            f.rect(x-3,yy,7,2,'#2f3945'); f.rect(x-2,yy,5,1,'#b4a48d')
+    f.rect(127,160,14,5,'#284550'); stencil(f,129,160,'02','#e3c38e')
+    f.line([(168,130),(230,152),(280,150),(335,130)], '#68575a')
+
     f.save('copper-fg')
 
 
@@ -299,6 +324,18 @@ def crystal():
         f.line([(x+6*d,y-8),(x+13*d,y-13)],'#a280a8')
     f.line([(414,228),(415,241),(403,248),(377,248)],'#c697ab',2)
     hazard(f,106,262,46,'#ce9a9f','#51445d')
+
+    # Quartz test cradle with a spring clamp and its lead to the logging bench.
+    x, y = 318, 204
+    beam(f,x,y+25,79,7,'#645c7b','#bba7bd','#252741')
+    f.poly([(x+6,y+24),(x+16,y+4),(x+54,y+4),(x+72,y+24)],'#34394f')
+    f.poly([(x+16,y+4),(x+23,y),(x+52,y),(x+59,y+4),(x+52,y+8),(x+18,y+8)],'#c8a8c6')
+    f.poly([(x+31,y+22),(x+36,y+3),(x+44,y-6),(x+51,y+4),(x+48,y+22)],'#a8adc8')
+    f.line([(x+39,y+21),(x+44,y-6),(x+51,y+4)],'#e2d8d9')
+    f.line([(x+14,y+14),(x+33,y+14),(x+34,y+11)],'#c388a1',2)
+    f.line([(x+49,y+13),(x+64,y+13),(x+65,y+9)],'#e6b091',2)
+    f.rect(x+22,y+20,4,2,'#d9a29f'); f.rect(x+55,y+20,4,2,'#f1c795')
+
     f.save('crystal-fg')
 
 
@@ -351,6 +388,18 @@ def relay():
         f.line([(x,260),(x,278),(x+9,278),(x+9,264)],'#b4a288',2)
     for x,y in [(145,259),(273,270),(315,287),(185,305)]:
         f.line([(x,y),(x+8,y),(x+11,y+1),(x+31,y+1)],'#84a698')
+
+    # Cable crossing with a clear silhouette, bollards, and two-color safety lights.
+    beam(f,77,180,108,6,'#55777b','#9ab0a1','#273e4a')
+    for x in (109,169):
+        beam(f,x,182,5,40,'#627d7e','#adb7a5','#2c414a')
+        f.line([(x,203),(x+10,203),(x+15,197)],'#8b9d8b',2)
+    f.line([(79,177),(95,173),(109,173),(120,177),(152,177),(169,173),(185,173)],'#acb49b',2)
+    for x, color in [(94,'#ffc798'),(170,'#a1dfc8')]:
+        f.rect(x,174,6,5,'#34434b'); f.rect(x+1,174,4,2,color)
+    f.line([(119,189),(172,189),(191,201),(211,201)], '#c4a779')
+    f.line([(119,191),(171,191),(192,203),(212,203)], '#618a8b')
+
     f.save('relay-fg')
 
 
@@ -404,6 +453,16 @@ def orbit():
     roof(f,73,263,54,20,'#4a596f','#31394f','#9699a9')
     stencil(f,83,268,'05','#e0d9be',2)
     hazard(f,83,284,51,'#ad9189','#42455d')
+
+    # A maintenance tool rack and a second smaller, folded solar collector.
+    f.line([(320,226),(339,211),(355,211),(377,232)], '#5d6f8b',3)
+    f.poly([(324,211),(353,195),(376,203),(349,222)],'#536583')
+    for x in range(334,359,6): f.line([(x,207-(x-334)//2),(x+14,217-(x-334)//2)],'#839bb6')
+    f.line([(324,211),(353,195),(376,203),(349,222),(324,211)],'#bac3c5')
+    f.line([(350,219),(350,232),(370,236)],'#b19280',2)
+    roof(f, 335, 234, 31, 15, '#625866', '#343855', '#aa9ca3')
+    f.rect(338,239,22,6,'#334259'); f.rect(342,241,5,2,'#cbd9bf')
+
     f.save('orbit-fg')
 
 
@@ -451,6 +510,18 @@ def archive():
     panel(f,135,252,48,25,'#e0a996')
     f.line([(160,242),(160,250),(170,250)],'#c8877c')
     hazard(f,346,277,61,'#b98683','#52394b')
+
+    # A punch-tape reader. The track feeds through a guide and over the optical head.
+    x, y = 320, 174
+    roof(f,x,y,57,47,'#4d3b53','#302a40','#b78e97')
+    f.rect(x+5,y+6,47,23,'#252537')
+    f.ellipse((x+7,y+7,x+28,y+27),'#7d6276','#c29b9f')
+    f.ellipse((x+15,y+13,x+21,y+20),'#383043','#ebbb9c')
+    f.line([(x+15,y+25),(x+15,y+33),(x+33,y+33),(x+33,y+28),(x+48,y+28),(x+48,y+42)],'#d5b089',4)
+    for dx in (17,21,25,29): f.rect(x+dx,y+32,1,2,'#705863')
+    f.rect(x+31,y+25,5,6,'#b8a0a2'); f.rect(x+34,y+26,2,2,'#fee4b7')
+    stencil(f,x+9,y+39,'06','#dac4a7')
+
     f.save('archive-fg')
 
 
@@ -505,6 +576,17 @@ def core():
         f.rect(x-7,y-5,15,2,'#e2a87f'); f.rect(x-5,y+4,11,2,'#352b39')
         f.rect(x-4,y-1,2,2,'#f3b986'); f.rect(x+4,y-1,2,2,'#f3b986')
     for x in [179,318]: hazard(f,x,292,17,'#ddab70','#6c4b50')
+
+    # Coolant manifold: two gauges, a forked return, and an isolation wheel.
+    pipe(f,[(104,249),(151,249),(166,233),(188,233),(199,222),(199,214)],('#2c2635','#9c7066','#dfab86'),6)
+    for x,y in [(172,233),(191,229)]:
+        f.ellipse((x-6,y-18,x+6,y-6),'#382c3a','#cba384',2)
+        f.ellipse((x-3,y-15,x+3,y-9),'#dec698')
+        f.line([(x,y-11),(x+2,y-14)],'#885564')
+    f.ellipse((143,242,157,256),None,'#d9997b',2)
+    f.line([(146,249),(154,249)],'#edb693'); f.line([(150,245),(150,253)],'#f9c697')
+    hazard(f,170,251,34,'#d3a278','#553b46')
+
     f.save('core-fg')
 
 
@@ -559,11 +641,11 @@ def robot():
                 p.rect(x,28,4,6,'#fef0bb')
                 p.rect(x+1,29,1,2,'#ffffde')
             if mood=='proud':
-                p.line([(x,32),(x+2,29),(x+4,32)],'#e8f3c8')
+                p.line([(x,32),(x+2,29),(x+4,32)] if eye == 0 else [(x,31),(x+3,31)],'#e8f3c8')
                 p.rect(x-1,34,2,1,'#f5ad89')
             if mood=='miss':
                 p.line([(x,30+eye*2),(x+2,33),(x+4,33-eye*2)],'#f9c3a1')
-        if mood=='proud': p.line([(34,34),(35,35),(36,34)],'#ebf2cb')
+        if mood=='proud': p.line([(33,34),(34,35),(36,35),(37,34)],'#ebf2cb')
         if mood=='miss': p.rect(35,35,2,1,'#d69488')
         if mood=='dive': p.rect(35,35,2,2,'#fef0bb')
         for x in [15,49]:

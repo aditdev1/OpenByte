@@ -167,3 +167,94 @@
 }
 @media (max-width: 365px) { .explorer { width: 84px; } }
 @media (prefers-reduced-motion: reduce) { .weather { display: none; } }
+
+.worldHud, .depth { top: clamp(120px, 16svh, 154px); }
+.worldHud { left: max(30px, calc((100% - 1232px) / 2)); }
+.worldHud h2 { font: 680 clamp(25px, 3.7vw, 40px)/1.04 var(--font-body); letter-spacing: -.032em; }
+.sector { display: flex; align-items: center; gap: 5px; font: 500 12px/1.1 var(--font-mono); }
+.sector i { width: 7px; height: 7px; margin-right: 3px; background: var(--signal); box-shadow: 2px 2px #0b151e; }
+.sector strong { font: 400 15px/1 var(--pixel); }
+.world[data-landing='true'] .worldHud { top: 47%; }
+.world[data-landing='true'] .sector { display: none; }
+.world[data-landing='true'] .worldHud h2 { font-size: 24px; }
+.world[data-landing='true'] .explorer { top: 51%; width: 156px; }
+.noteDesktop { margin-top: 12px; background: #13202aef; }
+.depth { right: max(30px, calc((100% - 1232px) / 2)); align-items: start; gap: 14px; }
+.depth p {
+  min-width: 70px;
+  gap: 4px;
+  padding: 8px 7px 6px;
+  border-block: 1px solid #667882;
+  background: #172531;
+  box-shadow: inset 3px 0 #314450;
+}
+.depth p span { font: 500 10px/1.2 var(--font-mono); }
+.depth strong { font: 400 clamp(24px, 3.2vw, 43px)/.93 var(--pixel); }
+.scale { height: clamp(118px, 23vh, 223px); width: 4px; margin: 8px 6px 0 0; background: #697981; box-shadow: 1px 0 #10202a; }
+.scale u { position: absolute; z-index: 1; top: var(--depth); right: 11px; width: 11px; height: 11px; transform: translateY(-50%); background: var(--signal); clip-path: polygon(0 0, 3px 0, 3px 2px, 6px 2px, 6px 4px, 11px 4px, 11px 7px, 6px 7px, 6px 9px, 3px 9px, 3px 11px, 0 11px); transition: top .9s ease; }
+.scale b { width: 11px; background: #adb6b2; box-shadow: 0 1px #263747; }
+.scale b[data-reached='true'] { width: 11px; background: var(--signal); }
+.scale b[data-here='true'] { height: 4px; }
+.rig[data-entered='true'] .beacon {
+  position: absolute;
+  left: 37%;
+  bottom: 79%;
+  width: 4px;
+  height: 12px;
+  background: var(--signal);
+  box-shadow: 0 0 9px var(--signal);
+  animation: beaconSignal 1.2s cubic-bezier(.33,.12,.32,1) both;
+}
+@keyframes beaconSignal { from { opacity: 0; transform: translateY(-145px); } 28%, 65% { opacity: 1; } to { opacity: 0; } }
+.rig[data-reaction='finish'] { animation: celebrate .85s cubic-bezier(.15,.65,.28,1) both; }
+.rig[data-reaction='finish'] .idle { opacity: 0; }
+.rig[data-reaction='finish'] .blink { animation: none; }
+.rig[data-reaction='finish'] .proud { opacity: 1; }
+.rig[data-reaction='finish'] .dust i { animation-delay: .18s; opacity: 0; }
+.rig[data-reaction='finish'] .dust i:nth-child(2n) { animation-delay: .36s; background: var(--signal); }
+@keyframes celebrate { 23% { transform: translateY(-21px) rotate(-7deg); } 44% { transform: translateY(-13px) rotate(8deg); } 70% { transform: translateY(5px) rotate(-3deg); } }
+@keyframes sparks { from { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)); } }
+
+@media (max-width: 620px) {
+  .worldHud, .depth { top: 106px; }
+  .worldHud { left: 13px; }
+  .worldHud h2 { font-size: clamp(24px, 6.6vw, 32px); }
+  .world[data-landing='true'] .worldHud { top: 43%; }
+  .world[data-landing='true'] .worldHud h2 { font-size: 17px; }
+  .world[data-landing='true'] .explorer { top: 45%; width: 114px; }
+  .depth { right: 12px; }
+  .depth p { min-width: 53px; gap: 1px; padding: 5px 4px 4px; }
+  .depth strong { font-size: 23px; }
+  .explorer { top: min(38%, 282px); }
+  .world[data-complete='true'] .explorer { top: min(34%, 230px); }
+  .noteMobile summary { display: flex; align-items: center; gap: 5px; min-height: 44px; padding-block: 5px; }
+  .noteMobile summary::before { content: '▸'; text-decoration: none; }
+}
+@media (max-height: 630px) and (min-width: 621px) {
+  .worldHud, .depth { top: 112px; }
+  .world[data-landing='true'] .explorer { width: 116px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rig .beacon { display: none; }
+}
+
+.world[data-landing='true'] .rig { animation: greet 7.1s ease-in-out infinite; }
+.world[data-landing='true'] .idle { animation: saluteIdle 7.1s step-end infinite; }
+.world[data-landing='true'] .proud { animation: salutePose 7.1s step-end infinite; }
+@keyframes greet { 25% { transform: rotate(-2deg); } 32% { transform: translateY(-8px) rotate(5deg); } 39% { transform: translateY(-6px) rotate(-3deg); } 46% { transform: rotate(1deg); } }
+@keyframes saluteIdle { 0%, 44% { opacity: 1; } 28% { opacity: 0; } }
+@keyframes salutePose { 0%, 44% { opacity: 0; } 28% { opacity: 1; } }
+
+/* Pan the portrait camera to the equipment visible through each shaft. */
+@media (max-width: 620px) {
+  .plate[data-plate='launch'] { --pan: -100px; }
+  .plate[data-plate='copper'] { --pan: 112px; }
+  .plate[data-plate='crystal'] { --pan: -78px; }
+  .plate[data-plate='relay'] { --pan: 118px; }
+  .plate[data-plate='orbit'] { --pan: -92px; }
+  .plate[data-plate='archive'] { --pan: -119px; }
+  .plate > img { object-position: calc(50% + var(--pan, 0px)) center; }
+  @supports (width: round(up, 513px, 512px)) and (width: 1cqh) {
+    .plate > img { left: calc(50% + var(--pan, 0px)); }
+  }
+}
