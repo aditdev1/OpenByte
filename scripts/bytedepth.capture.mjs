@@ -158,6 +158,8 @@ try {
   await typo.page.getByRole('button', { name: 'Play Daily', exact: true }).click();
   await getInput(typo.page).fill('Googel Sheets');
   await getInput(typo.page).press('Enter');
+  await typo.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
+  await getInput(typo.page).press('Enter');
   await getReveal(typo.page).getByText('Spelling corrected', { exact: false }).waitFor();
   await shot(typo.page, '07-autocorrect.png');
   await typo.context.close();

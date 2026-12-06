@@ -76,7 +76,7 @@ The player-feedback catalog adds a distinct canonical answer to every prompt, pl
 
 The next catalog expansion adds 431 canonical answers and 209 normalized aliases. Additional coverage includes languages, storage and networking protocols, accessibility, file formats, development tools, and consumer applications. The catalog uses editorial rarity estimates. Existing answer IDs and points stay stable.
 
-Autocorrect checks registered spellings first. It then compares an accent-folded form with spaces removed. Weighted optimal string alignment gives common keyboard slips and swapped letters lower costs than arbitrary changes. Short matches and answers containing meaningful symbols still need an exact spelling or registered alias. A nearby second candidate triggers a retry. Accepted corrections remain visible after submission.
+Autocorrect checks registered spellings first. It then compares an accent-folded form with spaces removed. Weighted optimal string alignment gives common keyboard slips and swapped letters lower costs than arbitrary changes. Short matches and answers containing meaningful symbols still need an exact spelling or registered alias. A nearby second candidate triggers a retry. A possible correction fills the input only after submission. Players must confirm it or edit the answer while the clock continues. The reveal and score update occur only after confirmation.
 
 An independent edit-distance reference is the [RapidFuzz project](https://github.com/rapidfuzz/RapidFuzz). ByteDepth implements its own local matching policy for trivia answers. The workspace proxy blocked the public Krillion site, so Krillion's matching rules could not be tested directly.
 

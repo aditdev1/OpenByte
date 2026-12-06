@@ -75,8 +75,21 @@ try {
   await assertAxe(page, 'Desktop play');
   await screenshot(page, '02-daily.png');
 
+  const progressBeforeCorrection = () => page.evaluate(key => localStorage.getItem(key), STORAGE_KEY);
+  await page.waitForFunction(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0]?.deadline, STORAGE_KEY);
+  const beforeCorrection = await progressBeforeCorrection();
   await input(page).fill('RoksDB');
+  assert.equal(await game(page).getByRole('button', { name: 'Confirm answer' }).count(), 0);
   assert.equal(await game(page).getByText('Spelling corrected', { exact: false }).count(), 0);
+  await input(page).press('Enter');
+  await game(page).getByRole('button', { name: 'Confirm answer' }).waitFor();
+  assert.equal(await input(page).inputValue(), 'RocksDB');
+  assert.equal(await progressBeforeCorrection(), beforeCorrection);
+  assert.equal(await game(page).getByText('Singularity', { exact: true }).count(), 0);
+  assert.equal(await game(page).getByText('+100 pts', { exact: true }).count(), 0);
+  assert.equal(await game(page).getByRole('link', { name: /Learn more/ }).filter({ hasText: 'RocksDB' }).count(), 0);
+  await game(page).getByRole('timer').waitFor();
+  await assertAxe(page, 'Pending correction');
   await input(page).press('Enter');
   const reveal = game(page).getByRole('status');
   await reveal.getByText('Spelling corrected', { exact: false }).waitFor();
@@ -203,9 +216,15 @@ try {
   }
   assert.equal(await input(mobile.page).getAttribute('aria-describedby'), 'current-prompt prompt-hint');
   assert.equal(await mobile.page.locator('#prompt-hint').innerText(), bank.get(daily[0]).hint);
+  await mobile.page.setViewportSize({ width: 390, height: 844 });
+  await input(mobile.page).fill('RoksDB');
+  await input(mobile.page).press('Enter');
+  await mobile.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
   await input(mobile.page).fill('Google Sheets');
+  assert.equal(await mobile.page.getByRole('button', { name: 'Confirm answer' }).count(), 0);
   await input(mobile.page).press('Enter');
   await mobile.page.getByRole('status').getByText('Google Sheets', { exact: true }).waitFor();
+  assert.equal(await mobile.page.getByText('Spelling corrected', { exact: false }).count(), 0);
   for (let i = 0; i < 6; i++) {
     await mobile.page.getByRole('button', { name: 'Next prompt' }).click();
     await mobile.page.getByRole('button', { name: 'Skip prompt' }).click();
@@ -220,6 +239,13 @@ try {
   await timing.page.getByRole('button', { name: 'Play Daily' }).click();
   await timing.page.getByText(`${QUESTION_SECONDS}s`, { exact: true }).waitFor();
   await timing.page.waitForFunction(key => Object.values(JSON.parse(localStorage.getItem(key)).daily)[0]?.deadline, STORAGE_KEY);
+  await input(timing.page).fill('Googel Sheets');
+  await input(timing.page).press('Enter');
+  await timing.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
+  await input(timing.page).fill('RoksDB');
+  assert.equal(await timing.page.getByRole('button', { name: 'Confirm answer' }).count(), 0);
+  await input(timing.page).press('Enter');
+  await timing.page.getByRole('button', { name: 'Confirm answer' }).waitFor();
   await timing.page.clock.setFixedTime(new Date(fixed.getTime() + QUESTION_SECONDS * 1000 + 1));
   await timing.page.getByRole('status').getByText('Time’s up', { exact: true }).waitFor();
   await timing.page.getByRole('button', { name: 'Next prompt' }).click();
