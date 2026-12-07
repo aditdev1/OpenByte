@@ -1,3 +1,4 @@
+import { atlasPrompts } from './expansion/atlas.ts';
 import { culturePrompts } from './expansion/culture.ts';
 import { fieldGuide } from './expansion/field-guide.ts';
 import { coverage } from './expansion/coverage.ts';
@@ -21,7 +22,7 @@ export const MAX_SCORE = ROUND_SIZE * ranks[5].points;
 export const DAY_MS = 86_400_000;
 const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
 const previousRoster = [...expandedRoster, ...journeyPrompts];
-export const prompts = [...previousRoster, ...culturePrompts];
+export const prompts = [...previousRoster, ...culturePrompts, ...atlasPrompts];
 const catalog = new Map(prompts.map(prompt => [prompt.id, prompt]));
 const additions = coverage.trim().split(/\n\s*\n/).flatMap(block => {
   const [header, ...rows] = block.split('\n');

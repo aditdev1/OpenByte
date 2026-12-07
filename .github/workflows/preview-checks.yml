@@ -32,7 +32,7 @@ jobs:
       - run: npm run typecheck
       - name: Install browser for preview checks
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1
+          npm install --no-save --package-lock=false playwright@1.56.1 @axe-core/playwright@4.10.2
           npx playwright install --with-deps chromium
       - name: Test static website and capture screenshots
         run: |
@@ -91,6 +91,30 @@ jobs:
             await browser.close();
           }
           JS
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ByteDepth browser regression and expanded gameplay capture
+        run: |
+          mkdir -p bytedepth-review/test-screens bytedepth-review/captures
+          python3 -m http.server 4175 --directory out >/tmp/bytedepth-preview.log 2>&1 &
+          for i in {1..20}; do curl --fail --silent http://127.0.0.1:4175/play/ >/dev/null && break; sleep 1; done
+          export CHROMIUM="$(node -p "require('playwright').chromium.executablePath()")"
+          export BYTEDEPTH_BASE_URL=http://127.0.0.1:4175
+          export BYTEDEPTH_QA_MODULES="$PWD"
+          export BYTEDEPTH_SCREENSHOTS="$PWD/bytedepth-review/test-screens"
+          node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/bytedepth.browser.mjs
+          export BYTEDEPTH_SCREENSHOTS="$PWD/bytedepth-review/captures"
+          export BYTEDEPTH_VIDEO_SCRATCH="$RUNNER_TEMP/bytedepth-video"
+          node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/bytedepth.atlas.capture.mjs
+          offset=$(python3 -c 'print(int(open("bytedepth-review/captures/recorded-audio-offset.txt").read()) / 1000)')
+          ffmpeg -hide_banner -loglevel error -y -i bytedepth-review/captures/gameplay-real-time.webm -itsoffset "$offset" -i bytedepth-review/captures/recorded-audio.webm -map 0:v -map 1:a -c:v libx264 -preset fast -crf 20 -c:a aac -af apad -shortest -movflags +faststart bytedepth-review/captures/gameplay-with-audio.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bytedepth-expanded-review
+          path: bytedepth-review/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:

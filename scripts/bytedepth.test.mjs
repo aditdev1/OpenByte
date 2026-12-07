@@ -252,7 +252,7 @@ test('recognizes reported misses safely and corrects realistic partial and phone
 
 test('random guesses do not reliably resolve to catalog answers or rare finds', () => {
   // Keep the original seeded sample comparable with the released roster.
-  const ids = [...bank.keys()].filter(id => !id.startsWith('culture-'));
+  const ids = [...bank.keys()].filter(id => !id.startsWith('culture-') && !id.startsWith('atlas-'));
   let seed = 761;
   let accepted = 0;
   let rare = 0;
@@ -275,7 +275,7 @@ test('random guesses do not reliably resolve to catalog answers or rare finds', 
 test('culture expansion has stable IDs, direct names and historical Daily boundaries', () => {
   const added = prompts.filter(p => p.id.startsWith('culture-'));
   assert.equal(added.length, 33);
-  assert.equal(added.reduce((n, p) => n + p.answers.length, 0), 396);
+  assert.equal(added.reduce((n, p) => n + p.answers.length, 0), 425);
   for (const [id, typed, expected] of [
     ['culture-tech-ceo', 'Nadella', 'Satya Nadella'],
     ['culture-tech-founder', 'Woz', 'Steve Wozniak'],
@@ -290,12 +290,47 @@ test('culture expansion has stable IDs, direct names and historical Daily bounda
     assert.equal(matchedAnswer(id, result)?.answer, expected);
   }
   for (let i = 0; i < 14; i++) {
-    assert.ok(dailyRound(dayKey(Date.UTC(2026, 11, 6 + i, 12))).every(id => !id.startsWith('culture-')));
+    assert.ok(dailyRound(dayKey(Date.UTC(2026, 11, 6 + i, 12))).every(id => !id.startsWith('culture-') && !id.startsWith('atlas-')));
   }
   const rotated = new Set(Array.from({length: 28}, (_, i) => dailyRound(dayKey(Date.UTC(2026, 11, 20 + i, 12)))).flat());
   assert.ok([...rotated].some(id => id.startsWith('culture-')));
   for (const p of added) {
     assert.equal(submitAnswer(p.id, 'zzzzzzzzzzzzzzzz').mark, 'missed');
     assert.equal(submitAnswer(p.id, 'not a real answer 987').mark, 'missed');
+  }
+});
+
+
+test('expanded atlas meets catalog goals and accepts common real-world answers', () => {
+  assert.ok(prompts.length >= 300 && prompts.length <= 400);
+  assert.ok(prompts.reduce((sum,p) => sum + p.answers.length,0) >= 6000);
+  assert.equal(prompts.filter(p => p.id.startsWith('atlas-')).length, 177);
+  for (const [id, guess, canonical] of [
+    ['atlas-game-platform-wii', 'Wii Sports', 'Wii Sports'],
+    ['atlas-game-genre-platform', 'Super Mario Bros', 'Super Mario Bros.'],
+    ['atlas-app-photo-library', 'Google Photos', 'Google Photos'],
+    ['atlas-curated-tech-company-japan', 'Nintendo', 'Nintendo'],
+    ['atlas-curated-ai-researcher', 'Hinton', 'Geoffrey Hinton'],
+    ['atlas-curated-mars-mission', 'MSL', 'Curiosity'],
+    ['atlas-curated-three-d-print-method', 'FDM', 'Fused deposition modeling'],
+    ['culture-tech-ceo', 'Pichai', 'Sundar Pichai'],
+    ['culture-tech-ceo', 'Altman', 'Sam Altman'],
+  ]) {
+    const result = submitAnswer(id, guess);
+    assert.equal(result.mark, 'correct', id + ': ' + guess);
+    assert.equal(matchedAnswer(id,result)?.answer, canonical);
+  }
+  let recent = [];
+  for (let i = 0; i < 80; i++) {
+    const ids = unlimitedRound('2026-12-21', Math.random, recent);
+    assert.equal(ids.length, 7);
+    assert.equal(new Set(ids.map(topic)).size, 7);
+    assert.ok(ids.filter(id => id.startsWith('atlas-game-')).length <= 1);
+    assert.ok(ids.every(id => !recent.includes(id)));
+    recent = [...ids, ...recent].slice(0,21);
+  }
+  for (const prompt of prompts.filter(p=>p.id.startsWith('atlas-'))) {
+    assert.equal(submitAnswer(prompt.id,'zzzzzzzzzzzzzzzz').mark,'missed');
+    assert.equal(submitAnswer(prompt.id,'not a real answer 987').mark,'missed');
   }
 });
