@@ -304,7 +304,7 @@ test('culture expansion has stable IDs, direct names and historical Daily bounda
 test('expanded atlas meets catalog goals and accepts common real-world answers', () => {
   assert.ok(prompts.length >= 300 && prompts.length <= 400);
   assert.ok(prompts.reduce((sum,p) => sum + p.answers.length,0) >= 6000);
-  assert.equal(prompts.filter(p => p.id.startsWith('atlas-')).length, 177);
+  assert.equal(prompts.filter(p => p.id.startsWith('atlas-')).length, 180);
   for (const [id, guess, canonical] of [
     ['atlas-game-platform-wii', 'Wii Sports', 'Wii Sports'],
     ['atlas-game-genre-platform', 'Super Mario Bros', 'Super Mario Bros.'],
@@ -333,6 +333,49 @@ test('expanded atlas meets catalog goals and accepts common real-world answers',
     assert.equal(submitAnswer(prompt.id,'zzzzzzzzzzzzzzzz').mark,'missed');
     assert.equal(submitAnswer(prompt.id,'not a real answer 987').mark,'missed');
   }
+});
+
+
+test('modern platform coverage, non-game cleanup, and rarity corrections', () => {
+  const byId = new Map(prompts.map(prompt => [prompt.id, prompt]));
+  const answers = id => new Map(byId.get(id).answers.map(answer => [answer.answer, answer]));
+  for (const id of ['atlas-game-platform-switch', 'atlas-game-platform-ps5', 'atlas-game-platform-xseries']) {
+    const prompt = byId.get(id);
+    assert.ok(prompt, id);
+    assert.ok(prompt.answers.length >= 24 && prompt.answers.length <= 30, `${id}: ${prompt.answers.length}`);
+    assert.equal(new Set(prompt.answers.map(answer => answer.rank)).size, 6);
+  }
+  for (const [id, answer, rank] of [
+    ['atlas-game-platform-switch', 'Minecraft', 1],
+    ['atlas-game-platform-switch', 'Fortnite', 2],
+    ['atlas-game-platform-ps5', "Marvel's Spider-Man Remastered", 0],
+    ['atlas-game-platform-ps5', "Ghost of Tsushima Director's Cut", 1],
+    ['atlas-game-platform-ps5', 'Fortnite', 1],
+    ['atlas-game-platform-ps5', 'Valorant', 2],
+    ['atlas-game-platform-ps5', 'Roblox', 2],
+    ['atlas-game-platform-xseries', 'Minecraft', 0],
+    ['atlas-game-platform-xseries', 'Fortnite', 0],
+    ['atlas-game-platform-xseries', 'Valorant', 1],
+    ['atlas-game-platform-ps4', "Marvel's Spider-Man", 0],
+    ['atlas-game-platform-ps4', 'Ghost of Tsushima', 1],
+    ['atlas-game-platform-xone', 'Roblox', 1],
+    ['atlas-game-platform-pc', 'Minecraft', 0],
+    ['atlas-game-genre-shooter', 'Fortnite', 0],
+    ['atlas-game-genre-action', 'Ghost of Tsushima', 1],
+  ]) {
+    assert.equal(answers(id).get(answer)?.rank, rank, `${id}: ${answer}`);
+  }
+  for (const id of ['atlas-game-platform-gba', 'atlas-game-publisher-nintendo', 'atlas-game-publisher-sony-computer-entertainment']) {
+    assert.ok(byId.get(id).answers.every(answer => !/Game Boy Advance Video|Interactive Sampler/.test(answer.answer)), id);
+  }
+  assert.equal(answers('atlas-game-platform-nes').get('Mega Man').rank, 1);
+  assert.equal(answers('atlas-game-publisher-capcom').get('Resident Evil 2').rank, 0);
+  for (const id of ['atlas-game-platform-switch', 'atlas-game-platform-ps5', 'atlas-game-platform-xseries']) {
+    assert.equal(topic(id), topic('atlas-game-platform-ps4'), id);
+  }
+  assert.equal(submitAnswer('atlas-game-platform-switch', 'BotW').mark, 'correct');
+  assert.equal(submitAnswer('atlas-game-platform-ps5', 'Spider-Man Remastered').mark, 'correct');
+  assert.equal(matchedAnswer('atlas-game-platform-switch', submitAnswer('atlas-game-platform-switch', 'Breath of the Wild'))?.answer, 'The Legend of Zelda: Breath of the Wild');
 });
 
 
