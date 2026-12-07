@@ -113,4 +113,5 @@ measure-distance|3|Time-domain reflectometer|TDR|A reflectometer can estimate di
 input-check|2|Cross-field validation|validate matching fields|Cross-field validation checks whether related input values agree.
 display-layout|2|Responsive grid|responsive layout grid|A responsive grid changes the arrangement as the available screen width changes.
 value-types|2|Date and time|datetime;timestamp|Date and time values let a program represent and compare when events happen.
+browser-action|1|Bookmark a tab|bookmark;bookmark it;save bookmark|Bookmarking saves a page address so it can be opened again.
 `;

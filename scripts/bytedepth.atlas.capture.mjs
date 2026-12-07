@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { installAudioCapture } from './bytedepth.record-audio.mjs';
+import { bank, dailyRound, dayKey } from '../lib/bytedepth/game.ts';
+const require = createRequire(`${process.env.BYTEDEPTH_QA_MODULES ?? process.cwd()}/package.json`);
+const { chromium } = require('playwright-core');
+const base = process.env.BYTEDEPTH_BASE_URL ?? 'http://127.0.0.1:4175';
+const directory = process.env.BYTEDEPTH_SCREENSHOTS;
+if (!directory) throw Error('Set BYTEDEPTH_SCREENSHOTS');
+await mkdir(directory,{recursive:true});
+const day = Array.from({length:35},(_,i)=>dayKey(Date.UTC(2026,11,20+i,12))).find(d=>dailyRound(d).filter(id=>id.startsWith('atlas-')||id.startsWith('culture-')).length>=4);
+assert.ok(day,'No sufficiently varied expanded Daily found');
+const ids=dailyRound(day);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--no-sandbox']});
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const view={width:1440,height:960};
+async function screenshot(page,name){await page.evaluate(()=>document.fonts.ready);await pause(450);await page.screenshot({path:join(directory,name),fullPage:true});}
+try {
+ const context=await browser.newContext({viewport:view,recordVideo:{dir:process.env.BYTEDEPTH_VIDEO_SCRATCH??directory,size:view},timezoneId:'America/New_York'});
+ await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+ await installAudioCapture(context);
+ const page=await context.newPage();
+ const started=performance.now();
+ await page.clock.install({time:new Date(day+'T21:15:00Z')});
+ await page.goto(base+'/play/');
+ await page.getByRole('button',{name:'Play Daily',exact:true}).waitFor();
+ await screenshot(page,'01-expanded-landing.png');
+ const offset=Math.round(performance.now()-started);
+ await page.getByRole('button',{name:'Sound',exact:true}).click();
+ await page.waitForFunction(()=>window.expeditionRecordingStarted());
+ await page.getByRole('button',{name:'Play Daily',exact:true}).click();
+ const rankOrder=[5,4,5,5,5,5,0];
+ for (const [i,id] of ids.entries()) {
+   const prompt=bank.get(id);
+   await page.getByRole('heading',{name:prompt.title,exact:true}).waitFor();
+   await screenshot(page,'prompt-'+(i+1)+'-'+id+'.png');
+   const answer=prompt.answers.find(a=>a.rank===rankOrder[i]);
+   assert.ok(answer,id);
+   const input=page.getByRole('textbox',{name:'Your answer'});
+   await input.pressSequentially(answer.answer,{delay:35});
+   await input.press('Enter');
+   await page.getByRole('region',{name:'Current round'}).getByRole('heading',{name:answer.answer,exact:true}).waitFor();
+   await screenshot(page,'answer-'+(i+1)+'-'+id+'.png');
+   await pause(1100);
+   await page.getByRole('button',{name:i===6?'See results':'Next prompt'}).click();
+ }
+ await page.getByRole('heading',{name:'Round complete'}).waitFor();
+ await screenshot(page,'results.png');
+ await page.getByRole('button',{name:'Review answers'}).click();
+ await screenshot(page,'answer-review.png');
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'Log',exact:true}).click();
+ await screenshot(page,'discovery-log.png');
+ const audio=await page.evaluate(()=>window.finishExpeditionRecording());
+ await writeFile(join(directory,'recorded-audio.webm'),Uint8Array.from(audio));
+ await writeFile(join(directory,'recorded-audio-offset.txt'),String(offset));
+ const video=page.video();
+ await context.close();
+ await video.saveAs(join(directory,'gameplay-real-time.webm'));
+ const mobile=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true,timezoneId:'America/New_York'});
+ await mobile.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+ const mp=await mobile.newPage();await mp.clock.setFixedTime(new Date(day+'T21:15:00Z'));await mp.goto(base+'/play/');
+ await screenshot(mp,'mobile-landing.png');await mp.getByRole('button',{name:'Play Daily',exact:true}).click();await mp.getByRole('textbox',{name:'Your answer'}).waitFor();await screenshot(mp,'mobile-expanded-prompt.png');await mobile.close();
+ await writeFile(join(directory,'capture-round.json'),JSON.stringify({day,ids,questions:ids.map(id=>bank.get(id).title)},null,2));
+ console.log('Captured an expanded Daily round at normal speed:',day,ids.join(', '));
+} finally {await browser.close();}

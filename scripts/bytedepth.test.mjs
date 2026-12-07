@@ -251,7 +251,8 @@ test('recognizes reported misses safely and corrects realistic partial and phone
 });
 
 test('random guesses do not reliably resolve to catalog answers or rare finds', () => {
-  const ids = [...bank.keys()];
+  // Keep the original seeded sample comparable with the released roster.
+  const ids = [...bank.keys()].filter(id => !id.startsWith('culture-') && !id.startsWith('atlas-'));
   let seed = 761;
   let accepted = 0;
   let rare = 0;
@@ -268,4 +269,168 @@ test('random guesses do not reliably resolve to catalog answers or rare finds', 
   }
   assert.ok(accepted <= 2, `${accepted} random strings matched`);
   assert.equal(rare, 0);
+});
+
+
+test('culture expansion has stable IDs, direct names and historical Daily boundaries', () => {
+  const added = prompts.filter(p => p.id.startsWith('culture-'));
+  assert.equal(added.length, 33);
+  assert.equal(added.reduce((n, p) => n + p.answers.length, 0), 425);
+  for (const [id, typed, expected] of [
+    ['culture-tech-ceo', 'Nadella', 'Satya Nadella'],
+    ['culture-tech-founder', 'Woz', 'Steve Wozniak'],
+    ['culture-game-studio', 'Mojang', 'Mojang Studios'],
+    ['culture-planet-probe', 'MSL', 'Curiosity'],
+    ['culture-tech-conference', 'WWDC', 'WWDC'],
+    ['culture-ai-company', 'Mistral', 'Mistral AI'],
+    ['browser-action', 'bookmark', 'Bookmark a tab'],
+  ]) {
+    const result = submitAnswer(id, typed);
+    assert.equal(result.mark, 'correct', typed);
+    assert.equal(matchedAnswer(id, result)?.answer, expected);
+  }
+  for (let i = 0; i < 14; i++) {
+    assert.ok(dailyRound(dayKey(Date.UTC(2026, 11, 6 + i, 12))).every(id => !id.startsWith('culture-') && !id.startsWith('atlas-')));
+  }
+  const rotated = new Set(Array.from({length: 28}, (_, i) => dailyRound(dayKey(Date.UTC(2026, 11, 20 + i, 12)))).flat());
+  assert.ok([...rotated].some(id => id.startsWith('culture-')));
+  for (const p of added) {
+    assert.equal(submitAnswer(p.id, 'zzzzzzzzzzzzzzzz').mark, 'missed');
+    assert.equal(submitAnswer(p.id, 'not a real answer 987').mark, 'missed');
+  }
+});
+
+
+test('expanded atlas meets catalog goals and accepts common real-world answers', () => {
+  assert.ok(prompts.length >= 300 && prompts.length <= 400);
+  assert.ok(prompts.reduce((sum,p) => sum + p.answers.length,0) >= 6000);
+  assert.equal(prompts.filter(p => p.id.startsWith('atlas-')).length, 180);
+  for (const [id, guess, canonical] of [
+    ['atlas-game-platform-wii', 'Wii Sports', 'Wii Sports'],
+    ['atlas-game-genre-platform', 'Super Mario Bros', 'Super Mario Bros.'],
+    ['atlas-app-photo-library', 'Google Photos', 'Google Photos'],
+    ['atlas-curated-tech-company-japan', 'Nintendo', 'Nintendo'],
+    ['atlas-curated-ai-researcher', 'Hinton', 'Geoffrey Hinton'],
+    ['atlas-curated-mars-mission', 'MSL', 'Curiosity'],
+    ['atlas-curated-three-d-print-method', 'FDM', 'Fused deposition modeling'],
+    ['culture-tech-ceo', 'Pichai', 'Sundar Pichai'],
+    ['culture-tech-ceo', 'Altman', 'Sam Altman'],
+  ]) {
+    const result = submitAnswer(id, guess);
+    assert.equal(result.mark, 'correct', id + ': ' + guess);
+    assert.equal(matchedAnswer(id,result)?.answer, canonical);
+  }
+  let recent = [];
+  for (let i = 0; i < 80; i++) {
+    const ids = unlimitedRound('2026-12-21', Math.random, recent);
+    assert.equal(ids.length, 7);
+    assert.equal(new Set(ids.map(topic)).size, 7);
+    assert.ok(ids.filter(id => id.startsWith('atlas-game-')).length <= 1);
+    assert.ok(ids.every(id => !recent.includes(id)));
+    recent = [...ids, ...recent].slice(0,21);
+  }
+  for (const prompt of prompts.filter(p=>p.id.startsWith('atlas-'))) {
+    assert.equal(submitAnswer(prompt.id,'zzzzzzzzzzzzzzzz').mark,'missed');
+    assert.equal(submitAnswer(prompt.id,'not a real answer 987').mark,'missed');
+  }
+});
+
+
+test('modern platform coverage, non-game cleanup, and rarity corrections', () => {
+  const byId = new Map(prompts.map(prompt => [prompt.id, prompt]));
+  const answers = id => new Map(byId.get(id).answers.map(answer => [answer.answer, answer]));
+  for (const id of ['atlas-game-platform-switch', 'atlas-game-platform-ps5', 'atlas-game-platform-xseries']) {
+    const prompt = byId.get(id);
+    assert.ok(prompt, id);
+    assert.ok(prompt.answers.length >= 24 && prompt.answers.length <= 30, `${id}: ${prompt.answers.length}`);
+    assert.equal(new Set(prompt.answers.map(answer => answer.rank)).size, 6);
+  }
+  for (const [id, answer, rank] of [
+    ['atlas-game-platform-switch', 'Minecraft', 1],
+    ['atlas-game-platform-switch', 'Fortnite', 2],
+    ['atlas-game-platform-ps5', "Marvel's Spider-Man Remastered", 0],
+    ['atlas-game-platform-ps5', "Ghost of Tsushima Director's Cut", 1],
+    ['atlas-game-platform-ps5', 'Fortnite', 1],
+    ['atlas-game-platform-ps5', 'Valorant', 2],
+    ['atlas-game-platform-ps5', 'Roblox', 2],
+    ['atlas-game-platform-xseries', 'Minecraft', 0],
+    ['atlas-game-platform-xseries', 'Fortnite', 0],
+    ['atlas-game-platform-xseries', 'Valorant', 1],
+    ['atlas-game-platform-ps4', "Marvel's Spider-Man", 0],
+    ['atlas-game-platform-ps4', 'Ghost of Tsushima', 1],
+    ['atlas-game-platform-xone', 'Roblox', 1],
+    ['atlas-game-platform-pc', 'Minecraft', 0],
+    ['atlas-game-genre-shooter', 'Fortnite', 0],
+    ['atlas-game-genre-action', 'Ghost of Tsushima', 1],
+  ]) {
+    assert.equal(answers(id).get(answer)?.rank, rank, `${id}: ${answer}`);
+  }
+  for (const id of ['atlas-game-platform-gba', 'atlas-game-publisher-nintendo', 'atlas-game-publisher-sony-computer-entertainment']) {
+    assert.ok(byId.get(id).answers.every(answer => !/Game Boy Advance Video|Interactive Sampler/.test(answer.answer)), id);
+  }
+  assert.equal(answers('atlas-game-platform-nes').get('Mega Man').rank, 1);
+  assert.equal(answers('atlas-game-publisher-capcom').get('Resident Evil 2').rank, 0);
+  for (const id of ['atlas-game-platform-switch', 'atlas-game-platform-ps5', 'atlas-game-platform-xseries']) {
+    assert.equal(topic(id), topic('atlas-game-platform-ps4'), id);
+  }
+  assert.equal(submitAnswer('atlas-game-platform-switch', 'BotW').mark, 'correct');
+  assert.equal(submitAnswer('atlas-game-platform-ps5', 'Spider-Man Remastered').mark, 'correct');
+  assert.equal(matchedAnswer('atlas-game-platform-switch', submitAnswer('atlas-game-platform-switch', 'Breath of the Wild'))?.answer, 'The Legend of Zelda: Breath of the Wild');
+});
+
+
+test('catalog cleanups keep repaired titles, reject dataset fragments and preserve aliases', () => {
+  const titles = new Map(prompts.map(prompt => [prompt.id, prompt.answers.map(answer => answer.answer)]));
+  for (const prompt of prompts) {
+    assert.equal(new Set(titles.get(prompt.id)).size, titles.get(prompt.id).length, `${prompt.id}: duplicate answer title`);
+    for (const item of prompt.answers) {
+      assert.doesNotMatch(item.answer, /[\u200B\uFEFF]| {2}| ,/, `${prompt.id}: ${item.answer}`);
+      assert.doesNotMatch(item.answer, /\((?:[^)]*(?:sales|console|region|weekly|others|JP|PAL|NTSC|Japan|North America|Europe|Australia|Korea|China))[^)]*\)/i, `${prompt.id}: ${item.answer}`);
+    }
+  }
+  for (const [id, expected] of [
+    ['atlas-game-platform-wiiu', 'Pokkén Tournament'],
+    ['atlas-game-platform-xone', 'Dragon Ball Xenoverse'],
+    ['atlas-game-platform-3ds', 'Yo-kai Watch 2: Ganso / Honke'],
+    ['atlas-game-genre-strategy', 'Warhammer 40,000: Dawn of War II - Chaos Rising'],
+    ['atlas-game-platform-sat', 'NiGHTS into dreams...'],
+  ]) assert.ok(titles.get(id).includes(expected), `${id}: ${expected}`);
+  assert.equal(titles.get('atlas-game-platform-gb').filter(title => title === 'Wario Land II').length, 1);
+  assert.ok(titles.get('atlas-game-platform-gen').every(title => !title.includes('(GBC)')));
+  for (const [id, guess, canonical] of [
+    ['atlas-game-platform-snes', 'Ranma 1/2: Akanekodan Teki Hihou', 'Ranma 1/2: Akanekodan Teki Hihou'],
+    ['atlas-game-publisher-square-enix', 'Kingdom Hearts 358/2 Days', 'Kingdom Hearts 358/2 Days'],
+    ['atlas-game-platform-gb', 'Wario Land 2', 'Wario Land II'],
+    ['atlas-app-cms', 'Joomla!', 'Joomla'],
+    ['atlas-app-web-server', 'Secure Web Application Gateway', 'SWAG'],
+    ['atlas-game-genre-shooter', 'Warhammer 40,000: Fire Warrior', 'Warhammer 40,000: Fire Warrior'],
+  ]) {
+    const result = submitAnswer(id, guess);
+    assert.equal(result.mark, 'correct', `${id}: ${guess}`);
+    assert.equal(matchedAnswer(id, result)?.answer, canonical);
+  }
+  for (const [id, guess] of [
+    ['atlas-game-platform-snes', 'Ranma 1'],
+    ['atlas-game-platform-snes', '2: Akanekodan Teki Hihou'],
+    ['atlas-game-publisher-square-enix', '2 Days'],
+    ['atlas-game-publisher-square-enix', 'Kingdom Hearts 358'],
+    ['atlas-game-publisher-capcom', 'Dragon Warrior'],
+    ['atlas-game-platform-gen', 'Lunar 2: Eternal Blue'],
+    ['atlas-curated-founder-woman', 'Susan Wojcicki'],
+  ]) assert.equal(submitAnswer(id, guess).mark, 'missed', `${id}: ${guess}`);
+  const dragonWarrior = prompts.find(prompt => prompt.id === 'atlas-game-platform-nes').answers.find(answer => answer.answer === 'Dragon Warrior');
+  assert.match(dragonWarrior.explanation, /Nintendo/);
+  assert.doesNotMatch(dragonWarrior.explanation, /Capcom/);
+  const pokken = submitAnswer('atlas-game-platform-wiiu', 'Pokken Tournament');
+  assert.equal(pokken.mark, 'corrected');
+  assert.equal(matchedAnswer('atlas-game-platform-wiiu', pokken)?.answer, 'Pokkén Tournament');
+  const founder = prompts.find(prompt => prompt.id === 'atlas-curated-founder-woman');
+  assert.ok(founder.answers.some(answer => answer.answer === 'Anne Wojcicki'));
+  assert.ok(founder.answers.every(answer => answer.answer !== 'Susan Wojcicki'));
+  const sakurai = prompts.find(prompt => prompt.id === 'culture-game-designer').answers.find(answer => answer.answer === 'Masahiro Sakurai');
+  assert.match(sakurai.explanation, /Super Smash Bros\. series\.$/);
+  assert.doesNotMatch(sakurai.explanation, /\.\./);
+  assert.ok(prompts.some(prompt => prompt.id === 'atlas-curated-three-d-format'));
+  assert.ok(prompts.every(prompt => prompt.id !== 'atlas-curated-video-edit-format'));
+  assert.equal(topic('atlas-curated-three-d-format'), 'atlas-topic-media');
 });
