@@ -2,10 +2,10 @@
 
 ## Scope
 
-- Previous production: 111 prompts, 2,057 canonical prompt-answer associations, 4,193 accepted forms.
+- Previous production: 111 prompts, 2,057 canonical prompt-answer associations, 4,196 accepted forms.
 - Curated first group: 33 prompts, 425 answer associations and 699 registered forms.
-- New atlas: 177 prompts (53 additional hand-curated prompts), 6294 answer associations and 6928 forms.
-- Total expected: 321 prompts and 8776 canonical prompt-answer associations. Counts describe answer membership per prompt, not globally unique names.
+- New atlas: 177 prompts (53 additional hand-curated prompts), 6,716 answer associations and 10,932 accepted forms.
+- Total expected: 321 prompts, 9,198 canonical prompt-answer associations and 15,827 accepted forms. Counts describe answer membership per prompt, not globally unique names.
 
 The atlas broadens gaming, AI, people, brands, software, technology history, science, space, engineering, and everyday devices. Existing answer IDs, ranks, game mechanics and saved history are retained. Historical Daily rosters remain frozen before December 20, 2026 (Eastern calendar). Review the activation date if deployment is delayed beyond that date. New questions are available in Unlimited, and closely related topics share a rotation family so that a round cannot contain multiple atlas game questions.
 
@@ -22,4 +22,4 @@ Rarity is editorial or dataset-based approximation, not measured from player sub
 
 ## Testing and review
 
-Node regression tests assert the 300-prompt and 6,000-association targets, unique normalized aliases, all six rarity ranks, common exact matches, preserved historical Daily schedules, varied rounds, recent-round avoidance, and unchanged recognition behavior. GitHub CI also runs website preview and ByteDepth browser checks. The expanded gameplay capture script produces normal-speed desktop video, recorded Web Audio, screenshots, mobile screenshots and a round manifest. Review the workflow results and artifacts before merging.
+Node regression tests assert the 300-prompt and 6,000-association targets, unique normalized aliases, all six rarity ranks, common exact matches, preserved historical Daily schedules, varied rounds, recent-round avoidance, and unchanged recognition behavior. Additional regressions cover repaired titles, dataset-annotation cleanup, duplicate answer titles, rejected fragment aliases and wrong-prompt answers, accented and punctuation aliases, and the corrected culture facts. Atlas game memberships were cross-checked against the source CSV; known source-label errors, such as the misplaced `Lunar 2` entry and the incorrect `Dragon Warrior` publisher, were repaired without changing historical Daily rosters. GitHub CI also runs website preview and ByteDepth browser checks. The expanded gameplay capture script produces normal-speed desktop video, recorded Web Audio, screenshots, mobile screenshots and a round manifest; the video and audio are muxed into a reviewable MP4. Local verification on December 6, 2026 passed the 26-test Node suite, typecheck, production build, desktop and mobile browser QA, and the full capture. Review the workflow results and artifacts before merging.

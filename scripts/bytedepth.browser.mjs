@@ -99,7 +99,7 @@ try {
   await screenshot(page, '04-reveal.png');
   await page.getByRole('button', { name: 'Next prompt' }).click();
   await input(page).waitFor();
-  assert.equal(await input(page).evaluate(element => element === document.activeElement), true);
+  await page.waitForFunction(() => document.activeElement?.id === 'byte-answer');
   await page.reload();
   await page.getByRole('heading', { name: bank.get(daily[1]).title }).waitFor();
   for (const [index, term] of [[1, '.NET'], [2, 'Array'], [3, 'zzzzzzzz'], [4, 'DBSCAN'], [5, ''], [6, 'MOSFET']]) {

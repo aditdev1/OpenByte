@@ -334,3 +334,60 @@ test('expanded atlas meets catalog goals and accepts common real-world answers',
     assert.equal(submitAnswer(prompt.id,'not a real answer 987').mark,'missed');
   }
 });
+
+
+test('catalog cleanups keep repaired titles, reject dataset fragments and preserve aliases', () => {
+  const titles = new Map(prompts.map(prompt => [prompt.id, prompt.answers.map(answer => answer.answer)]));
+  for (const prompt of prompts) {
+    assert.equal(new Set(titles.get(prompt.id)).size, titles.get(prompt.id).length, `${prompt.id}: duplicate answer title`);
+    for (const item of prompt.answers) {
+      assert.doesNotMatch(item.answer, /[\u200B\uFEFF]| {2}| ,/, `${prompt.id}: ${item.answer}`);
+      assert.doesNotMatch(item.answer, /\((?:[^)]*(?:sales|console|region|weekly|others|JP|PAL|NTSC|Japan|North America|Europe|Australia|Korea|China))[^)]*\)/i, `${prompt.id}: ${item.answer}`);
+    }
+  }
+  for (const [id, expected] of [
+    ['atlas-game-platform-wiiu', 'Pokkén Tournament'],
+    ['atlas-game-platform-xone', 'Dragon Ball Xenoverse'],
+    ['atlas-game-platform-3ds', 'Yo-kai Watch 2: Ganso / Honke'],
+    ['atlas-game-genre-strategy', 'Warhammer 40,000: Dawn of War II - Chaos Rising'],
+    ['atlas-game-platform-sat', 'NiGHTS into dreams...'],
+  ]) assert.ok(titles.get(id).includes(expected), `${id}: ${expected}`);
+  assert.equal(titles.get('atlas-game-platform-gb').filter(title => title === 'Wario Land II').length, 1);
+  assert.ok(titles.get('atlas-game-platform-gen').every(title => !title.includes('(GBC)')));
+  for (const [id, guess, canonical] of [
+    ['atlas-game-platform-snes', 'Ranma 1/2: Akanekodan Teki Hihou', 'Ranma 1/2: Akanekodan Teki Hihou'],
+    ['atlas-game-publisher-square-enix', 'Kingdom Hearts 358/2 Days', 'Kingdom Hearts 358/2 Days'],
+    ['atlas-game-platform-gb', 'Wario Land 2', 'Wario Land II'],
+    ['atlas-app-cms', 'Joomla!', 'Joomla'],
+    ['atlas-app-web-server', 'Secure Web Application Gateway', 'SWAG'],
+    ['atlas-game-genre-shooter', 'Warhammer 40,000: Fire Warrior', 'Warhammer 40,000: Fire Warrior'],
+  ]) {
+    const result = submitAnswer(id, guess);
+    assert.equal(result.mark, 'correct', `${id}: ${guess}`);
+    assert.equal(matchedAnswer(id, result)?.answer, canonical);
+  }
+  for (const [id, guess] of [
+    ['atlas-game-platform-snes', 'Ranma 1'],
+    ['atlas-game-platform-snes', '2: Akanekodan Teki Hihou'],
+    ['atlas-game-publisher-square-enix', '2 Days'],
+    ['atlas-game-publisher-square-enix', 'Kingdom Hearts 358'],
+    ['atlas-game-publisher-capcom', 'Dragon Warrior'],
+    ['atlas-game-platform-gen', 'Lunar 2: Eternal Blue'],
+    ['atlas-curated-founder-woman', 'Susan Wojcicki'],
+  ]) assert.equal(submitAnswer(id, guess).mark, 'missed', `${id}: ${guess}`);
+  const dragonWarrior = prompts.find(prompt => prompt.id === 'atlas-game-platform-nes').answers.find(answer => answer.answer === 'Dragon Warrior');
+  assert.match(dragonWarrior.explanation, /Nintendo/);
+  assert.doesNotMatch(dragonWarrior.explanation, /Capcom/);
+  const pokken = submitAnswer('atlas-game-platform-wiiu', 'Pokken Tournament');
+  assert.equal(pokken.mark, 'corrected');
+  assert.equal(matchedAnswer('atlas-game-platform-wiiu', pokken)?.answer, 'Pokkén Tournament');
+  const founder = prompts.find(prompt => prompt.id === 'atlas-curated-founder-woman');
+  assert.ok(founder.answers.some(answer => answer.answer === 'Anne Wojcicki'));
+  assert.ok(founder.answers.every(answer => answer.answer !== 'Susan Wojcicki'));
+  const sakurai = prompts.find(prompt => prompt.id === 'culture-game-designer').answers.find(answer => answer.answer === 'Masahiro Sakurai');
+  assert.match(sakurai.explanation, /Super Smash Bros\. series\.$/);
+  assert.doesNotMatch(sakurai.explanation, /\.\./);
+  assert.ok(prompts.some(prompt => prompt.id === 'atlas-curated-three-d-format'));
+  assert.ok(prompts.every(prompt => prompt.id !== 'atlas-curated-video-edit-format'));
+  assert.equal(topic('atlas-curated-three-d-format'), 'atlas-topic-media');
+});

@@ -420,7 +420,7 @@ culture-game-designer|Name a person known for designing video games.|Think of re
 2|Sid Meier|Meier|Sid Meier designed Civilization.
 2|Will Wright|Wright|Will Wright designed SimCity and The Sims.
 3|Jonathan Blow|Blow|Jonathan Blow designed Braid and The Witness.
-3|Masahiro Sakurai|Sakurai|Masahiro Sakurai created Kirby and directed Super Smash Bros..
+3|Masahiro Sakurai|Sakurai|Masahiro Sakurai created Kirby and directed the Super Smash Bros. series.
 4|Roberta Williams|Williams|Roberta Williams designed King's Quest games.
 4|Richard Garriott|Garriott;Lord British|Richard Garriott created Ultima.
 5|Yu Suzuki|Suzuki|Yu Suzuki designed arcade games and Shenmue.
