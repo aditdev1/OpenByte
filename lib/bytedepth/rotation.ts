@@ -23,6 +23,13 @@ const families = [
   ['web-framework', 'web-page-part', 'website-speed'],
   ['kernel', 'linux-distro'],
   ['book-reader', 'translation-app'],
+  ['culture-tech-founder', 'culture-tech-ceo', 'culture-computing-pioneer', 'culture-language-creator'],
+  ['culture-ai-company', 'culture-ai-model'],
+  ['culture-game-studio', 'culture-game-franchise', 'culture-game-designer', 'culture-game-platform'],
+  ['culture-social-platform', 'culture-web-history'],
+  ['culture-planet-probe', 'culture-space-telescope', 'culture-rocket', 'culture-space-agency'],
+  ['culture-phone-brand', 'culture-laptop-brand', 'culture-chip-maker', 'culture-historic-computer'],
+  ['culture-video-platform', 'culture-digital-music'],
 ];
 const familyById = new Map(families.flatMap((family, index) => family.map(id => [id, `family-${index}`] as const)));
 const groups: Group[] = ['software', 'systems', 'methods'];

@@ -1,3 +1,4 @@
+import { culturePrompts } from './expansion/culture.ts';
 import { fieldGuide } from './expansion/field-guide.ts';
 import { coverage } from './expansion/coverage.ts';
 import { playerFeedback } from './expansion/player-feedback.ts';
@@ -19,7 +20,8 @@ export const ROUND_SIZE = 7;
 export const MAX_SCORE = ROUND_SIZE * ranks[5].points;
 export const DAY_MS = 86_400_000;
 const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
-export const prompts = [...expandedRoster, ...journeyPrompts];
+const previousRoster = [...expandedRoster, ...journeyPrompts];
+export const prompts = [...previousRoster, ...culturePrompts];
 const catalog = new Map(prompts.map(prompt => [prompt.id, prompt]));
 const additions = coverage.trim().split(/\n\s*\n/).flatMap(block => {
   const [header, ...rows] = block.split('\n');
@@ -136,7 +138,9 @@ export function dailyRound(day: string) {
 
   const dayOfWeek = (serial - expandedStart) % 7;
   const sunday = serial - dayOfWeek;
-  const roster = sunday >= expandedStart + 7 ? prompts : expandedRoster;
+  // Freeze all earlier Daily rosters. Review this boundary before any delayed release.
+  const cultureStart = Date.UTC(2026, 11, 20) / DAY_MS;
+  const roster = sunday >= cultureStart ? prompts : sunday >= expandedStart + 7 ? previousRoster : expandedRoster;
   const used = new Set<string>();
   let round: string[] = [];
   for (let i = 0; i <= dayOfWeek; i++) {

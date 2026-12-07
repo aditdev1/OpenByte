@@ -251,7 +251,8 @@ test('recognizes reported misses safely and corrects realistic partial and phone
 });
 
 test('random guesses do not reliably resolve to catalog answers or rare finds', () => {
-  const ids = [...bank.keys()];
+  // Keep the original seeded sample comparable with the released roster.
+  const ids = [...bank.keys()].filter(id => !id.startsWith('culture-'));
   let seed = 761;
   let accepted = 0;
   let rare = 0;
@@ -268,4 +269,33 @@ test('random guesses do not reliably resolve to catalog answers or rare finds', 
   }
   assert.ok(accepted <= 2, `${accepted} random strings matched`);
   assert.equal(rare, 0);
+});
+
+
+test('culture expansion has stable IDs, direct names and historical Daily boundaries', () => {
+  const added = prompts.filter(p => p.id.startsWith('culture-'));
+  assert.equal(added.length, 33);
+  assert.equal(added.reduce((n, p) => n + p.answers.length, 0), 396);
+  for (const [id, typed, expected] of [
+    ['culture-tech-ceo', 'Nadella', 'Satya Nadella'],
+    ['culture-tech-founder', 'Woz', 'Steve Wozniak'],
+    ['culture-game-studio', 'Mojang', 'Mojang Studios'],
+    ['culture-planet-probe', 'MSL', 'Curiosity'],
+    ['culture-tech-conference', 'WWDC', 'WWDC'],
+    ['culture-ai-company', 'Mistral', 'Mistral AI'],
+    ['browser-action', 'bookmark', 'Bookmark a tab'],
+  ]) {
+    const result = submitAnswer(id, typed);
+    assert.equal(result.mark, 'correct', typed);
+    assert.equal(matchedAnswer(id, result)?.answer, expected);
+  }
+  for (let i = 0; i < 14; i++) {
+    assert.ok(dailyRound(dayKey(Date.UTC(2026, 11, 6 + i, 12))).every(id => !id.startsWith('culture-')));
+  }
+  const rotated = new Set(Array.from({length: 28}, (_, i) => dailyRound(dayKey(Date.UTC(2026, 11, 20 + i, 12)))).flat());
+  assert.ok([...rotated].some(id => id.startsWith('culture-')));
+  for (const p of added) {
+    assert.equal(submitAnswer(p.id, 'zzzzzzzzzzzzzzzz').mark, 'missed');
+    assert.equal(submitAnswer(p.id, 'not a real answer 987').mark, 'missed');
+  }
 });
