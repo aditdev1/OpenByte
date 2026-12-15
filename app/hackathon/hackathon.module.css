@@ -130,3 +130,9 @@
   .mobileRegister .primary { min-height:44px; padding:10px 14px; }
   .eventPage { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
+
+.pressMention { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px clamp(12px,2.8vw,48px); border-top:1px solid var(--hero-rule); }
+.pressMention strong { display:block; font-size:clamp(20px,2.2vw,28px); font-weight:550; letter-spacing:-.03em; margin:6px 0; }
+.pressMention p:not(.eyebrow) { color:var(--hero-muted); font-size:14px; max-width:65ch; }
+.pressMention a { flex-shrink:0; }
+@media(max-width:640px){ .pressMention { flex-direction:column; align-items:stretch; gap:12px; } }
