@@ -65,7 +65,7 @@ export function GiftBuilder() {
               {valid && <span>Your gift · {goalShare(cents)} of goal</span>}
             </div>
           </>
-        ) : <p className={s.small} role="status">{campaign.loading ? "Loading confirmed gifts…" : "Live total unavailable. You can still give securely through HCB."}</p>}
+        ) : <p className={s.small} role="status">{campaign.loading ? "Loading confirmed gifts…" : "Live total unavailable. Our November 20, 2026 snapshot was $2,295.19 from 23 gifts. You can still give securely through HCB."}</p>}
       </div>
       <h2 className={s.formTitle}>Choose your gift</h2>
       <div className={s.toggle} role="group" aria-label="Gift frequency">
@@ -96,7 +96,8 @@ export function GiftBuilder() {
         </div>
       )}
       <div className={s.preview} aria-live="polite" aria-atomic="true">
-        <strong>Gift impact preview</strong>
+        <strong>What your gift makes possible</strong>
+        <p>Help fund hands-on workshop materials, free student learning opportunities and preparation of donated devices for community use.</p>
         {valid ? (
           <p>
             Your {monthly ? "first monthly payment" : "gift"} of <b>{currency(cents)}</b> would cover <b>{goalShare(cents)}</b> of our goal.
@@ -107,7 +108,8 @@ export function GiftBuilder() {
       </div>
       {valid ? <a href={checkout.href} className={s.checkout}><LockSimple size={18} aria-hidden="true" />Continue to HCB checkout</a>
         : <button type="button" disabled className={s.checkout}>Continue to HCB checkout</button>}
-      <p className={s.note}>HCB handles payment details and emails your receipt. Confirmed deposits update the total automatically.</p>
+      <p className={s.note}>OpenByte is fiscally sponsored by The Hack Foundation, a 501(c)(3) nonprofit. HCB handles payment details and emails your receipt. Confirmed deposits update the total automatically.</p>
+      <p className={s.note}>Interested in corporate or in-kind sponsorship? <a href="mailto:team@openbyte-np.org?subject=OpenByte%20sponsorship" style={{ textDecoration: "underline" }}>Contact our team.</a></p>
       <noscript><p><a href={DONATE_URL}>Choose your amount and frequency directly on HCB.</a></p></noscript>
     </section>
   );
