@@ -120,11 +120,6 @@ export default function Hackathon() {
           </div>
         </section>
 
-        <section className={s.pressMention} aria-label="Additional educational sponsor">
-          <div><p className={s.eyebrow}>Educational support</p><strong>Interview Cake</strong><p>Up to 50 seven-day full-access coding interview preparation course licenses are available for attendees. Access details will be shared with eligible participants.</p></div>
-          <a className={s.secondary} href="https://www.interviewcake.com/" target="_blank" rel="noopener noreferrer">Explore Interview Cake <span aria-hidden="true">↗</span></a>
-        </section>
-
         <section className={s.schedule} aria-labelledby="schedule-title">
           <header className={s.sectionHead}><p className={s.eyebrow}>Your day at OpenByte Hacks</p><h2 id="schedule-title">From check-in to awards.</h2><p>Here is the planned event flow. Final times and submission instructions will be sent to registered students.</p></header>
           <ol className={s.agenda}>
