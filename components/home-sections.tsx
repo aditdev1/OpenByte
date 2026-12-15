@@ -13,6 +13,7 @@ import {
   DEVICE_FORM_URL,
   POSITIONS_URL,
   TRIBUNE_URL,
+  ASHBURN_TODAY_URL,
   external,
 } from "../lib/site-content";
 import s from "../app/home.module.css";
@@ -24,6 +25,7 @@ const SPONSORS = [
   { name: "Momen", href: "https://momen.app/", tone: s.wmBold },
   { name: "Hack Club", href: "https://hackclub.com", tone: s.wmMono },
   { name: "Bulldog Tribune", href: TRIBUNE_URL, tone: s.wmBold },
+  { name: "Ashburn Today", href: ASHBURN_TODAY_URL, tone: s.wmBold },
 ];
 
 const ADEEPT_POST =
@@ -224,6 +226,7 @@ export function HomeSections() {
                   </ul>
                 </div>
               </div>
+              <a className={s.textLink} href={ASHBURN_TODAY_URL} {...external}>Read our hackathon coverage in Ashburn Today <ArrowRight size={18} aria-hidden="true" /></a>
             </div>
           </div>
         </div>
