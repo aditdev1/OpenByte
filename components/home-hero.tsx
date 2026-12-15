@@ -14,7 +14,7 @@ import { HACKATHON } from "../lib/hackathon";
 const navigation = [
   { label: "OpenByte Hacks", href: "/hackathon/" },
   { label: "Programs", href: "#programs" },
-  { label: "Impact", href: "#progress" },
+  { label: "Impact", href: "/impact/" },
   { label: "Play", href: "/play/" },
   { label: "Get in touch", href: "#contact" },
 ];
@@ -150,7 +150,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
             <p>We’re a student-led, fiscally sponsored nonprofit initiative expanding access to hands-on coding, electronics, everyday digital skills and donated technology.</p>
             <div className={styles.missionActions}>
               <a href="#programs" className={styles.missionPrimary}>Explore our programs <ArrowUpRight size={18} aria-hidden="true" /></a>
-              <a href="#progress">Our impact <ArrowRight size={18} aria-hidden="true" /></a>
+              <a href="/impact/">Our impact <ArrowRight size={18} aria-hidden="true" /></a>
             </div>
             <a href="#team" className={styles.missionTeam}>
               <img src="/media/hero/openbyte-team.webp" width={72} height={64} loading="lazy" decoding="async" alt="" />
