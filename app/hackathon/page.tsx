@@ -28,6 +28,8 @@ const questions = [
   { question: "Do I need a team before registering?", answer: "No. Everyone registers individually. You can work alone or form a team of up to three students on the day of the event. Projects will be submitted through Devpost, with instructions provided before the event." },
   { question: "What if I don't have a laptop?", answer: "You can still register. Tell us on the registration form if you need a laptop, and our team will follow up about equipment availability." },
   { question: "Does registration guarantee a spot?", answer: "No. Space is limited. A parent or guardian should complete the student form, and our team will confirm participation and send additional details by email." },
+  { question: "Is this an online event?", answer: "The hackathon on January 9 is in person at Stone Bridge High School. Any optional preparation resources will be shared separately." },
+  { question: "What can I build?", answer: "Create an app, game, website or another technology project. You can start with a simple idea, work independently or with friends, and learn as you go." },
   { question: "What about photos and accommodations?", answer: "A separate media consent form will be provided before the event. You can also request a private follow-up about accessibility or dietary accommodations on the registration form." },
 ];
 
@@ -42,12 +44,13 @@ export default function Hackathon() {
             <p className={s.eyebrow}><span aria-hidden="true" className={s.dot} /> January 9, 2027 · Ashburn, VA</p>
             <h1 id="hackathon-title">OpenByte<br />Hacks 2027.</h1>
             <p className={s.lead}>Your idea. One day to build it.</p>
-            <p className={s.intro}>A free, beginner-friendly hackathon where middle and high school students learn, build real projects, and compete for prizes. No coding experience needed.</p>
+            <p className={s.intro}>Make a game, app or website with friends, learn from beginner-friendly workshops, and compete for prizes. No coding experience needed.</p>
             <div className={s.actions}>
               <a className={s.primary} href={event.studentUrl}>Student registration <span aria-hidden="true">↗</span></a>
-              <a className={s.secondary} href="#event-details">Event details <span aria-hidden="true">↓</span></a>
+              <a className={s.secondary} href="#prizes">Explore prizes <span aria-hidden="true">↓</span></a>
             </div>
-            <p className={s.note}>Space is limited. Registration is confirmed by email.</p>
+            <ul className={s.heroHighlights} aria-label="Event highlights"><li>Free entry</li><li>Grades 7–12</li><li>Teams of 1–3</li><li>In person</li></ul>
+            <p className={s.note}>A parent or guardian should complete the registration form. Space is limited; confirmation is sent by email.</p>
           </div>
           <figure className={s.heroPhoto}>
             <img src="/media/openbyte-workshops/workshop-coding.webp"
@@ -85,17 +88,41 @@ export default function Hackathon() {
           <p className={s.note}>Final workshop and judging times will be shared before the event.</p>
         </section>
 
-        <section className={s.divisionSection} aria-labelledby="division-title">
+        <section id="prizes" className={s.divisionSection} aria-labelledby="division-title">
           <div className={s.divisionIntro}>
             <p className={s.eyebrow}>Competition &amp; prizes</p>
             <h2 id="division-title">Two divisions.<br />Room for every skill level.</h2>
             <p>Students compete in their own grade-level division. Bring a project you're proud to present.</p>
           </div>
           <div className={s.divisions}>
-            <article><span>Middle school</span><h3>Grades 7–8</h3><p>Explore new skills and share a project of your own.</p></article>
-            <article><span>High school</span><h3>Grades 9–12</h3><p>Turn an idea into a working project and present it to judges.</p></article>
+            <article><span>Middle school · Grades 7–8</span><h3>Build your first project.</h3><p>First, second and third place awards in your own division. Beginners are welcome.</p></article>
+            <article><span>High school · Grades 9–12</span><h3>Bring your best idea.</h3><p>First, second and third place awards in your own division. Show judges what you created.</p></article>
           </div>
-          <p className={s.divisionNote}>Prizes and judging details will be announced before the event.</p>
+          <div className={s.divisionNote}><strong>More ways to win.</strong><p>We plan to offer Most Innovative Project and Best Theme awards, hourly raffles, and physical prizes including Nintendo Switch Lite consoles. Final physical prize allocations and raffle details will be announced before the event.</p></div>
+        </section>
+
+        <section className={s.creditSection} aria-labelledby="credits-title">
+          <div className={s.sectionHead}>
+            <p className={s.eyebrow}>Supported by Momen</p>
+            <h2 id="credits-title">Build with more possibilities.</h2>
+            <p>Our platform sponsor <a href="https://momen.app/" target="_blank" rel="noopener noreferrer">Momen</a> is supporting participants with credits for its app-building platform.</p>
+          </div>
+          <div className={s.creditAmounts}>
+            <article><span>$100</span><h3>For every participant</h3><p>Momen platform credits to explore and build.</p></article>
+            <article><span>$2,000</span><h3>Per individual winner</h3><p>Additional Momen credits for each member of the eight winning teams.</p></article>
+            <p className={s.creditFine}>Platform credits are not cash or gift cards. Redemption instructions will be provided to eligible participants.</p>
+          </div>
+        </section>
+
+        <section className={s.schedule} aria-labelledby="schedule-title">
+          <header className={s.sectionHead}><p className={s.eyebrow}>Your day at OpenByte Hacks</p><h2 id="schedule-title">From check-in to awards.</h2><p>Here is the planned event flow. Final times and submission instructions will be sent to registered students.</p></header>
+          <ol className={s.agenda}>
+            <li><span>8:30 AM</span><div><h3>Check-in &amp; welcome</h3><p>Meet other participants and get settled.</p></div></li>
+            <li><span>Morning</span><div><h3>Workshops &amp; project planning</h3><p>Learn the basics, choose an idea and form your team.</p></div></li>
+            <li><span>Midday</span><div><h3>Build &amp; test</h3><p>Work on your project, ask for help and prepare your submission.</p></div></li>
+            <li><span>Afternoon</span><div><h3>Submissions, judging &amp; awards</h3><p>Share your project and celebrate the winners.</p></div></li>
+            <li><span>4:00 PM</span><div><h3>Planned dismissal</h3><p>Event hours are tentative.</p></div></li>
+          </ol>
         </section>
 
         <section className={s.faq} aria-labelledby="faq-title">
@@ -114,6 +141,7 @@ export default function Hackathon() {
           </div>
         </section>
       </main>
+      <aside className={s.mobileRegister} aria-label="Quick registration"><span>Jan 9 · Free entry</span><a className={s.primary} href={event.studentUrl}>Register <span aria-hidden="true">↗</span></a></aside>
       <HomeFooter homePath="/" />
     </div>
   );
