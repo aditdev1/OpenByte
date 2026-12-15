@@ -6,7 +6,7 @@ import shell from "../page.module.css";
 import s from "./hackathon.module.css";
 
 const title = "OpenByte Hacks 2027 | Free Student Hackathon";
-const description = "Join OpenByte on January 9, 2027, at Stone Bridge High School in Ashburn, Virginia for a free, beginner-friendly hackathon for grades 7–12.";
+const description = "Join OpenByte on January 9, 2027, at Stone Bridge High School in Ashburn, Virginia for a free hackathon for grades 7–12 with workshops, project awards and sponsored platform credits.";
 const image = "/media/openbyte-workshops/workshop-coding.webp";
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ const questions = [
 
 export default function Hackathon() {
   return (
-    <div className={shell.page}>
+    <div className={`${shell.page} ${s.eventPage}`}>
       <a className={shell.skipLink} href="#main-content">Skip to main content</a>
       <SiteNav />
       <main id="main-content" tabIndex={-1} className={s.layout}>
