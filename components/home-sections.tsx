@@ -117,8 +117,8 @@ export function HomeSections() {
             <h2 id="progress-title" className={s.h2} data-split>
               <Split text="What our community has built." />
             </h2>
-            <a className={s.textLink} href="#programs" data-reveal>
-              See our programs <ArrowRight size={18} aria-hidden="true" />
+            <a className={s.textLink} href="/impact/" data-reveal>
+              View our impact report <ArrowRight size={18} aria-hidden="true" />
             </a>
           </div>
           <div className={s.mapFrame} aria-hidden="true">
@@ -627,7 +627,7 @@ export function HomeFooter({ homePath = "" }: { homePath?: string }) {
               <li><a href={`${homePath}#programs`}>Programs</a></li>
               <li><a href="/classes/">Arduino classes</a></li>
               <li><a href="/hackathon/">OpenByte Hacks 2027</a></li>
-              <li><a href={`${homePath}#progress`}>Progress</a></li>
+              <li><a href="/impact/">Impact</a></li>
               <li><a href={`${homePath}#drives`}>Device drives</a></li>
             </ul>
           </div>
