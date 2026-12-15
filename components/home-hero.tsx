@@ -132,7 +132,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
                 Build an app, website or game in a day. Join beginner-friendly workshops, compete in your grade-level division, and take part in planned raffles. No coding experience needed.
               </p>
               <div className={`${styles.heroActions} ${styles.hacksActions}`} data-hero-copy>
-                <a className={styles.primaryButton} href={HACKATHON.studentUrl} data-motion-link>
+                <a className={styles.primaryButton} href={HACKATHON.studentUrl} target="_blank" rel="noopener noreferrer" data-motion-link>
                   Register as a student <ArrowUpRight size={20} aria-hidden="true" />
                 </a>
                 <a className={styles.hacksSecondary} href="/hackathon/">
