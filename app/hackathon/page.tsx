@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { SiteNav } from "../../components/site-nav";
 import { HomeFooter } from "../../components/home-sections";
 import { HACKATHON as event } from "../../lib/hackathon";
+import { ASHBURN_TODAY_URL } from "../../lib/site-content";
 import shell from "../page.module.css";
 import s from "./hackathon.module.css";
 
@@ -59,6 +60,11 @@ export default function Hackathon() {
             <figcaption>Writing code at a previous OpenByte workshop.</figcaption>
           </figure>
         </section>
+
+        <aside className={s.pressMention} aria-label="Local news coverage">
+          <div><p className={s.eyebrow}>In the news · December 10, 2026</p><strong>Featured in Ashburn Today</strong><p>Local news coverage of OpenByte Hacks 2027, including the event, prizes and our previous workshops.</p></div>
+          <a className={s.secondary} href={ASHBURN_TODAY_URL} target="_blank" rel="noopener noreferrer">Read the article <span aria-hidden="true">↗</span></a>
+        </aside>
 
         <section id="event-details" className={s.details} aria-labelledby="details-title">
           <h2 id="details-title" className={s.eyebrow}>At a glance</h2>
