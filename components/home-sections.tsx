@@ -22,6 +22,8 @@ const SPONSORS = [
   { name: "Adeept", href: "https://www.adeept.com/", tone: s.wmTight },
   { name: "Ashburn Art Classes", href: "https://ashburnartclasses.com/", tone: s.wmCaps },
   { name: "Robeks of Loudoun", href: "https://order.robeks.com/menu/ashburn", tone: s.wmLight },
+  { name: "Finanzeal Solutions", href: "https://finanzeal.com/", tone: s.wmBold },
+  { name: "Interview Cake", href: "https://www.interviewcake.com/", tone: s.wmTight },
   { name: "Momen", href: "https://momen.app/", tone: s.wmBold },
   { name: "Hack Club", href: "https://hackclub.com", tone: s.wmMono },
   { name: "Bulldog Tribune", href: TRIBUNE_URL, tone: s.wmBold },
