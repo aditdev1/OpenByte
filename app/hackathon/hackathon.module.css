@@ -136,3 +136,6 @@
 .pressMention p:not(.eyebrow) { color:var(--hero-muted); font-size:14px; max-width:65ch; }
 .pressMention a { flex-shrink:0; }
 @media(max-width:640px){ .pressMention { flex-direction:column; align-items:stretch; gap:12px; } }
+
+.prizeList { margin:18px 0 0; padding:0; list-style:none; color:#fff; font-size:14px; line-height:1.5; }
+.prizeList li { border-top:1px solid #6f9195; padding:9px 0; overflow-wrap:anywhere; }
