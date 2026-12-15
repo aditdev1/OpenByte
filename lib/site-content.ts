@@ -40,3 +40,5 @@ void loop() {
   digitalWrite(13, LOW);
   delay(500);
 }`;
+
+export const ASHBURN_TODAY_URL = "https://ashburntoday.com/openbyte-hacks-2027-stone-bridge-student-hackathon/";
