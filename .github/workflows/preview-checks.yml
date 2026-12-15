@@ -67,6 +67,15 @@ jobs:
                   assert.match(await page.locator('h1').innerText(), /Learning by doing/);
                   assert(await page.locator('#program-results').isVisible());
                 }
+                if (path === '/' || path === '/hackathon/') {
+                  const forms = page.locator('a[href="https://forms.gle/wDaYkyC88M1fAuYS9"], a[href="https://forms.gle/hKbVZ2paS1uU66Yx7"]');
+                  assert(await forms.count() > 0, 'Registration buttons missing');
+                  for (const form of await forms.all()) {
+                    assert.equal(await form.getAttribute('target'), '_blank');
+                    const rel = (await form.getAttribute('rel') || '').split(/\s+/);
+                    assert(rel.includes('noopener') && rel.includes('noreferrer'));
+                  }
+                }
                 if (path === '/hackathon/') {
                   await page.locator('h1').waitFor();
                   assert.match(await page.locator('h1').innerText(), /Hacks 2027/);

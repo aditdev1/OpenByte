@@ -47,11 +47,11 @@ export default function Hackathon() {
             <p className={s.lead}>Your idea. One day to build it.</p>
             <p className={s.intro}>Make a game, app or website with friends, learn from beginner-friendly workshops, and compete for prizes. No coding experience needed.</p>
             <div className={s.actions}>
-              <a className={s.primary} href={event.studentUrl}>Student registration <span aria-hidden="true">↗</span></a>
+              <a className={s.primary} href={event.studentUrl} target="_blank" rel="noopener noreferrer">Student registration <span aria-hidden="true">↗</span></a>
               <a className={s.secondary} href="#prizes">Explore prizes <span aria-hidden="true">↓</span></a>
             </div>
             <ul className={s.heroHighlights} aria-label="Event highlights"><li>Free entry</li><li>Grades 7–12</li><li>Teams of 1–3</li><li>In person</li></ul>
-            <p className={s.note}>A parent or guardian should complete the registration form. Space is limited; confirmation is sent by email.</p>
+            <p className={s.note}>A parent or guardian should complete the registration form. Space is limited; confirmation is sent by email. Registration forms open in a new tab.</p>
           </div>
           <figure className={s.heroPhoto}>
             <img src="/media/openbyte-workshops/workshop-coding.webp"
@@ -141,13 +141,13 @@ export default function Hackathon() {
         <section className={s.closing} aria-labelledby="register-title">
           <div><p className={s.eyebrow}>January 9 · Stone Bridge High School</p><h2 id="register-title">Ready to build?</h2><p>Register individually, even if you plan to compete with friends. A parent or guardian should complete the student form.</p></div>
           <div className={s.closingActions}>
-            <a className={s.primary} href={event.studentUrl}>Register as a student <span aria-hidden="true">↗</span></a>
-            <a className={s.secondary} href={event.volunteerUrl}>Volunteer registration <span aria-hidden="true">↗</span></a>
+            <a className={s.primary} href={event.studentUrl} target="_blank" rel="noopener noreferrer">Register as a student <span aria-hidden="true">↗</span></a>
+            <a className={s.secondary} href={event.volunteerUrl} target="_blank" rel="noopener noreferrer">Volunteer registration <span aria-hidden="true">↗</span></a>
             <a className={s.privacyLink} href="/privacy/">OpenByte privacy policy</a>
           </div>
         </section>
       </main>
-      <aside className={s.mobileRegister} aria-label="Quick registration"><span>Jan 9 · Free entry</span><a className={s.primary} href={event.studentUrl}>Register <span aria-hidden="true">↗</span></a></aside>
+      <aside className={s.mobileRegister} aria-label="Quick registration"><span>Jan 9 · Free entry</span><a className={s.primary} href={event.studentUrl} target="_blank" rel="noopener noreferrer">Register <span aria-hidden="true">↗</span></a></aside>
       <HomeFooter homePath="/" />
     </div>
   );
