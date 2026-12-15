@@ -103,7 +103,7 @@
 /* Event refresh: restrained typography, clear awards and a mobile registration shortcut. */
 .heroHighlights { display:flex; flex-wrap:wrap; gap:8px 18px; padding:0; margin:20px 0 0; list-style:none; font-size:13px; font-weight:600; color:var(--hero-ink); }
 .heroHighlights li { border-bottom:1px solid var(--hero-rule); padding-bottom:5px; }
-#prizes { scroll-margin-top:24px; }
+.divisionSection { scroll-margin-top:24px; }
 .divisionNote strong { color:white; font-size:18px; font-weight:550; }
 .divisionNote p { margin-top:8px; max-width:85ch; }
 .creditSection,.schedule { padding:clamp(40px,6vw,88px) clamp(12px,2.8vw,48px); border-bottom:1px solid var(--hero-rule); }
@@ -126,6 +126,7 @@
   .creditAmounts { gap:12px; }
   .creditAmounts article > span { font-size:clamp(29px,9vw,48px); }
   .agenda li { grid-template-columns:85px minmax(0,1fr); gap:12px; }
-  .mobileRegister { display:flex; position:sticky; bottom:0; z-index:20; align-items:center; justify-content:space-between; gap:8px; background:#fafaf8; border-top:1px solid var(--hero-rule); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); color:var(--hero-ink); font-size:12px; }
+  .mobileRegister { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:20; align-items:center; justify-content:space-between; gap:8px; background:#fafaf8; border-top:1px solid var(--hero-rule); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); color:var(--hero-ink); font-size:12px; }
   .mobileRegister .primary { min-height:44px; padding:10px 14px; }
+  .layout { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
