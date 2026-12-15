@@ -12,10 +12,10 @@ import styles from "../app/page.module.css";
 import { HACKATHON } from "../lib/hackathon";
 
 const navigation = [
-  { label: "Play", href: "/play/" },
   { label: "OpenByte Hacks", href: "/hackathon/" },
-  { label: "Our programs", href: "#programs" },
-  { label: "Meet the team", href: "#team" },
+  { label: "Programs", href: "#programs" },
+  { label: "Impact", href: "#progress" },
+  { label: "Play", href: "/play/" },
   { label: "Get in touch", href: "#contact" },
 ];
 
@@ -129,15 +129,14 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
               </h1>
               <p className={styles.hacksTagline} data-hero-copy>A free hackathon for grades 7–12.</p>
               <p className={styles.description} data-hero-copy>
-                Build a project, attend beginner-friendly workshops, and compete for prizes.
-                No coding experience needed.
+                Build an app, website or game in a day. Join beginner-friendly workshops, compete in your grade-level division, and take part in planned raffles. No coding experience needed.
               </p>
               <div className={`${styles.heroActions} ${styles.hacksActions}`} data-hero-copy>
                 <a className={styles.primaryButton} href={HACKATHON.studentUrl} data-motion-link>
                   Register as a student <ArrowUpRight size={20} aria-hidden="true" />
                 </a>
                 <a className={styles.hacksSecondary} href="/hackathon/">
-                  Learn more <ArrowRight size={18} aria-hidden="true" />
+                  Event &amp; prizes <ArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -148,9 +147,9 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
           <div className={styles.missionCopy}>
             <p className={styles.missionLabel}>About OpenByte · Ashburn, Virginia</p>
             <h2 id="mission-title">We’re students helping people learn technology.</h2>
-            <p>We teach kids coding and electronics, help older adults with everyday tech, and collect donated devices.</p>
+            <p>We’re a student-led, fiscally sponsored nonprofit initiative expanding access to hands-on coding, electronics, everyday digital skills and donated technology.</p>
             <div className={styles.missionActions}>
-              <a href="/classes/" className={styles.missionPrimary}>Explore our classes <ArrowUpRight size={18} aria-hidden="true" /></a>
+              <a href="#programs" className={styles.missionPrimary}>Explore our programs <ArrowUpRight size={18} aria-hidden="true" /></a>
               <a href="#progress">Our impact <ArrowRight size={18} aria-hidden="true" /></a>
             </div>
             <a href="#team" className={styles.missionTeam}>
