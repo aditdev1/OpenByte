@@ -99,3 +99,33 @@
   .closing { flex-direction: column; align-items: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { .primary, .secondary { transition: none; } }
+
+/* Event refresh: restrained typography, clear awards and a mobile registration shortcut. */
+.heroHighlights { display:flex; flex-wrap:wrap; gap:8px 18px; padding:0; margin:20px 0 0; list-style:none; font-size:13px; font-weight:600; color:var(--hero-ink); }
+.heroHighlights li { border-bottom:1px solid var(--hero-rule); padding-bottom:5px; }
+#prizes { scroll-margin-top:24px; }
+.divisionNote strong { color:white; font-size:18px; font-weight:550; }
+.divisionNote p { margin-top:8px; max-width:85ch; }
+.creditSection,.schedule { padding:clamp(40px,6vw,88px) clamp(12px,2.8vw,48px); border-bottom:1px solid var(--hero-rule); }
+.creditSection { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:start; gap:32px; }
+.creditSection a { text-decoration:underline; text-underline-offset:3px; }
+.creditAmounts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.creditAmounts article { border-top:2px solid #087c99; padding:22px 0 10px; min-width:0; }
+.creditAmounts article > span { display:block; font-size:clamp(36px,4.4vw,68px); letter-spacing:-.06em; line-height:1.05; color:#086b82; margin-bottom:16px; }
+.creditAmounts h3 { font-size:clamp(19px,2vw,26px); margin-bottom:10px; }
+.creditAmounts p,.agenda p { color:var(--hero-muted); font-size:15px; }
+.creditFine { grid-column:1/-1; font-size:13px !important; }
+.schedule { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(24px,5vw,72px); }
+.agenda { list-style:none; padding:0; margin:0; }
+.agenda li { display:grid; grid-template-columns:minmax(0,105px) minmax(0,1fr); gap:16px; padding:20px 0; border-top:1px solid var(--hero-rule); }
+.agenda li > span { color:#086b82; font-size:13px; font-weight:600; line-height:1.5; }
+.agenda h3 { font-size:21px; margin-bottom:6px; }
+.mobileRegister { display:none; }
+@media (max-width:900px) { .creditSection,.schedule { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px) {
+  .creditAmounts { gap:12px; }
+  .creditAmounts article > span { font-size:clamp(29px,9vw,48px); }
+  .agenda li { grid-template-columns:85px minmax(0,1fr); gap:12px; }
+  .mobileRegister { display:flex; position:sticky; bottom:0; z-index:20; align-items:center; justify-content:space-between; gap:8px; background:#fafaf8; border-top:1px solid var(--hero-rule); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); color:var(--hero-ink); font-size:12px; }
+  .mobileRegister .primary { min-height:44px; padding:10px 14px; }
+}
