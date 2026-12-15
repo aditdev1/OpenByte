@@ -21,6 +21,7 @@ const SPONSORS = [
   { name: "Adeept", href: "https://www.adeept.com/", tone: s.wmTight },
   { name: "Ashburn Art Classes", href: "https://ashburnartclasses.com/", tone: s.wmCaps },
   { name: "Robeks of Loudoun", href: "https://order.robeks.com/menu/ashburn", tone: s.wmLight },
+  { name: "Momen", href: "https://momen.app/", tone: s.wmBold },
   { name: "Hack Club", href: "https://hackclub.com", tone: s.wmMono },
   { name: "Bulldog Tribune", href: TRIBUNE_URL, tone: s.wmBold },
 ];
@@ -112,12 +113,12 @@ export function HomeSections() {
       <section id="progress" className={`${s.figures} ${s.impactBand}`} aria-labelledby="progress-title" data-grow>
         <div className={s.mapStage}>
           <div className={s.mapHead}>
-            <p className={s.caption} data-reveal>Fall 2026 · November update</p>
+            <p className={s.caption} data-reveal>Our impact · 2026</p>
             <h2 id="progress-title" className={s.h2} data-split>
               <Split text="What our community has built." />
             </h2>
-            <a className={s.textLink} href="/classes/#lesson-circuits" data-reveal>
-              Explore our classes <ArrowRight size={18} aria-hidden="true" />
+            <a className={s.textLink} href="#programs" data-reveal>
+              See our programs <ArrowRight size={18} aria-hidden="true" />
             </a>
           </div>
           <div className={s.mapFrame} aria-hidden="true">
@@ -145,17 +146,17 @@ export function HomeSections() {
             <li data-reveal-item>
               <span className={s.progressNum}>40+</span>
               <h3>Students Taught</h3>
-              <p>OpenByte estimates that 40–50 individual students have attended across our programs. That estimate includes 17 students whose attendance was independently verified through Brambleton Builders Lab records.</p>
+              <p>Estimated reach across our programs, including 17 students with verified attendance at Brambleton Builders Lab.</p>
             </li>
             <li data-reveal-item>
-              <span className={s.progressNum}>$2,295.19</span>
+              <span className={s.progressNum}>$2K+</span>
               <h3>Raised toward our $5,000 goal</h3>
-              <p>23 confirmed gifts as of November 20. <a href="/donate/">See live fundraising progress</a>.</p>
+              <p>Our November 20 snapshot recorded $2,295.19 from 23 gifts. <a href="/donate/">See current fundraising progress</a>.</p>
             </li>
             <li data-reveal-item>
-              <span className={s.progressNum}>4</span>
-              <h3>Featured community partners</h3>
-              <p>Brambleton Builders Lab partnered on instruction. Adeept, Ashburn Art Classes, and Robeks of Loudoun contributed kits or funding.</p>
+              <span className={s.progressNum}>6</span>
+              <h3>Arduino program sessions</h3>
+              <p>Our fall electronics curriculum covered circuits, programming and hands-on projects through a six-session program. <a href="/classes/">Explore the curriculum</a>.</p>
             </li>
           </ul>
         </div>
@@ -232,7 +233,7 @@ export function HomeSections() {
       <section id="programs" className={s.section} aria-labelledby="programs-title">
         <div className={s.wrap}>
           <h2 id="programs-title" className={`${s.h2} ${s.sectionTitle}`} data-split>
-            <Split text="Here’s what we’re working on." />
+            <Split text="Learn, build and get involved." />
           </h2>
           <div data-reveal>
             <ProgramExplorer />
@@ -279,8 +280,7 @@ export function HomeSections() {
                   <Split text="The best part is seeing it click." />
                 </h2>
                 <p className={s.lead} data-reveal>
-                  Students build something, explain it, and leave knowing they
-                  can do more than they thought.
+                  Students practice problem-solving, teamwork and communication by building projects and explaining how they work.
                 </p>
               </div>
             }
