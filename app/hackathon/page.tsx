@@ -101,10 +101,10 @@ export default function Hackathon() {
             <p>Students compete in their own grade-level division. Bring a project you're proud to present.</p>
           </div>
           <div className={s.divisions}>
-            <article><span>Middle school · Grades 7–8</span><h3>Build your first project.</h3><p>First, second and third place awards in your own division. Beginners are welcome.</p></article>
-            <article><span>High school · Grades 9–12</span><h3>Bring your best idea.</h3><p>First, second and third place awards in your own division. Show judges what you created.</p></article>
+            <article><span>Middle school · Grades 7–8</span><h3>Build your first project.</h3><p>First, second and third place awards in your own division. Beginners are welcome.</p><ul className={s.prizeList}><li>Sphero Mini Activity Kit</li><li>JBL Clip 5</li><li>LEGO Technic set</li></ul></article>
+            <article><span>High school · Grades 9–12</span><h3>Bring your best idea.</h3><p>First, second and third place awards in your own division. Show judges what you created.</p><ul className={s.prizeList}><li>Nintendo Switch Lite</li><li>Acer Nitro gaming monitor</li><li>AULA F75 mechanical keyboard</li></ul></article>
           </div>
-          <div className={s.divisionNote}><strong>More ways to win.</strong><p>We plan to offer Most Innovative Project and Best Theme awards, hourly raffles, and physical prizes including Nintendo Switch Lite consoles. Final physical prize allocations and raffle details will be announced before the event.</p></div>
+          <div className={s.divisionNote}><strong>More ways to win.</strong><p>Planned special awards include a Raspberry Pi starter kit for Most Innovative Project and an Anker Nano power bank for Best Theme, plus hourly mini raffles and a final raffle. Prize lists are based on our published event flyer; final placements and availability are subject to confirmation.</p></div>
         </section>
 
         <section className={s.creditSection} aria-labelledby="credits-title">
@@ -118,6 +118,11 @@ export default function Hackathon() {
             <article><span>$2,000</span><h3>Per individual winner</h3><p>Additional Momen credits for each member of the eight winning teams.</p></article>
             <p className={s.creditFine}>Platform credits are not cash or gift cards. Redemption instructions will be provided to eligible participants.</p>
           </div>
+        </section>
+
+        <section className={s.pressMention} aria-label="Additional educational sponsor">
+          <div><p className={s.eyebrow}>Educational support</p><strong>Interview Cake</strong><p>Up to 50 seven-day full-access coding interview preparation course licenses are available for attendees. Access details will be shared with eligible participants.</p></div>
+          <a className={s.secondary} href="https://www.interviewcake.com/" target="_blank" rel="noopener noreferrer">Explore Interview Cake <span aria-hidden="true">↗</span></a>
         </section>
 
         <section className={s.schedule} aria-labelledby="schedule-title">
