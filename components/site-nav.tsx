@@ -7,10 +7,10 @@ import { X } from "@phosphor-icons/react/dist/csr/X";
 import s from "../app/page.module.css";
 
 const LINKS = [
-  { href: "/play/", label: "Play" },
   { href: "/hackathon/", label: "OpenByte Hacks" },
-  { href: "/#programs", label: "Our programs" },
-  { href: "/#team", label: "Our story" },
+  { href: "/#programs", label: "Programs" },
+  { href: "/impact/", label: "Impact" },
+  { href: "/play/", label: "Play" },
   { href: "/#contact", label: "Get in touch" },
 ];
 

@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
+    { url: "https://openbyte-np.org/impact/", changeFrequency: "monthly", priority: 0.8 },
     { url: "https://openbyte-np.org/play/", changeFrequency: "daily", priority: 0.8 },
     { url: "https://openbyte-np.org/hackathon/", changeFrequency: "weekly", priority: 0.9 },
     { url: "https://openbyte-np.org/donate/", changeFrequency: "weekly", priority: 0.9 },
@@ -14,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: "https://openbyte-np.org/",
-      lastModified: new Date("2026-11-20"),
+      lastModified: new Date("2026-12-15"),
       changeFrequency: "weekly",
       priority: 1,
     },
