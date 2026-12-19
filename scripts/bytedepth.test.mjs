@@ -19,6 +19,7 @@ test('every prompt has many explained answers across all six ranks and no intern
     assert.ok(prompt.answers.length >= 8);
     assert.equal(new Set(prompt.answers.map(answer => answer.rank)).size, 6);
     assert.equal(new URL(prompt.source).protocol, 'https:');
+    assert.equal(new Set(prompt.answers.map(a => a.id)).size, prompt.answers.length, prompt.id + ': duplicate historical ID');
     const terms = new Map();
     for (const item of prompt.answers) {
       assert.ok(item.explanation.length >= 30);

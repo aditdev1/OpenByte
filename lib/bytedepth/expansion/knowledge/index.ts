@@ -29,6 +29,8 @@ export function extendKnowledge(prompts: Prompt[]) {
     const language = prompt.id === 'language';
     const claimed = new Map<string, string>();
     const folded = new Map<string, string>();
+    // Historical IDs can intentionally differ from display names after a catalog repair.
+    const historicalIds = new Set(prompt.answers.map(item => canonicalKey(item.id)));
     for (const item of prompt.answers) for (const name of [item.answer, ...item.aliases]) {
       claimed.set(normalize(name), item.id);
       folded.set(canonicalKey(name), item.id);
@@ -36,7 +38,7 @@ export function extendKnowledge(prompts: Prompt[]) {
     for (const row of data) {
       const [name, rank, , source] = row;
       const key = normalize(name);
-      if (!key || claimed.has(key) || folded.has(canonicalKey(name))) continue;
+      if (!key || claimed.has(key) || folded.has(canonicalKey(name)) || historicalIds.has(canonicalKey(name))) continue;
       claimed.set(key, name);
       folded.set(canonicalKey(name), name);
       const explanation = game ? `${name} is a video game listed in the release catalog for this category.` :
