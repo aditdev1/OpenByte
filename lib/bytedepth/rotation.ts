@@ -37,10 +37,11 @@ const groups: Group[] = ['software', 'systems', 'methods'];
 
 export function topic(id: string) {
   const atlas = atlasTopics[id];
-  if (atlas === 'gaming') return familyById.get('culture-game-studio')!;
+  if (atlas === 'gaming' || id === 'knowledge-games') return familyById.get('culture-game-studio')!;
   if (atlas === 'people') return familyById.get('culture-tech-ceo')!;
   if (atlas === 'ai') return familyById.get('culture-ai-company')!;
   if (atlas === 'space') return familyById.get('culture-planet-probe')!;
+  if (id === 'knowledge-selfhosted') return 'atlas-topic-software';
   return familyById.get(id) ?? (atlas ? `atlas-topic-${atlas}` : id);
 }
 
