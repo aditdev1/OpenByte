@@ -24,18 +24,21 @@ export function editDistance(a: string, b: string, weighted = false) {
   const left = Array.from(a);
   const right = Array.from(b);
   const unit = weighted ? 10 : 1;
-  const rows = Array.from({ length: left.length + 1 }, (_, i) =>
-    Array.from({ length: right.length + 1 }, (_, j) => i === 0 ? j * unit : j === 0 ? i * unit : 0));
+  let older = new Uint16Array(right.length + 1);
+  let previous = Uint16Array.from({ length: right.length + 1 }, (_, j) => j * unit);
+  let current = new Uint16Array(right.length + 1);
   for (let i = 1; i <= left.length; i++) {
+    current[0] = i * unit;
     for (let j = 1; j <= right.length; j++) {
-      rows[i][j] = Math.min(rows[i - 1][j] + unit, rows[i][j - 1] + unit,
-        rows[i - 1][j - 1] + (weighted ? substitution(left[i - 1], right[j - 1]) : Number(left[i - 1] !== right[j - 1])));
+      current[j] = Math.min(previous[j] + unit, current[j - 1] + unit,
+        previous[j - 1] + (weighted ? substitution(left[i - 1], right[j - 1]) : Number(left[i - 1] !== right[j - 1])));
       if (i > 1 && j > 1 && left[i - 1] === right[j - 2] && left[i - 2] === right[j - 1]) {
-        rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + (weighted ? 6 : 1));
+        current[j] = Math.min(current[j], older[j - 2] + (weighted ? 6 : 1));
       }
     }
+    [older, previous, current] = [previous, current, older];
   }
-  return rows[left.length][right.length];
+  return previous[right.length];
 }
 
 // A compact pronunciation hint, used only alongside spelling evidence.
@@ -48,7 +51,7 @@ function phoneticKey(word: string) {
 
 const letters = /^[\p{L} ]+$/u;
 
-export function buildRecognizer(entries: readonly AnswerTerm[]) {
+export function buildRecognizer(entries: readonly AnswerTerm[], options: { titlePunctuation?: boolean } = {}) {
   const lexicon = new Map<string, Set<string>>();
   for (const question of entries) {
     for (const term of [question.answer, ...question.aliases]) {
@@ -69,6 +72,17 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     compact.set(key, owners);
   }
 
+  // Punctuation may differ between releases or storefronts, but numbers and technical symbols stay meaningful.
+  const titleKey = (value: string) => /^[\p{L}\p{N}][\p{L}\p{N} :,.!?&'’\-]+$/u.test(value)
+    ? value.replace(/[ :,.!?'-]/g, '') : '';
+  const titles = new Map<string, Set<string>>();
+  if (options.titlePunctuation) for (const [term, ids] of lexicon) {
+    const key = titleKey(term);
+    if (key.length < 5) continue;
+    const owners = titles.get(key) ?? new Set<string>();
+    for (const id of ids) owners.add(id);
+    titles.set(key, owners);
+  }
   const candidates = [...compact].map(([term, ids]) => ({ term, ids, sound: phoneticKey(term) }));
 
   return function match(input: string): Match | null {
@@ -76,6 +90,11 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     if (!guess || guess.length > 120) return null;
     const exact = lexicon.get(guess);
     if (exact) return exact.size === 1 ? { id: [...exact][0], mark: 'correct' } : null;
+    if (options.titlePunctuation) {
+      const key = titleKey(guess);
+      const title = key && titles.get(key);
+      if (title) return title.size === 1 ? { id: [...title][0], mark: 'corrected' } : null;
+    }
     const plain = guess.replace(/(?<=\p{L})[.!?]$/u, '');
     // Punctuation after a known abbreviation ("JS!", "YT.") is a suggestion,
     // never a different technical token such as C+ or .NET.

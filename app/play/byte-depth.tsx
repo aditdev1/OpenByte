@@ -412,7 +412,7 @@ export function ByteDepth() {
             <div className={styles.stage} key={prompt.id}>
             <p className={styles.category}>{groupLabels[prompt.group]}</p>
             <h2 ref={promptHeading} tabIndex={-1} id="current-prompt">{prompt.title}</h2>
-            {!outcome && <p id="prompt-hint" className={styles.promptHint}>{prompt.hint}</p>}
+            {!outcome && <p className={styles.promptHint}><span id="prompt-hint">{prompt.hint}</span> <span data-known-answers>• {prompt.answers.length.toLocaleString('en-US')} known answers</span></p>}
             {outcome ? <>
               <div className={`${styles.reveal} ${answer ? styles[`rank${answer.rank}`] : ''}`} style={answer ? rankStyle(answer.rank) : undefined} role="status">
                 <div className={styles.revealBadge}><span aria-hidden="true" className={styles.rankGlyph}>{rank?.icon ?? '–'}</span><strong>{rank?.name ?? (outcome.mark === 'skipped' ? 'Skipped' : outcome.mark === 'timeout' ? 'Time’s up' : 'Answer not recognized')}</strong><b>{rank ? `+${rank.points}` : '0'} pts</b></div>

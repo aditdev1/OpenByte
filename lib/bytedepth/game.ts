@@ -1,3 +1,4 @@
+import { extendKnowledge, knowledgePrompts } from './expansion/knowledge/index.ts';
 import { atlasPrompts } from './expansion/atlas.ts';
 import { culturePrompts } from './expansion/culture.ts';
 import { fieldGuide } from './expansion/field-guide.ts';
@@ -23,7 +24,8 @@ export const MAX_SCORE = ROUND_SIZE * ranks[5].points;
 export const DAY_MS = 86_400_000;
 const expandedRoster = [...software, ...systems, ...methods, ...softwareExpansion, ...systemsExpansion, ...methodsExpansion];
 const previousRoster = [...expandedRoster, ...journeyPrompts];
-export const prompts = [...previousRoster, ...culturePrompts, ...atlasPrompts];
+const atlasRoster = [...previousRoster, ...culturePrompts, ...atlasPrompts];
+export const prompts = [...atlasRoster, ...knowledgePrompts];
 const catalog = new Map(prompts.map(prompt => [prompt.id, prompt]));
 const additions = coverage.trim().split(/\n\s*\n/).flatMap(block => {
   const [header, ...rows] = block.split('\n');
@@ -44,6 +46,7 @@ for (const row of [...playerFeedback.trim().split('\n'), ...additions, ...fieldG
   if (existing) existing.aliases.push(...aliases.filter(alias => !claimed.has(normalize(alias))));
   else prompt.answers.push({ id: answer, answer, aliases: aliases.filter(alias => !claimed.has(normalize(alias))), rank: Number(rank) as Rank, explanation });
 }
+extendKnowledge(prompts);
 export const bank = new Map(prompts.map(prompt => [prompt.id, prompt]));
 export type Mode = 'daily' | 'unlimited';
 export type Outcome = { mark: 'correct' | 'corrected' | 'missed' | 'skipped' | 'timeout'; guess: string; answerId?: string };
@@ -57,13 +60,24 @@ export function appendOutcome(round: Round, outcome: Outcome): Round {
   return { ...clearDeadline(round), answers: [...round.answers, outcome] };
 }
 
-const matchers = new Map(prompts.map(prompt => [prompt.id, buildRecognizer(prompt.answers)]));
+// Lazily index only recently played questions; keep the catalog itself stable for saved IDs.
+const matchers = new Map<string, ReturnType<typeof buildRecognizer>>();
+function matcherFor(id: string) {
+  const prompt = bank.get(id);
+  if (!prompt) return undefined;
+  let matcher = matchers.get(id);
+  if (matcher) matchers.delete(id);
+  else matcher = buildRecognizer(prompt.answers, { titlePunctuation: id.startsWith('atlas-game-') || id === 'knowledge-games' });
+  matchers.set(id, matcher);
+  if (matchers.size > 24) matchers.delete(matchers.keys().next().value!);
+  return matcher;
+}
 const answerByPrompt = new Map(prompts.map(prompt => [prompt.id, new Map(prompt.answers.map(answer => [answer.id, answer]))]));
 
 export function submitAnswer(promptId: string, input: string): Outcome {
   const guess = input.trim().slice(0, 120);
   if (!guess) return { mark: 'skipped', guess };
-  const match = matchers.get(promptId)?.(guess);
+  const match = matcherFor(promptId)?.(guess);
   return match ? { mark: match.mark, guess, answerId: match.id } : { mark: 'missed', guess };
 }
 
@@ -142,7 +156,8 @@ export function dailyRound(day: string) {
   const sunday = serial - dayOfWeek;
   // Freeze all earlier Daily rosters. Review this boundary before any delayed release.
   const cultureStart = Date.UTC(2026, 11, 20) / DAY_MS;
-  const roster = sunday >= cultureStart ? prompts : sunday >= expandedStart + 7 ? previousRoster : expandedRoster;
+  const knowledgeStart = Date.UTC(2026, 11, 27) / DAY_MS;
+  const roster = sunday >= knowledgeStart ? prompts : sunday >= cultureStart ? atlasRoster : sunday >= expandedStart + 7 ? previousRoster : expandedRoster;
   const used = new Set<string>();
   let round: string[] = [];
   for (let i = 0; i <= dayOfWeek; i++) {

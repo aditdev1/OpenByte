@@ -216,6 +216,7 @@ try {
   }
   assert.equal(await input(mobile.page).getAttribute('aria-describedby'), 'current-prompt prompt-hint');
   assert.equal(await mobile.page.locator('#prompt-hint').innerText(), bank.get(daily[0]).hint);
+  assert.match(await mobile.page.locator('[data-known-answers]').innerText(), new RegExp(bank.get(daily[0]).answers.length.toLocaleString('en-US') + ' known answers'));
   await mobile.page.setViewportSize({ width: 390, height: 844 });
   await input(mobile.page).fill('RoksDB');
   await input(mobile.page).press('Enter');

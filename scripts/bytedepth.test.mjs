@@ -19,6 +19,7 @@ test('every prompt has many explained answers across all six ranks and no intern
     assert.ok(prompt.answers.length >= 8);
     assert.equal(new Set(prompt.answers.map(answer => answer.rank)).size, 6);
     assert.equal(new URL(prompt.source).protocol, 'https:');
+    assert.equal(new Set(prompt.answers.map(a => a.id)).size, prompt.answers.length, prompt.id + ': duplicate historical ID');
     const terms = new Map();
     for (const item of prompt.answers) {
       assert.ok(item.explanation.length >= 30);
@@ -252,7 +253,7 @@ test('recognizes reported misses safely and corrects realistic partial and phone
 
 test('random guesses do not reliably resolve to catalog answers or rare finds', () => {
   // Keep the original seeded sample comparable with the released roster.
-  const ids = [...bank.keys()].filter(id => !id.startsWith('culture-') && !id.startsWith('atlas-'));
+  const ids = [...bank.keys()].filter(id => !id.startsWith('culture-') && !id.startsWith('atlas-') && !id.startsWith('knowledge-'));
   let seed = 761;
   let accepted = 0;
   let rare = 0;
@@ -461,4 +462,23 @@ test('a stray plural ending on a known word is a confirmable suggestion', () => 
   const match = submitAnswer('runtime', 'monos');
   assert.equal(match.mark, 'corrected');
   assert.equal(matchedAnswer('runtime', match).answer, 'Mono');
+});
+
+test('source-backed expansion has substantial coverage and stable scoring', () => {
+  assert.ok(prompts.filter(p => p.answers.length >= 500).length >= 20);
+  assert.ok(prompts.reduce((n,p) => n + p.answers.length, 0) >= 25000);
+  for (const id of ['knowledge-games', 'knowledge-selfhosted', 'language']) {
+    assert.ok(bank.get(id).answers.length >= 500, id);
+    assert.equal(new Set(bank.get(id).answers.map(a => a.rank)).size, 6);
+  }
+  assert.equal(submitAnswer('language','ABAP').mark, 'correct');
+  assert.equal(submitAnswer('language','JS').answerId, 'JavaScript');
+  assert.equal(submitAnswer('language','C+').mark, 'missed');
+  assert.equal(submitAnswer('knowledge-games','a random nonexistent game 12345').mark, 'missed');
+  const matcher = buildRecognizer([{ id: 'a', answer: 'Example: Quest 2', aliases: [] }, { id: 'b', answer: 'Example: Quest 3', aliases: [] }], {titlePunctuation: true});
+  assert.equal(matcher('Example Quest 2')?.id, 'a');
+  assert.equal(matcher('Example Quest 2')?.mark, 'corrected');
+  assert.equal(matcher('Example Quest 4'), null);
+  const old = { ids: ['language'], answers: [{mark: 'correct',guess: 'JS',answerId: 'JavaScript'}] };
+  assert.equal(roundScore(old), 10);
 });
