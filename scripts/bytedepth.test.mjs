@@ -58,7 +58,13 @@ test('every prompt accepts a familiar answer for at least 10 points', () => {
     'graph-algorithm': 'Google Maps',
     compression: 'zip file',
   };
-  assert.ok(prompts.every(prompt => prompt.answers.some(answer => answer.rank === 0)));
+  for (const prompt of prompts) {
+    const example = prompt.answers.find(answer => answer.rank === 0);
+    assert.ok(example, prompt.id + ': missing beginner example');
+    const outcome = submitAnswer(prompt.id, example.answer);
+    assert.equal(outcome.mark, 'correct', prompt.id + ': example must be accepted');
+    assert.equal(roundScore({ ids: [prompt.id], answers: [outcome] }), 10);
+  }
   for (const [id, guess] of Object.entries(beginnerAnswers)) {
     const outcome = submitAnswer(id, guess);
     assert.equal(outcome.mark, 'correct', `${id}: ${guess}`);

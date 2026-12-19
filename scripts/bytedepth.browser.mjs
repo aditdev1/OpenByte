@@ -214,8 +214,9 @@ try {
     const box = await input(mobile.page).boundingBox();
     assert.ok(box.width > 100 && box.y + box.height < 720, `Answer field on ${width}px: ${JSON.stringify(box)}`);
   }
-  assert.equal(await input(mobile.page).getAttribute('aria-describedby'), 'current-prompt prompt-hint');
+  assert.equal(await input(mobile.page).getAttribute('aria-describedby'), 'current-prompt prompt-hint prompt-example');
   assert.equal(await mobile.page.locator('#prompt-hint').innerText(), bank.get(daily[0]).hint);
+  assert.equal(await mobile.page.locator('#prompt-example').innerText(), 'Example: ' + bank.get(daily[0]).answers.find(answer => answer.rank === 0).answer);
   assert.match(await mobile.page.locator('[data-known-answers]').innerText(), new RegExp(bank.get(daily[0]).answers.length.toLocaleString('en-US') + ' known answers'));
   await mobile.page.setViewportSize({ width: 390, height: 844 });
   await input(mobile.page).fill('RoksDB');
