@@ -77,10 +77,37 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
     const exact = lexicon.get(guess);
     if (exact) return exact.size === 1 ? { id: [...exact][0], mark: 'correct' } : null;
     const plain = guess.replace(/(?<=\p{L})[.!?]$/u, '');
+    // Punctuation after a known abbreviation ("JS!", "YT.") is a suggestion,
+    // never a different technical token such as C+ or .NET.
+    if (plain !== guess) {
+      const punctuated = lexicon.get(plain);
+      if (punctuated) return punctuated.size === 1 ? { id: [...punctuated][0], mark: 'corrected' } : null;
+    }
+    // An extra plural ending on a known full word ("monos" -> "Mono")
+    // is a playful suggestion, not a guessed answer or a shortcut for acronyms.
+    if (/^\p{L}{4,}s$/u.test(plain)) {
+      const root = lexicon.get(plain.slice(0, -1));
+      if (root?.size === 1) return { id: [...root][0], mark: 'corrected' };
+    }
     const common = letters.test(plain) ? compact.get(simplify(plain)) : undefined;
     if (common) return common.size === 1 ? { id: [...common][0], mark: 'corrected' } : null;
     const typed = simplify(plain);
     if (typed.length < 5 || !letters.test(plain) || new Set(typed).size < 3) return null;
+
+    // Friendly recovery for elongated spellings such as "gooooogle".
+    // Keep only unique catalogue matches; never silently score them.
+    const unStretch = (value: string) => value.replace(/(\p{L})\1{2,}/gu, '$1');
+    if (unStretch(typed) !== typed) {
+      const stretched = unStretch(typed);
+      const matches = new Set<string>();
+      for (const { term, ids } of candidates) {
+        if (stretched === unStretch(term) || stretched === term.replace(/(\p{L})\1+/gu, '$1')) {
+          for (const id of ids) matches.add(id);
+        }
+      }
+      if (matches.size === 1) return { id: [...matches][0], mark: 'corrected' };
+      if (matches.size > 1) return null;
+    }
 
     const scores = new Map<string, { cost: number; eligible: boolean }>();
     const sound = phoneticKey(typed);
@@ -94,9 +121,13 @@ export function buildRecognizer(entries: readonly AnswerTerm[]) {
       const spelling = prefix ? 0 : editDistance(typed, term, true);
       const anchored = typed.slice(0, 2) === term.slice(0, 2) || typed.slice(-3) === term.slice(-3);
       const phonetic = length >= 7 && sound.length >= 3 && sound === candidateSound && spelling <= (sound.length >= 4 ? 30 : 24);
+      // A short but distinctive consonant pattern can recover a spoken or playful
+      // spelling; require an anchor and two vowel-bearing strings, not random keys.
+      const playful = length >= 5 && length <= 6 && anchored && sound.length >= 3 &&
+        sound === candidateSound && /[aeiouy]/.test(typed) && /[aeiouy]/.test(term) && spelling <= 20;
       const limit = length >= 13 && anchored ? 30 : length >= 10 && anchored ? 24 : length >= 8 ? 19 : length >= 7 && anchored ? 17 : 10;
-      const cost = Math.min(prefix ? 14 + Math.min(delta, 3) : spelling, phonetic ? 17 : Infinity);
-      const eligible = prefix || phonetic || cost <= limit;
+      const cost = Math.min(prefix ? 14 + Math.min(delta, 3) : spelling, phonetic ? 17 : playful ? 19 : Infinity);
+      const eligible = prefix || phonetic || playful || cost <= limit;
       if (!eligible && cost > limit + 4) continue;
       for (const id of ids) {
         const previous = scores.get(id);

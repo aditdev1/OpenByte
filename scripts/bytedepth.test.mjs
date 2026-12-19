@@ -434,3 +434,31 @@ test('catalog cleanups keep repaired titles, reject dataset fragments and preser
   assert.ok(prompts.every(prompt => prompt.id !== 'atlas-curated-video-edit-format'));
   assert.equal(topic('atlas-curated-three-d-format'), 'atlas-topic-media');
 });
+
+test('playful decoder handles common shorthand, stretched spellings and plausible phonetic edits', () => {
+  for (const alias of ['JS', 'java script', 'ECMAScript']) {
+    assert.equal(submitAnswer('language', alias).answerId, 'JavaScript');
+    assert.equal(submitAnswer('language', alias).mark, 'correct');
+  }
+  assert.equal(submitAnswer('language', 'JS!').mark, 'corrected');
+  assert.equal(matchedAnswer('language', submitAnswer('language', 'JS!')).answer, 'JavaScript');
+  const match = buildRecognizer([
+    { id: 'kronos', answer: 'Kronos', aliases: [] },
+    { id: 'games', answer: 'Games', aliases: [] },
+    { id: 'google', answer: 'Google', aliases: [] },
+  ]);
+  for (const [typed, expected] of [['kronso', 'kronos'], ['ronos', 'kronos'], ['james', 'games'], ['gooooogle', 'google']]) {
+    assert.equal(match(typed)?.id, expected, typed);
+    assert.equal(match(typed)?.mark, 'corrected', typed);
+  }
+  for (const typed of ['zzzzzzzz', 'boosnos', '12345', 'c+']) assert.equal(match(typed), null, typed);
+  for (const [id, typed] of [['culture-game-franchise', 'Minecraft'], ['culture-game-franchise', 'FNAF'], ['culture-game-studio', 'CDPR'], ['culture-social-platform', 'Threads']]) {
+    assert.equal(submitAnswer(id, typed).mark, 'correct', typed);
+  }
+});
+
+test('a stray plural ending on a known word is a confirmable suggestion', () => {
+  const match = submitAnswer('runtime', 'monos');
+  assert.equal(match.mark, 'corrected');
+  assert.equal(matchedAnswer('runtime', match).answer, 'Mono');
+});

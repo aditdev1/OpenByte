@@ -195,6 +195,12 @@ export class ExpeditionAudio {
     }
   }
 
+  playCorrection() {
+    if (this.context.state !== 'running') return;
+    const t = this.context.currentTime;
+    [64, 71, 76].forEach((pitch, i) => this.note(pitch, t + i * .07, .2, .042, this.effects, 'sine'));
+  }
+
   playTick(seconds: number) {
     if (this.context.state !== 'running') return;
     const t = this.context.currentTime;
