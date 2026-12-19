@@ -54,8 +54,8 @@ export function SiteNav() {
 
       <div className={s.headerActions}>
         <a className={s.donateLink} href="/donate/">Donate</a>
-        <a className={s.deviceButton} href="/#tech-donation">
-          Give a device <ArrowUpRight size={17} aria-hidden="true" />
+        <a className={s.deviceButton} href="/devices/">
+          Device access <ArrowUpRight size={17} aria-hidden="true" />
         </a>
         <button
           ref={toggleRef}
@@ -82,7 +82,7 @@ export function SiteNav() {
           </a>
         ))}
         <a href="/donate/" onClick={close}>Donate to OpenByte</a>
-        <a href="/#tech-donation" onClick={close}>Give a device</a>
+        <a href="/devices/" onClick={close}>Device access</a>
       </nav>
     </header>
   );

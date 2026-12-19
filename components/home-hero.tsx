@@ -9,6 +9,7 @@ import { HandHeart } from "@phosphor-icons/react/dist/csr/HandHeart";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import styles from "../app/page.module.css";
+import { RegistrationCountdown } from "./registration-countdown";
 import { HACKATHON } from "../lib/hackathon";
 
 const navigation = [
@@ -89,8 +90,8 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
         </nav>
         <div className={styles.headerActions}>
           <a className={styles.donateLink} href="/donate/">Donate</a>
-          <a className={styles.deviceButton} href="#tech-donation">
-            Give a device <ArrowUpRight size={17} aria-hidden="true" />
+          <a className={styles.deviceButton} href="/devices/">
+            Device access <ArrowUpRight size={17} aria-hidden="true" />
           </a>
           <button ref={menuButtonRef} className={styles.menuButton} type="button"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
@@ -105,6 +106,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
               {item.label} <ArrowUpRight size={18} aria-hidden="true" />
             </a>
           ))}
+          <a href="/devices/" onClick={() => setMenuOpen(false)}>Device access</a>
           <a href="/donate/" onClick={() => setMenuOpen(false)}>Donate to OpenByte</a>
         </nav>
       </header>
@@ -119,7 +121,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
           <div className={styles.photoShade} aria-hidden="true" />
           <div className={styles.heroMeta}>
             <p>January 9, 2027 · Stone Bridge High School</p>
-            <p>Registration open</p>
+            <p>Register by January 4</p>
           </div>
           <div className={styles.heroContent}>
             <div className={styles.introduction}>
@@ -143,6 +145,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
             <p className={styles.hacksPhotoCredit}>Student project presentations at a previous OpenByte workshop.</p>
           </div>
         </section>
+        <RegistrationCountdown />
         <section className={styles.missionFeature} aria-labelledby="mission-title">
           <div className={styles.missionCopy}>
             <p className={styles.missionLabel}>About OpenByte · Ashburn, Virginia</p>
@@ -177,9 +180,9 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
             <span>Everyday tech help</span>
             <ArrowRight className={styles.programArrow} size={19} aria-hidden="true" />
           </a>
-          <a href="#drives">
+          <a href="/devices/">
             <Devices className={styles.programIcon} size={26} weight="duotone" aria-hidden="true" />
-            <span>Community device drives</span>
+            <span>Community device access</span>
             <ArrowRight className={styles.programArrow} size={19} aria-hidden="true" />
           </a>
         </nav>

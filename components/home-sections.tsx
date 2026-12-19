@@ -19,6 +19,8 @@ import {
 import s from "../app/home.module.css";
 
 const SPONSORS = [
+  { name: "Yondr Group", href: "https://www.yondrgroup.com/", tone: s.wmBold },
+  { name: "Vanilla Cyber", href: "https://vanillacyber.com/", tone: s.wmBold },
   { name: "Adeept", href: "https://www.adeept.com/", tone: s.wmTight },
   { name: "Ashburn Art Classes", href: "https://ashburnartclasses.com/", tone: s.wmCaps },
   { name: "Robeks of Loudoun", href: "https://order.robeks.com/menu/ashburn", tone: s.wmLight },
@@ -391,6 +393,18 @@ export function HomeSections() {
           </div>
           <ul className={s.ledger} data-reveal-group>
             <li data-reveal-item data-draw>
+              <span className={s.ledgerFigure}>11 laptops</span>
+              <div className={s.ledgerName}><h3>Yondr Group</h3><span>Technology donor</span></div>
+              <p>Thank you to Yondr for donating 11 laptops received December 17. The devices are being recorded and checked before distribution.</p>
+              <div className={s.ledgerLinks}><a href="https://www.yondrgroup.com/" {...external}>Visit Yondr <ArrowUpRight size={16} aria-hidden="true" /></a><a href="/devices/">Device access program <ArrowRight size={16} aria-hidden="true" /></a></div>
+            </li>
+            <li data-reveal-item data-draw>
+              <span className={s.ledgerFigure}>Tech</span>
+              <div className={s.ledgerName}><h3>Vanilla Cyber</h3><span>Technology donor</span></div>
+              <p>Thank you to Vanilla Cyber for supporting our community device access initiative.</p>
+              <div className={s.ledgerLinks}><a href="https://vanillacyber.com/" {...external}>Visit Vanilla Cyber <ArrowUpRight size={16} aria-hidden="true" /></a></div>
+            </li>
+            <li data-reveal-item data-draw>
               <span className={s.ledgerFigure} data-count="3" data-suffix=" kits">3 kits</span>
               <div className={s.ledgerName}><h3>Adeept</h3><span>STEM kit sponsor</span></div>
               <p>Adeept donated <strong>three ESP32 smart-car kits</strong>, supporting hands-on robotics and electronics education.</p>
@@ -431,7 +445,7 @@ export function HomeSections() {
             </h2>
             <p className={s.lead} data-reveal>
               A laptop or phone sitting in a drawer can help someone learn, apply
-              for a job, stay in touch, or get through an everyday task.
+              for a job, stay in touch, or get through an everyday task. <a href="/devices/">Need a device or want to refer a household? Visit Device Access.</a>
             </p>
           </div>
 
@@ -632,7 +646,7 @@ export function HomeFooter({ homePath = "" }: { homePath?: string }) {
               <li><a href="/classes/">Arduino classes</a></li>
               <li><a href="/hackathon/">OpenByte Hacks 2027</a></li>
               <li><a href="/impact/">Impact</a></li>
-              <li><a href={`${homePath}#drives`}>Device drives</a></li>
+              <li><a href="/devices/">Device access</a></li>
             </ul>
           </div>
           <div>
@@ -647,7 +661,7 @@ export function HomeFooter({ homePath = "" }: { homePath?: string }) {
           <div>
             <p className={s.caption}>Get involved</p>
             <ul>
-              <li><a href={`${homePath}#tech-donation`}>Give a device</a></li>
+              <li><a href="/devices/">Request or donate a device</a></li>
               <li><a href="/donate/">Donate</a></li>
               <li><a href={`${homePath}#apply`}>OpenByte Positions</a></li>
             </ul>

@@ -14,7 +14,7 @@ export default function PrivacyPolicy() {
         <article className="policy-article">
           <p className="eyebrow">OpenByte nonprofit</p>
           <h1>Privacy Policy</h1>
-          <p className="policy-updated">Last updated: October 26, 2026</p>
+          <p className="policy-updated">Last updated: December 19, 2026</p>
           <p>
             OpenByte is a student-led education and technology-access initiative based in
             Ashburn, Virginia. This page explains information visitors may share with us.
@@ -23,13 +23,13 @@ export default function PrivacyPolicy() {
             <h2>Information you share</h2>
             <p>
               When you email OpenByte, apply for a team position, ask about a class,
-              or submit a device donation form, you may supply your name, contact details,
+              ask about receiving a device, refer a household, or submit a device donation form, you may supply your name, contact details,
               program interests, and device or service details. Please do not send
               sensitive personal information that we do not need.
             </p>
             <p>
               Parents or guardians should help minors complete forms when appropriate.
-              Participant names, faces, and photos should not be published without
+              For device inquiries, please avoid sending identification documents, financial records, passwords, or another person’s information without consent. Participant names, faces, and photos should not be published without
               appropriate permission.
             </p>
           </section>
