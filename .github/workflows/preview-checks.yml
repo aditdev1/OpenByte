@@ -74,6 +74,9 @@ jobs:
                   assert(await page.locator('#program-results').isVisible());
                 }
                 if (path === '/' || path === '/hackathon/') {
+                  const countdown = page.locator('[data-registration-countdown]');
+                  assert(await countdown.isVisible());
+                  assert.match(await countdown.innerText(), /January 4, 2027 at 11:59 PM ET/);
                   const forms = page.locator('a[href="https://forms.gle/wDaYkyC88M1fAuYS9"], a[href="https://forms.gle/hKbVZ2paS1uU66Yx7"]');
                   assert(await forms.count() > 0, 'Registration buttons missing');
                   for (const form of await forms.all()) {
@@ -91,7 +94,7 @@ jobs:
                   if (width <= 640) assert(await page.locator('aside[aria-label="Quick registration"]').isVisible());
                   const primary = page.locator('a[href="https://forms.gle/wDaYkyC88M1fAuYS9"]').first();
                   assert(await primary.isVisible());
-                  assert(await page.locator('a[href="https://forms.gle/hKbVZ2paS1uU66Yx7"]').isVisible());
+                  for (const volunteer of await page.locator('a[href="https://forms.gle/hKbVZ2paS1uU66Yx7"]').all()) assert(await volunteer.isVisible());
                   await page.locator('details summary').first().click();
                   assert(await page.locator('details').first().evaluate(el => el.open));
                   await page.locator('details summary').first().click();
@@ -110,6 +113,17 @@ jobs:
               console.log('Passed page and viewport checks:', width);
               await page.close();
             }
+            const deadlinePage = await browser.newPage();
+            await deadlinePage.clock.setFixedTime(new Date('2027-01-04T23:00:00-05:00'));
+            await deadlinePage.goto(base + '/hackathon/');
+            const timer = deadlinePage.getByRole('timer');
+            await timer.locator('span').first().waitFor();
+            await deadlinePage.waitForFunction(() => document.querySelector('[role="timer"] span')?.textContent === '00');
+            assert.match(await timer.innerText(), /01\s*Hours/);
+            await deadlinePage.clock.setFixedTime(new Date('2027-01-05T00:00:01-05:00'));
+            await deadlinePage.reload();
+            await deadlinePage.getByText('Registration deadline passed', { exact: true }).waitFor();
+            await deadlinePage.close();
           } finally {
             await browser.close();
           }

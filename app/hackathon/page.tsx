@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { RegistrationCountdown } from "../../components/registration-countdown";
 import { SiteNav } from "../../components/site-nav";
 import { HomeFooter } from "../../components/home-sections";
 import { HACKATHON as event } from "../../lib/hackathon";
@@ -25,6 +26,7 @@ const phases = [
 ];
 
 const questions = [
+  { question: "When is the registration deadline?", answer: "Student registration closes January 4, 2027 at 11:59 PM Eastern Time. Contact us if you have questions about availability after the deadline." },
   { question: "What should I bring?", answer: "Bring your laptop and charger if you have them. If you need a device, indicate that in the registration form. Additional arrival instructions will be shared before the event." },
   { question: "Can I invite a friend?", answer: "Yes! Send them this page. Every student must register individually, and teams can be formed on the event day." },
   { question: "Do I need coding experience?", answer: "No. Complete beginners are welcome, and we plan to offer beginner-friendly workshops. Students with more experience can also participate." },
@@ -65,6 +67,7 @@ export default function Hackathon() {
           </figure>
         </section>
 
+        <RegistrationCountdown />
         <aside className={s.pressMention} aria-label="Local news coverage">
           <div><p className={s.eyebrow}>In the news · December 10, 2026</p><strong>Featured in Ashburn Today</strong><p>Local news coverage of OpenByte Hacks 2027, including the event, prizes and our previous workshops.</p></div>
           <a className={s.secondary} href={ASHBURN_TODAY_URL} target="_blank" rel="noopener noreferrer">Read the article <span aria-hidden="true">↗</span></a>

@@ -9,6 +9,7 @@ import { HandHeart } from "@phosphor-icons/react/dist/csr/HandHeart";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import styles from "../app/page.module.css";
+import { RegistrationCountdown } from "./registration-countdown";
 import { HACKATHON } from "../lib/hackathon";
 
 const navigation = [
@@ -120,7 +121,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
           <div className={styles.photoShade} aria-hidden="true" />
           <div className={styles.heroMeta}>
             <p>January 9, 2027 · Stone Bridge High School</p>
-            <p>Registration open</p>
+            <p>Register by January 4</p>
           </div>
           <div className={styles.heroContent}>
             <div className={styles.introduction}>
@@ -144,6 +145,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
             <p className={styles.hacksPhotoCredit}>Student project presentations at a previous OpenByte workshop.</p>
           </div>
         </section>
+        <RegistrationCountdown />
         <section className={styles.missionFeature} aria-labelledby="mission-title">
           <div className={styles.missionCopy}>
             <p className={styles.missionLabel}>About OpenByte · Ashburn, Virginia</p>

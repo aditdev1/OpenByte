@@ -1,0 +1,22 @@
+.countdown {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  flex-wrap: wrap; margin: 0 0 20px; padding: clamp(16px, 3vw, 32px);
+  background: #073139; color: #fff; border-radius: 16px;
+}
+.countdown .copy { flex: 1 1 230px; min-width: 0; }
+.countdown .copy h2 { margin: 0 0 5px; color: #fff; font-size: clamp(22px, 2.6vw, 34px); font-weight: 550; letter-spacing: -.04em; line-height: 1.15; }
+.countdown .copy p { margin: 0; color: #dbebed; font-size: 13px; line-height: 1.5; }
+.remaining { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; min-width: 0; }
+.timer { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.unit { min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.unit span { display: block; font-size: clamp(23px, 3.2vw, 42px); font-weight: 550; line-height: 1.1; letter-spacing: -.04em; }
+.unit small { display: block; margin-top: 4px; color: #dbebed; font-size: 10px; }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #073139 !important; font-size: 14px; font-weight: 650; min-height: 44px; padding: 10px 16px; border-radius: 8px; }
+.action:hover { background: #dceef0; }
+.closed { display: grid; gap: 5px; }
+.closed a { color: #fff; text-decoration: underline; }
+@media (max-width: 640px) {
+  .countdown { gap: 14px; }
+  .remaining { width: 100%; display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .timer { width: 100%; }
+}
