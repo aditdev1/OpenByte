@@ -412,7 +412,7 @@ export function ByteDepth() {
             <div className={styles.stage} key={prompt.id}>
             <p className={styles.category}>{groupLabels[prompt.group]}</p>
             <h2 ref={promptHeading} tabIndex={-1} id="current-prompt">{prompt.title}</h2>
-            {!outcome && <p className={styles.promptHint}><span id="prompt-hint">{prompt.hint}</span> <span data-known-answers>• {prompt.answers.length.toLocaleString('en-US')} known answers</span></p>}
+            {!outcome && <p className={styles.promptHint}><span id="prompt-hint">{prompt.hint}</span> <span data-known-answers>• {prompt.answers.length.toLocaleString('en-US')} known answers</span>{example && <span id="prompt-example" className={styles.promptExample}>Example: <strong>{example.answer}</strong></span>}</p>}
             {outcome ? <>
               <div className={`${styles.reveal} ${answer ? styles[`rank${answer.rank}`] : ''}`} style={answer ? rankStyle(answer.rank) : undefined} role="status">
                 <div className={styles.revealBadge}><span aria-hidden="true" className={styles.rankGlyph}>{rank?.icon ?? '–'}</span><strong>{rank?.name ?? (outcome.mark === 'skipped' ? 'Skipped' : outcome.mark === 'timeout' ? 'Time’s up' : 'Answer not recognized')}</strong><b>{rank ? `+${rank.points}` : '0'} pts</b></div>
@@ -428,7 +428,7 @@ export function ByteDepth() {
               <label className={styles.srOnly} htmlFor="byte-answer">Your answer</label>
               <div className={styles.answerRow}>
                 <div className={styles.answerSlot}><span aria-hidden="true">›</span><input ref={input} id="byte-answer" inputMode="text" enterKeyHint="go" value={guess} onChange={event => { setGuess(event.target.value); setCorrection(null); }}
-                  onKeyDown={event => { if (event.key === 'Enter' && event.repeat) event.preventDefault(); }} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt prompt-hint" /></div>
+                  onKeyDown={event => { if (event.key === 'Enter' && event.repeat) event.preventDefault(); }} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby={`current-prompt prompt-hint${example ? ' prompt-example' : ''}`} /></div>
                 <button className={styles.primary} type="submit" disabled={!guess.trim()}>{correction ? 'Confirm answer' : 'Submit'} <ArrowBendDownLeft size={17} aria-hidden="true" /></button>
               </div>
               <div className={styles.retry} role="status">{correction ? <div className={styles.correctionCard} key={correction.guess}>
