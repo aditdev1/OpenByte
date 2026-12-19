@@ -3,24 +3,24 @@
 export const playfulCoverage = `
 language|0|JavaScript|java script;JS lang|JavaScript is a web programming language.
 language|1|TypeScript|type script;TS lang|TypeScript adds types to JavaScript.
-language|1|C#|csharp|C# runs on .NET.
+language|1|C#|csharp|C# is a general-purpose programming language used with the .NET platform.
 language|2|Rust|Rust lang|Rust is designed for memory safety.
-language|2|Go|Go lang|Go was developed at Google.
+language|2|Go|Go lang|Go was developed at Google for efficient, concurrent software.
 language|3|Visual Basic|VB;VB.NET;Visual Basic .NET|Visual Basic is a family of programming languages.
 language|3|Objective-C|Objective C;ObjC|Objective-C was widely used for Apple software.
 language|3|Groovy|Apache Groovy|Groovy is a language for the JVM.
 language|3|F#|F Sharp;fsharp|F# is a functional-first language for .NET.
-language|3|Clojure||Clojure is a Lisp dialect.
+language|3|Clojure||Clojure is a Lisp dialect that runs on the Java Virtual Machine.
 language|4|Racket||Racket is a language in the Scheme family.
-language|4|Scheme||Scheme is a Lisp dialect.
+language|4|Scheme||Scheme is a Lisp dialect known for a compact, expressive language design.
 language|4|Zig||Zig is a systems programming language.
 language|4|Crystal||Crystal is a compiled programming language.
 language|4|Vala||Vala is used to develop applications with GLib.
 runtime|0|Node.js|node js;node dot js|Node.js runs JavaScript outside web browsers.
 runtime|3|Mono|Mono runtime|Mono implements the .NET runtime.
-web-browser|0|Google Chrome|Google's Chrome;Google browser|Chrome is a web browser.
-web-browser|0|Mozilla Firefox|Mozilla browser|Firefox is a web browser.
-web-browser|1|Microsoft Edge|MS Edge;Edge browser|Edge is a web browser.
+web-browser|0|Google Chrome|Google's Chrome;Google browser|Chrome is a web browser developed by Google.
+web-browser|0|Mozilla Firefox|Mozilla browser|Firefox is a web browser developed by Mozilla.
+web-browser|1|Microsoft Edge|MS Edge;Edge browser|Edge is a web browser developed by Microsoft.
 culture-game-franchise|0|Minecraft|MC;Minecraft series|Minecraft includes the original sandbox game and spin-offs.
 culture-game-franchise|0|Sonic the Hedgehog|Sonic;Sonic series|Sonic is Sega's platforming franchise.
 culture-game-franchise|1|Super Smash Bros.|Smash Bros;SSB;Smash Brothers|Super Smash Bros. is a crossover fighting game series.
@@ -83,9 +83,9 @@ culture-social-platform|2|WhatsApp|WA|WhatsApp supports group communication and 
 culture-social-platform|3|Twitch||Twitch supports interactive live streams.
 culture-social-platform|3|Nextdoor||Nextdoor connects people in local communities.
 culture-social-platform|3|WeChat|We Chat|WeChat supports social communication.
-culture-social-platform|4|VK|VKontakte|VK is a social network.
+culture-social-platform|4|VK|VKontakte|VK is a social networking service popular in Russian-speaking communities.
 culture-social-platform|4|LINE|Line app|LINE supports messaging and social features.
-culture-ai-model|0|GPT|ChatGPT's GPT models;GPT models|GPT is a family of models.
+culture-ai-model|0|GPT|ChatGPT's GPT models;GPT models|GPT is a family of generative language models developed by OpenAI.
 culture-ai-model|1|Claude|Claude AI|Claude is a language model family.
 culture-ai-model|2|Grok||Grok is a language model family from xAI.
 culture-ai-model|2|DeepSeek-V3|DeepSeek V3|DeepSeek-V3 is a language model.

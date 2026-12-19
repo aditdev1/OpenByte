@@ -275,7 +275,7 @@ test('random guesses do not reliably resolve to catalog answers or rare finds', 
 test('culture expansion has stable IDs, direct names and historical Daily boundaries', () => {
   const added = prompts.filter(p => p.id.startsWith('culture-'));
   assert.equal(added.length, 33);
-  assert.equal(added.reduce((n, p) => n + p.answers.length, 0), 425);
+  assert.equal(added.reduce((n, p) => n + p.answers.length, 0), 494);
   for (const [id, typed, expected] of [
     ['culture-tech-ceo', 'Nadella', 'Satya Nadella'],
     ['culture-tech-founder', 'Woz', 'Steve Wozniak'],
