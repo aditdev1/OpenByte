@@ -375,3 +375,16 @@
 .clock[data-urgency='panic'] { color: #ffb3b1; border-color: #ed9388; }
 .retry:not(:empty) { margin-top: 8px; color: #ffdf9f; font-size: 13px; }
 .retry a { color: inherit; text-decoration: underline; margin-left: 7px; }
+
+/* Tern's playful decoder: no score or rarity is shown before confirmation. */
+.correctionCard {
+  display: grid; gap: 5px; padding: 10px 12px; border: 1px solid #75d8c5;
+  color: #d8f8ed; background: #123339; box-shadow: inset 3px 0 #75d8c5;
+  overflow-wrap: anywhere; animation: decoderPing .35s ease-out both;
+}
+.correctionCard strong { font-weight: 700; color: #aef1d9; }
+.correctionWords { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 15px; }
+.correctionWords del { opacity: .8; }
+.correctionWords b { color: #aef1d9; }
+@keyframes decoderPing { from { opacity: .2; transform: translateY(5px); } 65% { transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .correctionCard { animation: none; } }

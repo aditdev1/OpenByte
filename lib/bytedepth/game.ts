@@ -2,6 +2,7 @@ import { atlasPrompts } from './expansion/atlas.ts';
 import { culturePrompts } from './expansion/culture.ts';
 import { fieldGuide } from './expansion/field-guide.ts';
 import { coverage } from './expansion/coverage.ts';
+import { playfulCoverage } from './expansion/playful-coverage.ts';
 import { playerFeedback } from './expansion/player-feedback.ts';
 import { normalize } from './recognition.ts';
 import type { Rank } from './ranks.ts';
@@ -33,7 +34,7 @@ const additions = coverage.trim().split(/\n\s*\n/).flatMap(block => {
     return [id, rank, answer, aliases.join(';'), answer + ' ' + explanation + '.'].join('|');
   });
 });
-for (const row of [...playerFeedback.trim().split('\n'), ...additions, ...fieldGuide.trim().split('\n')]) {
+for (const row of [...playerFeedback.trim().split('\n'), ...additions, ...fieldGuide.trim().split('\n'), ...playfulCoverage.trim().split('\n')]) {
   const [id, rank, answer, extra, explanation] = row.split('|');
   const prompt = catalog.get(id);
   if (!prompt) throw new Error(`Unknown ByteDepth prompt ${id}`);

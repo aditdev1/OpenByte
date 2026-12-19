@@ -16,6 +16,22 @@ import { LearnMore } from './learn-more';
 import { DiscoveryLog } from './discovery-log';
 import styles from './play.module.css';
 
+const correctionReactions = [
+  "Tern decoded your transmission!",
+  "Signal recovered!",
+  "That was a close one!",
+  "Tern speaks typo.",
+];
+const missReactions = [
+  "Tern heard a mysterious space signal.",
+  "That sounded like a planet name.",
+  "Unidentified byte detected!",
+  "Tern is still translating that one.",
+];
+function reactionFor(guess: string, reactions: readonly string[]) {
+  return reactions[Array.from(guess).reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0) % reactions.length];
+}
+
 const groupLabels = { software: 'Software', systems: 'Devices & systems', methods: 'Problem solving' };
 
 const rankStyle = (rank: number) => ({ '--rank': ranks[rank].color, '--reveal': `${180 + rank * 60}ms` }) as CSSProperties;
@@ -248,6 +264,7 @@ export function ByteDepth() {
       setCorrection(submitted);
       setGuess(suggested.answer);
       setRetry(null);
+      expeditionAudio.correction();
       input.current?.focus({ preventScroll: true });
       return;
     }
@@ -414,7 +431,11 @@ export function ByteDepth() {
                   onKeyDown={event => { if (event.key === 'Enter' && event.repeat) event.preventDefault(); }} autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="Type one answer" aria-describedby="current-prompt prompt-hint" /></div>
                 <button className={styles.primary} type="submit" disabled={!guess.trim()}>{correction ? 'Confirm answer' : 'Submit'} <ArrowBendDownLeft size={17} aria-hidden="true" /></button>
               </div>
-              <div className={styles.retry} role="status">{correction ? <>Suggested answer: {guess}. Press Enter or choose Confirm answer, or edit it.</> : retry && <>Try again! <a href={reportLink(prompt.title, retry)}>Suggest this answer</a></>}</div>
+              <div className={styles.retry} role="status">{correction ? <div className={styles.correctionCard} key={correction.guess}>
+                <strong>{reactionFor(correction.guess, correctionReactions)}</strong>
+                <span className={styles.correctionWords}><del>{correction.guess}</del><span aria-hidden="true"> → </span><b>{guess}</b></span>
+                <span>Confirm answer or keep editing. Your score is still a secret.</span>
+              </div> : retry && <>Try again! {reactionFor(retry, missReactions)} <a href={reportLink(prompt.title, retry)}>Suggest this answer</a></>}</div>
               <button className={styles.quiet} type="button" data-cue="skip"  onClick={() => submit('skip')}>Skip prompt</button>
             </form>}
             </div>
@@ -439,7 +460,7 @@ export function ByteDepth() {
             </div>}
           </> : panel === 'help' ? <>
             <p>Give one answer to each of seven prompts. Common answers count. Rarer answers earn more, up to 700 points in either mode.</p>
-            <ul><li>Keep trying until you find a valid answer, skip, or run out of time. A retry keeps the same timer and score.</li><li>Exact answers and known aliases submit immediately. If you get a spelling correction, confirm it or edit your answer. The clock keeps running.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight Eastern Time. Finish consecutive Daily rounds to build a streak.</li></ul>
+            <ul><li>Keep trying until you find a valid answer, skip, or run out of time. A retry keeps the same timer and score.</li><li>Exact answers and common abbreviations (like JS) submit immediately. Tern can decode playful spellings and typos; confirm or edit any suggestion. The clock keeps running.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight Eastern Time. Finish consecutive Daily rounds to build a streak.</li></ul>
             <h3>Answer rarities</h3>
             <ol className={styles.rarityList}>{ranks.map((item, i) => <li key={item.name} style={rankStyle(i)}><span aria-hidden="true">{item.icon}</span> {item.name} <b>{item.points} pts</b></li>)}</ol>
           </> : panel === 'audio' ? <>
