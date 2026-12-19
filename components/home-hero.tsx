@@ -89,8 +89,8 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
         </nav>
         <div className={styles.headerActions}>
           <a className={styles.donateLink} href="/donate/">Donate</a>
-          <a className={styles.deviceButton} href="#tech-donation">
-            Give a device <ArrowUpRight size={17} aria-hidden="true" />
+          <a className={styles.deviceButton} href="/devices/">
+            Device access <ArrowUpRight size={17} aria-hidden="true" />
           </a>
           <button ref={menuButtonRef} className={styles.menuButton} type="button"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
@@ -105,6 +105,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
               {item.label} <ArrowUpRight size={18} aria-hidden="true" />
             </a>
           ))}
+          <a href="/devices/" onClick={() => setMenuOpen(false)}>Device access</a>
           <a href="/donate/" onClick={() => setMenuOpen(false)}>Donate to OpenByte</a>
         </nav>
       </header>
@@ -177,9 +178,9 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
             <span>Everyday tech help</span>
             <ArrowRight className={styles.programArrow} size={19} aria-hidden="true" />
           </a>
-          <a href="#drives">
+          <a href="/devices/">
             <Devices className={styles.programIcon} size={26} weight="duotone" aria-hidden="true" />
-            <span>Community device drives</span>
+            <span>Community device access</span>
             <ArrowRight className={styles.programArrow} size={19} aria-hidden="true" />
           </a>
         </nav>

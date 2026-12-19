@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { IMPACT_SNAPSHOT as data } from "../../lib/impact-snapshot";
 import { SiteNav } from "../../components/site-nav";
 import { HomeFooter } from "../../components/home-sections";
 import shell from "../page.module.css";
@@ -14,7 +15,7 @@ const programs = [
   { status: "Completed · July 2026", title: "Brambleton Builders Lab", detail: "17 students with verified attendance explored responsible AI and web development. Students practiced turning ideas into working projects and presenting their work.", href: "/#room", link: "See workshop photos" },
   { status: "Fall 2026 program", title: "Arduino & Electronics", detail: "A six-session curriculum introducing circuits, current, resistance, programming and practical electronics projects. The fall program recorded 17 registrations.", href: "/classes/", link: "Explore the curriculum" },
   { status: "Upcoming · January 9, 2027", title: "OpenByte Hacks 2027", detail: "A free in-person hackathon for grades 7–12, with workshops, teamwork, project development and presentations. Outcomes will be reported after the event.", href: "/hackathon/", link: "Explore the event" },
-  { status: "In development", title: "Community device access", detail: "We are working to collect donated technology and prepare devices for community use. We will report completed distributions separately from planned donations.", href: "/#drives", link: "Learn about device drives" },
+  { status: "In development", title: "Community device access", detail: "Yondr donated 11 laptops received December 17. Testing and inventory reconciliation remain in progress; completed distributions will be reported separately.", href: "/devices/", link: "Explore device access" },
   { status: "In development", title: "Community digital skills", detail: "We are developing additional opportunities for young people and older adults to build practical digital skills.", href: "/#contact", link: "Partner with us" },
 ];
 
@@ -35,12 +36,18 @@ export default function Impact() {
           <figure className={s.heroPhoto}><img src="/media/openbyte-workshops/workshop-mentoring-wide.webp" width={1280} height={720} fetchPriority="high" alt="Students collaborating on Arduino electronics projects at an OpenByte workshop" /><figcaption>Hands-on technology education at an OpenByte workshop.</figcaption></figure>
         </section>
         <section className={s.details} aria-labelledby="impact-facts">
-          <h2 id="impact-facts" className={s.eyebrow}>Progress so far</h2>
+          <h2 id="impact-facts" className={s.eyebrow}>Progress so far · {data.asOf}</h2>
           <dl className={s.facts}>
             <div><dt>Verified Brambleton attendance</dt><dd>17 students</dd></div>
             <div><dt>Estimated reach across programs</dt><dd>40+ students<small>Estimate, not a verified unique-person total</small></dd></div>
             <div><dt>Confirmed fundraising snapshot</dt><dd>$2,295.19<small>23 gifts as of November 20, 2026 · <a href="/donate/">Current progress</a></small></dd></div>
+            <div><dt>Arduino registrations</dt><dd>17<small>Fall cohort · 6 curriculum sessions</small></dd></div>
+            <div><dt>Hackathon student registrations</dt><dd>{data.hackathonStudentSubmissions}<small>Form submissions, not confirmed attendance</small></dd></div>
+            <div><dt>Hackathon volunteer registrations</dt><dd>{data.hackathonVolunteerSubmissions}<small>Form submissions, not confirmed staffing</small></dd></div>
+            <div><dt>Yondr laptops received</dt><dd>{data.yondrLaptopsReceived}<small>Not yet verified as ready for distribution</small></dd></div>
+            <div><dt>Completed device distributions</dt><dd>Not yet reported<small><a href="/devices/">Device access program</a></small></dd></div>
           </dl>
+          <p className={s.note}>Figures reflect dated program records and registration response counts, not unique participants across programs. Pledged funds are not treated as received.</p>
         </section>
         <section id="program-results" className={s.schedule} aria-labelledby="program-results-title">
           <header className={s.sectionHead}><p className={s.eyebrow}>Program by program</p><h2 id="program-results-title">Our work in the community.</h2><p>Hands-on learning, career exploration and practical access to technology.</p></header>

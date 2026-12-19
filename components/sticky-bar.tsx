@@ -54,8 +54,8 @@ export function StickyBar() {
         </nav>
         <div className={s.barActions}>
           <a className={s.barGhost} href="/donate/">Donate</a>
-          <a className={s.barSolid} href="#tech-donation">
-            Give a device <ArrowUpRight size={16} aria-hidden="true" />
+          <a className={s.barSolid} href="/devices/">
+            Device access <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>
       </div>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { SiteNav } from "../../components/site-nav";
 import { HomeFooter } from "../../components/home-sections";
 import { HACKATHON as event } from "../../lib/hackathon";
+import { IMPACT_SNAPSHOT as data } from "../../lib/impact-snapshot";
 import { ASHBURN_TODAY_URL } from "../../lib/site-content";
 import shell from "../page.module.css";
 import s from "./hackathon.module.css";
@@ -24,6 +25,8 @@ const phases = [
 ];
 
 const questions = [
+  { question: "What should I bring?", answer: "Bring your laptop and charger if you have them. If you need a device, indicate that in the registration form. Additional arrival instructions will be shared before the event." },
+  { question: "Can I invite a friend?", answer: "Yes! Send them this page. Every student must register individually, and teams can be formed on the event day." },
   { question: "Do I need coding experience?", answer: "No. Complete beginners are welcome, and we plan to offer beginner-friendly workshops. Students with more experience can also participate." },
   { question: "Who can participate?", answer: "Students in grades 7–12. We have separate middle school (grades 7–8) and high school (grades 9–12) competition divisions." },
   { question: "Do I need a team before registering?", answer: "No. Everyone registers individually. You can work alone or form a team of up to three students on the day of the event. Projects will be submitted through Devpost, with instructions provided before the event." },
@@ -51,6 +54,7 @@ export default function Hackathon() {
               <a className={s.secondary} href="#prizes">Explore prizes <span aria-hidden="true">↓</span></a>
             </div>
             <ul className={s.heroHighlights} aria-label="Event highlights"><li>Free entry</li><li>Grades 7–12</li><li>Teams of 1–3</li><li>In person</li></ul>
+            <p className={s.note}><a className={s.privacyLink} href={event.volunteerUrl} target="_blank" rel="noopener noreferrer">Want to volunteer? Register here →</a></p>
             <p className={s.note}>A parent or guardian should complete the registration form. Space is limited; confirmation is sent by email. Registration forms open in a new tab.</p>
           </div>
           <figure className={s.heroPhoto}>
@@ -78,6 +82,10 @@ export default function Hackathon() {
           </dl>
         </section>
 
+        <aside className={s.announcement} aria-label="Registration progress">
+          <div className={s.announcementCopy}><strong>{data.hackathonStudentSubmissions} student registration submissions</strong><span className={s.announcementDetail}>As of {data.asOf} · Not confirmed attendance</span></div>
+          <a className={s.announcementLink} href="mailto:?subject=Join%20me%20at%20OpenByte%20Hacks&body=Check%20out%20this%20free%20student%20hackathon%20on%20January%209%3A%20https%3A%2F%2Fopenbyte-np.org%2Fhackathon%2F">Email this event to a friend <span aria-hidden="true">↗</span></a>
+        </aside>
         <section className={s.experience} aria-labelledby="experience-title">
           <header className={s.sectionHead}>
             <p className={s.eyebrow}>What to expect</p>
