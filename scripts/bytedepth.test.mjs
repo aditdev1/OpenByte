@@ -282,7 +282,7 @@ test('random guesses do not reliably resolve to catalog answers or rare finds', 
 test('culture expansion has stable IDs, direct names and historical Daily boundaries', () => {
   const added = prompts.filter(p => p.id.startsWith('culture-'));
   assert.equal(added.length, 33);
-  assert.equal(added.reduce((n, p) => n + p.answers.length, 0), 494);
+  assert.ok(added.reduce((n, p) => n + p.answers.length, 0) >= 494);
   for (const [id, typed, expected] of [
     ['culture-tech-ceo', 'Nadella', 'Satya Nadella'],
     ['culture-tech-founder', 'Woz', 'Steve Wozniak'],
@@ -472,7 +472,7 @@ test('a stray plural ending on a known word is a confirmable suggestion', () => 
 
 test('source-backed expansion has substantial coverage and stable scoring', () => {
   assert.ok(prompts.filter(p => p.answers.length >= 500).length >= 20);
-  assert.ok(prompts.reduce((n,p) => n + p.answers.length, 0) >= 25000);
+  assert.ok(prompts.reduce((n,p) => n + p.answers.length, 0) >= 40000);
   for (const id of ['knowledge-games', 'knowledge-selfhosted', 'language']) {
     assert.ok(bank.get(id).answers.length >= 500, id);
     assert.equal(new Set(bank.get(id).answers.map(a => a.rank)).size, 6);
@@ -487,4 +487,14 @@ test('source-backed expansion has substantial coverage and stable scoring', () =
   assert.equal(matcher('Example Quest 4'), null);
   const old = { ids: ['language'], answers: [{mark: 'correct',guess: 'JS',answerId: 'JavaScript'}] };
   assert.equal(roundScore(old), 10);
+});
+
+test('second knowledge expansion adds valid broad and narrow answers without changing scores', () => {
+  assert.ok(bank.get('culture-open-source').answers.length >= 500);
+  assert.ok(bank.get('culture-game-franchise').answers.length >= 500);
+  assert.ok(bank.get('atlas-game-platform-gen').answers.length >= 500);
+  for (const [id, answer] of [['web-page-part', 'abbr element'], ['atlas-curated-battery-type', 'Sodium ion'], ['sensor', 'Time-of-flight sensor']]) {
+    assert.equal(submitAnswer(id, answer).mark, 'correct', id + ': ' + answer);
+  }
+  assert.equal(roundScore({ids: ['language'], answers: [submitAnswer('language','JS')]}), 10);
 });
