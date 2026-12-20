@@ -12,6 +12,14 @@ import { rows7 } from './rows-7.ts';
 import { rows8 } from './rows-8.ts';
 import { rows9 } from './rows-9.ts';
 import { rows10 } from './rows-10.ts';
+import { more0 } from './more-0.ts';
+import { more1 } from './more-1.ts';
+import { more2 } from './more-2.ts';
+import { more3 } from './more-3.ts';
+import { more4 } from './more-4.ts';
+import { more5 } from './more-5.ts';
+import { more6 } from './more-6.ts';
+const moreRows: KnowledgeRows = Object.assign({}, more0, more1, more2, more3, more4, more5, more6);
 const rows: KnowledgeRows = Object.assign({}, rows0, rows1, rows2, rows3, rows4, rows5, rows6, rows7, rows8, rows9, rows10);
 const games = 'https://github.com/Abhishekgupta2883/Video-Games-Sales-from-Zenodo-/blob/3e6d4ca4031415f01b398c65d110a537597ec4e5/vgsales.csv';
 const languages = 'https://github.com/github-linguist/linguist/blob/ebda35ed17a8c60935e25f0a9845507b1417e479/lib/linguist/languages.yml';
@@ -22,6 +30,11 @@ export const knowledgePrompts: Prompt[] = [
 ];
 const canonicalKey = (s: string) => normalize(s).normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}+#&]/gu, '');
 export function extendKnowledge(prompts: Prompt[]) {
+  extendRows(prompts, rows);
+  // Import after the released base so old aliases and IDs remain authoritative.
+  extendRows(prompts, moreRows);
+}
+function extendRows(prompts: Prompt[], rows: KnowledgeRows) {
   for (const prompt of prompts) {
     const data = rows[prompt.id];
     if (!data) continue;
@@ -36,14 +49,14 @@ export function extendKnowledge(prompts: Prompt[]) {
       folded.set(canonicalKey(name), item.id);
     }
     for (const row of data) {
-      const [name, rank, , source] = row;
+      const [name, rank, , source, note] = row;
       const key = normalize(name);
       if (!key || claimed.has(key) || folded.has(canonicalKey(name)) || historicalIds.has(canonicalKey(name))) continue;
       claimed.set(key, name);
       folded.set(canonicalKey(name), name);
-      const explanation = game ? `${name} is a video game listed in the release catalog for this category.` :
+      const explanation = note ?? (game ? `${name} is a video game listed in the release catalog for this category.` :
         language ? `${name} is a programming language identified by the GitHub Linguist language catalog.` :
-        `${name} is listed as a software tool in the source directory for this category.`;
+        `${name} is listed as a software tool in the source directory for this category.`);
       prompt.answers.push({ id: name, answer: name, rank, aliases: [], explanation, source: source?.startsWith('https://') ? source : game ? games : language ? languages : prompt.source });
     }
     const byId = new Map(prompt.answers.map(a => [a.id, a]));
