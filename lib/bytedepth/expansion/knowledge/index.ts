@@ -19,6 +19,13 @@ import { more3 } from './more-3.ts';
 import { more4 } from './more-4.ts';
 import { more5 } from './more-5.ts';
 import { more6 } from './more-6.ts';
+import { third0 } from './third-0.ts';
+import { third1 } from './third-1.ts';
+import { third2 } from './third-2.ts';
+import { third3 } from './third-3.ts';
+import { third4 } from './third-4.ts';
+import { third5 } from './third-5.ts';
+const thirdRows: KnowledgeRows = Object.assign({}, third0, third1, third2, third3, third4, third5);
 const moreRows: KnowledgeRows = Object.assign({}, more0, more1, more2, more3, more4, more5, more6);
 const rows: KnowledgeRows = Object.assign({}, rows0, rows1, rows2, rows3, rows4, rows5, rows6, rows7, rows8, rows9, rows10);
 const games = 'https://github.com/Abhishekgupta2883/Video-Games-Sales-from-Zenodo-/blob/3e6d4ca4031415f01b398c65d110a537597ec4e5/vgsales.csv';
@@ -33,6 +40,7 @@ export function extendKnowledge(prompts: Prompt[]) {
   extendRows(prompts, rows);
   // Import after the released base so old aliases and IDs remain authoritative.
   extendRows(prompts, moreRows);
+  extendRows(prompts, thirdRows);
 }
 function extendRows(prompts: Prompt[], rows: KnowledgeRows) {
   for (const prompt of prompts) {
