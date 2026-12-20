@@ -349,7 +349,7 @@ test('modern platform coverage, non-game cleanup, and rarity corrections', () =>
   for (const id of ['atlas-game-platform-switch', 'atlas-game-platform-ps5', 'atlas-game-platform-xseries']) {
     const prompt = byId.get(id);
     assert.ok(prompt, id);
-    assert.ok(prompt.answers.length >= 24 && prompt.answers.length <= 30, `${id}: ${prompt.answers.length}`);
+    assert.ok(prompt.answers.length >= 600, `${id}: ${prompt.answers.length}`);
     assert.equal(new Set(prompt.answers.map(answer => answer.rank)).size, 6);
   }
   for (const [id, answer, rank] of [
@@ -497,4 +497,12 @@ test('second knowledge expansion adds valid broad and narrow answers without cha
     assert.equal(submitAnswer(id, answer).mark, 'correct', id + ': ' + answer);
   }
   assert.equal(roundScore({ids: ['language'], answers: [submitAnswer('language','JS')]}), 10);
+});
+
+test('coverage target expands modern consoles without padding narrow questions', () => {
+  for (const id of ['atlas-game-platform-ps4','atlas-game-platform-ps5','atlas-game-platform-switch','atlas-game-platform-xone','atlas-game-platform-xseries','atlas-game-platform-3ds','atlas-game-platform-gc','atlas-game-platform-sat','atlas-game-platform-dc','language']) assert.ok(bank.get(id).answers.length >= 600, id);
+  assert.ok(bank.get('map-feature').answers.length >= 30);
+  assert.equal(submitAnswer('map-feature','Transit departures').mark, 'correct');
+  assert.equal(submitAnswer('atlas-game-platform-ps5','Forza Horizon 5').mark, 'correct');
+  assert.ok(prompts.every(p=>p.answers.length >= 12));
 });
