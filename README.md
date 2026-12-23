@@ -45,3 +45,19 @@ URLs. Payments open HCB's secure checkout. Donation totals come from the public
 HCB API; donor names follow HCB recognition settings. No totals are hardcoded.
 Approved SVG wordmarks are still needed for OpenByte and the five supporter/
 press names listed in `DESIGN.md`.
+
+## Project overview
+
+OpenByte is a youth-led nonprofit focused on technology education and device access. Visit https://openbyte-np.org for current programs.
+
+| Directory | Purpose |
+| --- | --- |
+| `app/` | Next.js routes |
+| `components/` | Shared interface components |
+| `lib/` | Shared application utilities |
+| `public/` | Static assets |
+| `docs/` | Project documentation |
+
+## Contribution checklist
+
+Run the typecheck and production build before proposing changes. Verify registration and donation links, keyboard navigation, mobile layout and reduced-motion behavior. Do not commit donor information, student records or credentials. Keep impact claims grounded in verified organizational records.
