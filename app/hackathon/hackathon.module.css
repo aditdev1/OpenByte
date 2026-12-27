@@ -139,3 +139,15 @@
 
 .prizeList { margin:18px 0 0; padding:0; list-style:none; color:#fff; font-size:14px; line-height:1.5; }
 .prizeList li { border-top:1px solid #6f9195; padding:9px 0; overflow-wrap:anywhere; }
+
+/* Competition award previews: use the original recruitment flyer product images. */
+.divisionSection { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.divisionIntro h2 { max-width: 24ch; }
+.divisions { gap: clamp(14px, 2.4vw, 28px); }
+.divisions h3 { margin: 6px 0 18px; }
+.prizePhoto { margin: 0; border-radius: 10px; overflow: hidden; background: #fff; height: clamp(158px, 19vw, 250px); display: grid; place-items: center; }
+.prizePhoto img { width: 100%; height: 100%; object-fit: contain; min-height: 0; padding: 10px; }
+.prizeList li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.prizeList li span { font-size: 12px; color: #c8e2e6; }
+.prizeList li strong { font-weight: 550; }
+.prizeList li:first-child strong { color: #a8e8fa; font-size: 16px; }

@@ -1,0 +1,1 @@
+Product previews extracted from OpenByte's existing Canva classroom recruitment flyer, "OpenByte Hacks 2027  Classroom Recruitment Flyer.pdf" (December 10, 2026). These images are product previews, not photographs of inventory received by OpenByte.

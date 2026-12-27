@@ -113,10 +113,26 @@ export default function Hackathon() {
             <p>Students compete in their own grade-level division. Bring a project you're proud to present.</p>
           </div>
           <div className={s.divisions}>
-            <article><span>Middle school · Grades 7–8</span><h3>Build your first project.</h3><p>First, second and third place awards in your own division. Beginners are welcome.</p><ul className={s.prizeList}><li>Sphero Mini Activity Kit</li><li>JBL Clip 5</li><li>LEGO Technic set</li></ul></article>
-            <article><span>High school · Grades 9–12</span><h3>Bring your best idea.</h3><p>First, second and third place awards in your own division. Show judges what you created.</p><ul className={s.prizeList}><li>Nintendo Switch Lite</li><li>Acer Nitro gaming monitor</li><li>AULA F75 mechanical keyboard</li></ul></article>
+            <article>
+              <span>Grades 9–12</span><h3>High school</h3>
+              <figure className={s.prizePhoto}><img src="/media/hackathon-prizes/switch-lite.webp" width={700} height={306} loading="lazy" decoding="async" alt="Turquoise Nintendo Switch Lite product preview from the OpenByte prize flyer" /></figure>
+              <ol className={s.prizeList}>
+                <li><span>1st place</span><strong>Nintendo Switch Lite</strong></li>
+                <li><span>2nd place</span><strong>Acer Nitro gaming monitor</strong></li>
+                <li><span>3rd place</span><strong>AULA F75 mechanical keyboard</strong></li>
+              </ol>
+            </article>
+            <article>
+              <span>Grades 7–8</span><h3>Middle school</h3>
+              <figure className={s.prizePhoto}><img src="/media/hackathon-prizes/sphero-mini.webp" width={504} height={700} loading="lazy" decoding="async" alt="Sphero Mini Activity Kit product preview from the OpenByte prize flyer" /></figure>
+              <ol className={s.prizeList}>
+                <li><span>1st place</span><strong>Sphero Mini Activity Kit</strong></li>
+                <li><span>2nd place</span><strong>JBL Clip 5</strong></li>
+                <li><span>3rd place</span><strong>LEGO Technic set</strong></li>
+              </ol>
+            </article>
           </div>
-          <div className={s.divisionNote}><strong>More ways to win.</strong><p>Planned special awards include a Raspberry Pi starter kit for Most Innovative Project and an Anker Nano power bank for Best Theme, plus hourly mini raffles and a final raffle. Prize lists are based on our published event flyer; final placements and availability are subject to confirmation.</p></div>
+          <div className={s.divisionNote}><strong>More ways to win.</strong><p>Planned special awards include a Raspberry Pi starter kit for Most Innovative Project and an Anker Nano power bank for Best Theme, plus hourly mini raffles and a final raffle. Product previews are from our published event flyer. Prizes are subject to availability.</p></div>
         </section>
 
         <YondrGallery />
