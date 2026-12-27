@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CalendarBlank, ChartBar, Infinity as InfinityIco
 import type { AudioMix } from '../../lib/bytedepth/audio-mix';
 import { ranks } from '../../lib/bytedepth/ranks';
 import { bank, clearDeadline, dailyRound, dayKey, matchedAnswer, MAX_SCORE, nextDaily, ROUND_SIZE,
-  roundScore, shareResult, submitAnswer, unlimitedRound, type Mode, type Outcome } from '../../lib/bytedepth/game';
+  roundScore, shareResult, submitAnswer, unlimitedRound, isFocusedPrompt, type Mode, type Outcome } from '../../lib/bytedepth/game';
 import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordDaily, recordUnlimited, STORAGE_KEY, UNLIMITED_HISTORY_SIZE,
   type Progress } from '../../lib/bytedepth/storage';
 import { journeyPosition, QUESTION_SECONDS, remainingSeconds, reportLink } from '../../lib/bytedepth/journey';
@@ -21,12 +21,6 @@ const correctionReactions = [
   "Signal recovered!",
   "That was a close one!",
   "Tern speaks typo.",
-];
-const missReactions = [
-  "Tern heard a mysterious space signal.",
-  "That sounded like a planet name.",
-  "Unidentified byte detected!",
-  "Tern is still translating that one.",
 ];
 function reactionFor(guess: string, reactions: readonly string[]) {
   return reactions[Array.from(guess).reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0) % reactions.length];
@@ -80,7 +74,9 @@ export function ByteDepth() {
   const day = now === null ? '' : dayKey(now);
   const active = useMemo(() => day ? dailyRound(day) : [], [day]);
   const daily = progress.daily[day];
-  const retired = Boolean(progress.unlimited &&
+  const oldUnlimited = Boolean(day >= '2026-12-26' && progress.unlimited &&
+    progress.unlimited.answers.length < ROUND_SIZE && progress.unlimited.ids.some(id => !isFocusedPrompt(id)));
+  const retired = oldUnlimited || Boolean(progress.unlimited &&
     progress.unlimited.ids.some(id => active.includes(id)));
   const round = mode === 'daily' ? daily : retired ? null : progress.unlimited;
   const complete = Boolean(round && round.answers.length === ROUND_SIZE && feedback === null);
@@ -221,7 +217,7 @@ export function ByteDepth() {
         return value.daily[date] ? value : { ...value, daily: { ...value.daily, [date]: { ids: dailyRound(date), answers: [] } } };
       }
       const saved = value.unlimited;
-      if (saved && saved.answers.length < ROUND_SIZE && !saved.ids.some(id => dailyRound(date).includes(id))) return value;
+      if (saved && saved.answers.length < ROUND_SIZE && !saved.ids.some(id => dailyRound(date).includes(id)) && (date < '2026-12-26' || saved.ids.every(isFocusedPrompt))) return value;
       const recent = [...new Set([...(saved?.ids ?? []), ...value.recent])].slice(0, UNLIMITED_HISTORY_SIZE);
       const ids = unlimitedRound(date, Math.random, recent);
       return { ...value, recent, unlimited: { ids, answers: [] } };
@@ -351,7 +347,7 @@ export function ByteDepth() {
               <p>Tech trivia with Tern</p>
             </div>
             <div className={styles.launch}>
-              {retired && <p className={styles.rollover}>A new Daily has arrived. Unlimited is ready for a fresh set of questions.</p>}
+              {retired && <p className={styles.rollover}>{oldUnlimited ? 'New, easier tech questions are ready in Unlimited. Your completed scores and discoveries are saved.' : 'A new Daily has arrived. Unlimited is ready for a fresh set of questions.'}</p>}
               <div className={styles.launchActions} role="group" aria-label="Start a round">
                 <div className={styles.launchChoice}>
                   <button type="button" className={styles.launchKey} aria-describedby="byte-daily-description" disabled={now === null} onClick={() => start('daily')}>
@@ -435,7 +431,7 @@ export function ByteDepth() {
                 <strong>{reactionFor(correction.guess, correctionReactions)}</strong>
                 <span className={styles.correctionWords}><del>{correction.guess}</del><span aria-hidden="true"> → </span><b>{guess}</b></span>
                 <span>Confirm answer or keep editing. Your score is still a secret.</span>
-              </div> : retry && <>Try again! {reactionFor(retry, missReactions)} <a href={reportLink(prompt.title, retry)}>Suggest this answer</a></>}</div>
+              </div> : retry && <>“{retry}” isn’t in our answer list. Try another answer—valid alternatives may be missing. <a href={reportLink(prompt.title, retry)}>Suggest this answer</a></>}</div>
               <button className={styles.quiet} type="button" data-cue="skip"  onClick={() => submit('skip')}>Skip prompt</button>
             </form>}
             </div>
@@ -459,7 +455,7 @@ export function ByteDepth() {
               <LearnMore source={reviewSample.source ?? reviewPrompt.source} topic={!reviewSample.source} />
             </div>}
           </> : panel === 'help' ? <>
-            <p>Give one answer to each of seven prompts. Common answers count. Rarer answers earn more, up to 700 points in either mode.</p>
+            <p>Give one answer to each of seven prompts. Common answers count. Less obvious answers earn more, up to 700 points in either mode. Rankings are curated, not measured player popularity.</p>
             <ul><li>Keep trying until you find a valid answer, skip, or run out of time. A retry keeps the same timer and score.</li><li>Exact answers and common abbreviations (like JS) submit immediately. Tern can decode playful spellings and typos; confirm or edit any suggestion. The clock keeps running.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight Eastern Time. Finish consecutive Daily rounds to build a streak.</li></ul>
             <h3>Answer rarities</h3>
             <ol className={styles.rarityList}>{ranks.map((item, i) => <li key={item.name} style={rankStyle(i)}><span aria-hidden="true">{item.icon}</span> {item.name} <b>{item.points} pts</b></li>)}</ol>

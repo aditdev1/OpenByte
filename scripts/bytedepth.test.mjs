@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bank, dailyRound, dayKey, matchedAnswer, nextDaily, prompts, roundScore, shareResult, submitAnswer, unlimitedRound } from '../lib/bytedepth/game.ts';
+import { bank, dailyRound, dayKey, matchedAnswer, nextDaily, prompts, roundScore, shareResult, submitAnswer, unlimitedRound, focusedRoster, isFocusedPrompt } from '../lib/bytedepth/game.ts';
 import { buildRecognizer, normalize } from '../lib/bytedepth/recognition.ts';
 import { topic } from '../lib/bytedepth/rotation.ts';
 import { ranks } from '../lib/bytedepth/ranks.ts';
@@ -137,7 +137,7 @@ test('normal Daily and Unlimited rounds are varied, disjoint, balanced and can r
   assert.ok(seen.size > 700);
 });
 
-test('expanded Daily weeks are deterministic and use 49 distinct prompts, with no matching topics in a round', () => {
+test('Daily weeks stay deterministic with diverse topics and preserve the pre-refresh roster', () => {
   for (let week = 0; week < 52; week++) {
     const rotation = new Set();
     for (let offset = 0; offset < 7; offset++) {
@@ -147,7 +147,8 @@ test('expanded Daily weeks are deterministic and use 49 distinct prompts, with n
       assert.equal(new Set(ids.map(topic)).size, 7);
       for (const id of ids) rotation.add(id);
     }
-    assert.equal(rotation.size, 49);
+    if (week < 3) assert.equal(rotation.size, 49);
+    else assert.ok(rotation.size >= 30, `focused week ${week} repeats too often`);
   }
 });
 
@@ -504,5 +505,53 @@ test('coverage target expands modern consoles without padding narrow questions',
   assert.ok(bank.get('map-feature').answers.length >= 30);
   assert.equal(submitAnswer('map-feature','Transit departures').mark, 'correct');
   assert.equal(submitAnswer('atlas-game-platform-ps5','Forza Horizon 5').mark, 'correct');
-  assert.ok(prompts.every(p=>p.answers.length >= 12));
+  assert.ok(prompts.filter(p=>!p.id.startsWith('focus-')).every(p=>p.answers.length >= 12));
+  assert.ok(focusedRoster.every(p=>p.answers.length >= 8 && p.answers.length <= 48));
+});
+
+
+test('focused tech-only rotation keeps historic catalogs, accepts common names and excludes open-ended prompts', () => {
+  for (const [id, guess, canonical] of [
+    ['atlas-curated-assistive-device','glasses','Prescription glasses'],
+    ['atlas-curated-assistive-device','eyeglasses','Prescription glasses'],
+    ['focus-languages','JS','JavaScript'],
+    ['focus-languages','C Sharp','C#'],
+    ['focus-ai-chat','Chat GPT','ChatGPT'],
+    ['focus-ai-chat','Bing Chat','Microsoft Copilot'],
+    ['focus-operating-systems','Mac OS X','macOS'],
+    ['focus-code-editors','VSCode','Visual Studio Code'],
+    ['culture-phone-brand','Nothing Phone','Nothing'],
+    ['culture-laptop-brand','Galaxy Book','Samsung'],
+    ['web-browser','Tor Browser','Tor'],
+    ['inside-computer','CPU','Processor'],
+    ['focus-archive','.zip','ZIP'],
+    ['focus-python-types','dictionary','dict'],
+    ['focus-logic-gate','inverter','NOT'],
+    ['focus-chart-types','bar graph','Bar chart'],
+    ['focus-spreadsheet-formats','.xlsx','XLSX']
+  ]) assert.equal(submitAnswer(id, guess).answerId, canonical, id + ': ' + guess);
+  for (const [id, guess] of [
+    ['focus-languages','HTML'], ['focus-languages','Node.js'], ['focus-malware','glasses'],
+    ['focus-ai-chat','wheelchair'], ['focus-logic-gate','keyboard'],
+    ['focus-chart-types','computer'], ['focus-spreadsheet-formats','JPEG'],
+  ]) assert.equal(submitAnswer(id,guess).mark,'missed', id + ': ' + guess);
+  assert.ok(!isFocusedPrompt('atlas-curated-assistive-device'));
+  assert.ok(!isFocusedPrompt('atlas-game-platform-ps5'));
+  assert.ok(!isFocusedPrompt('culture-open-source'));
+  assert.ok(unlimitedRound('2026-12-26').every(isFocusedPrompt));
+  for (let i=0;i<366;i++) {
+    const date = new Date(Date.UTC(2026,11,27+i)).toISOString().slice(0,10);
+    const daily = dailyRound(date);
+    assert.ok(daily.every(isFocusedPrompt));
+    assert.equal(daily.length,7);
+    assert.equal(new Set(daily.map(topic)).size,7);
+    const u = unlimitedRound(date, Math.random, daily);
+    assert.equal(u.length,7);
+    assert.ok(u.every(id=>isFocusedPrompt(id) && !daily.includes(id)));
+  }
+  // Previously played, now-archival Daily scores still decode.
+  const previous = '2026-12-26';
+  const progress = freshProgress();
+  progress.daily[previous] = perfect(dailyRound(previous));
+  assert.equal(decodeProgress(JSON.stringify(progress)).daily[previous].answers.length,7);
 });
