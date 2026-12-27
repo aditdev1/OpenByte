@@ -11,7 +11,7 @@ const LINKS = [
   { href: "/#programs", label: "Programs" },
   { href: "/impact/", label: "Impact" },
   { href: "/play/", label: "Play" },
-  { href: "/#contact", label: "Get in touch" },
+  { href: "/partners/", label: "Partners" },
 ];
 
 export function SiteNav() {

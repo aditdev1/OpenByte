@@ -3,9 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
-import { Circuitry } from "@phosphor-icons/react/dist/csr/Circuitry";
-import { Devices } from "@phosphor-icons/react/dist/csr/Devices";
-import { HandHeart } from "@phosphor-icons/react/dist/csr/HandHeart";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import styles from "../app/page.module.css";
@@ -17,7 +14,7 @@ const navigation = [
   { label: "Programs", href: "#programs" },
   { label: "Impact", href: "/impact/" },
   { label: "Play", href: "/play/" },
-  { label: "Get in touch", href: "#contact" },
+  { label: "Partners", href: "/partners/" },
 ];
 
 export function HomeHero({ children, footer }: { children?: React.ReactNode; footer?: React.ReactNode }) {
@@ -131,7 +128,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
               </h1>
               <p className={styles.hacksTagline} data-hero-copy>A free hackathon for grades 7–12.</p>
               <p className={styles.description} data-hero-copy>
-                Build an app, website or game in a day. Join beginner-friendly workshops, compete in your grade-level division, and take part in planned raffles. No coding experience needed.
+                Build an app, website or game in a day. Get support as you build, compete in your grade-level division, and take part in planned raffles. No coding experience needed.
               </p>
               <div className={`${styles.heroActions} ${styles.hacksActions}`} data-hero-copy>
                 <a className={styles.primaryButton} href={HACKATHON.studentUrl} target="_blank" rel="noopener noreferrer" data-motion-link>
@@ -146,7 +143,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
           </div>
         </section>
         <RegistrationCountdown />
-        <section className={styles.missionFeature} aria-labelledby="mission-title">
+        <section id="about" className={styles.missionFeature} aria-labelledby="mission-title">
           <div className={styles.missionCopy}>
             <p className={styles.missionLabel}>About OpenByte · Ashburn, Virginia</p>
             <h2 id="mission-title">We’re students helping people learn technology.</h2>
@@ -155,7 +152,7 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
               <a href="#programs" className={styles.missionPrimary}>Explore our programs <ArrowUpRight size={18} aria-hidden="true" /></a>
               <a href="/impact/">Our impact <ArrowRight size={18} aria-hidden="true" /></a>
             </div>
-            <a href="#team" className={styles.missionTeam}>
+            <a href="/about/" className={styles.missionTeam}>
               <img src="/media/hero/openbyte-team.webp" width={72} height={64} loading="lazy" decoding="async" alt="" />
               Meet the founders <ArrowUpRight size={18} aria-hidden="true" />
             </a>
@@ -169,23 +166,6 @@ export function HomeHero({ children, footer }: { children?: React.ReactNode; foo
             <figcaption>Hands-on learning at an OpenByte workshop.</figcaption>
           </figure>
         </section>
-        <nav className={styles.programs} id="program-shortcuts" aria-label="Explore OpenByte programs">
-          <a href="/classes/">
-            <Circuitry className={styles.programIcon} size={26} weight="duotone" aria-hidden="true" />
-            <span>Coding &amp; electronics</span>
-            <ArrowRight className={styles.programArrow} size={19} aria-hidden="true" />
-          </a>
-          <a href="#contact">
-            <HandHeart className={styles.programIcon} size={26} weight="duotone" aria-hidden="true" />
-            <span>Everyday tech help</span>
-            <ArrowRight className={styles.programArrow} size={19} aria-hidden="true" />
-          </a>
-          <a href="/devices/">
-            <Devices className={styles.programIcon} size={26} weight="duotone" aria-hidden="true" />
-            <span>Community device access</span>
-            <ArrowRight className={styles.programArrow} size={19} aria-hidden="true" />
-          </a>
-        </nav>
         {children}
       </main>
       {footer}

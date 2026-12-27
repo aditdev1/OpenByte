@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteNav } from "../../components/site-nav";
 import { HomeFooter } from "../../components/home-sections";
+import community from "../community.module.css";
 import { GiftBuilder } from "./gift-builder";
 import shell from "../page.module.css";
 import s from "./donate.module.css";
@@ -28,6 +29,14 @@ export default function Donate() {
           </div>
         </section>
         <GiftBuilder />
+        <section className={community.section} aria-labelledby="other-ways-title">
+          <div className={community.head}><div><h2 id="other-ways-title">Other ways to give.</h2><p className={community.lead}>Financial gifts are only one way to support OpenByte.</p></div></div>
+          <div className={community.cards}>
+            <article className={community.card}><div className={community.cardBody}><h3>Give a device</h3><p>Help useful technology reach someone who can put it to work.</p><a className={community.link} href="/devices/">Device access →</a></div></article>
+            <article className={community.card}><div className={community.cardBody}><h3>Sponsor a program</h3><p>Partner with us to support learning materials, programs or mentoring.</p><a className={community.link} href="/partners/#inquiry">Become a partner →</a></div></article>
+            <article className={community.card}><div className={community.cardBody}><h3>See the impact</h3><p>Review dated program metrics before deciding how to give.</p><a className={community.link} href="/impact/">Impact dashboard →</a></div></article>
+          </div>
+        </section>
       </main>
       <HomeFooter homePath="/" />
     </div>
