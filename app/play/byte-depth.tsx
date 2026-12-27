@@ -9,7 +9,7 @@ import { bank, clearDeadline, dailyRound, dayKey, matchedAnswer, MAX_SCORE, next
   roundScore, shareResult, submitAnswer, unlimitedRound, isFocusedPrompt, type Mode, type Outcome } from '../../lib/bytedepth/game';
 import { decodeProgress, freshProgress, LEGACY_KEY, personalStats, recordDaily, recordUnlimited, STORAGE_KEY, UNLIMITED_HISTORY_SIZE,
   type Progress } from '../../lib/bytedepth/storage';
-import { journeyPosition, QUESTION_SECONDS, remainingSeconds, reportLink } from '../../lib/bytedepth/journey';
+import { journeyPosition, QUESTION_SECONDS, remainingSeconds, reportLink, reportFields, reportAction } from '../../lib/bytedepth/journey';
 import { useExpeditionAudio } from './use-expedition-audio';
 import { JourneyWorld } from './journey-world';
 import { LearnMore } from './learn-more';
@@ -29,6 +29,35 @@ function reactionFor(guess: string, reactions: readonly string[]) {
 const groupLabels = { software: 'Software', systems: 'Devices & systems', methods: 'Problem solving' };
 
 const rankStyle = (rank: number) => ({ '--rank': ranks[rank].color, '--reveal': `${180 + rank * 60}ms` }) as CSSProperties;
+
+// Native POST, initiated only by the player. Open the receiving service's own
+// confirmation in a new tab, rather than falsely claiming a cross-origin success.
+function ReportAnswer({ question, guess }: { question: string; guess: string }) {
+  const [opened, setOpened] = useState(false);
+  function send() {
+    const form = document.createElement('form');
+    form.action = reportAction;
+    form.method = 'POST';
+    form.target = '_blank';
+    form.rel = 'noopener noreferrer';
+    form.hidden = true;
+    for (const [name, value] of Object.entries(reportFields(question, guess))) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      form.append(input);
+    }
+    document.body.append(form);
+    form.submit();
+    form.remove();
+    setOpened(true);
+  }
+  return <span className={styles.reportControl}>
+    <button className={styles.reportButton} type="button" onClick={send}>Report answer ↗</button>
+    <small>{opened ? <>Check the new tab for confirmation. If it didn’t work, <a href={reportLink(question, guess)} target="_blank" rel="noopener noreferrer">open the prefilled form</a>.</> : 'Sends the question and guess to OpenByte via Google Forms. Do not include personal information.'}</small>
+  </span>;
+}
 
 function Score({ value }: { value: number }) {
   const previous = useRef(0);
@@ -243,7 +272,8 @@ export function ByteDepth() {
       if (!saved || saved.ids.some((id, i) => id !== round.ids[i]) || saved.answers.length !== index) return value;
       const expired = value.timed && saved.deadline !== undefined && saved.deadline <= current;
       if (action === 'timeout' && !expired) return value;
-      if (expired) submitted = { mark: 'timeout', guess: '' };
+      if (expired) submitted = { mark: 'timeout', guess: retry ?? '' };
+      else if (action === 'skip' && retry) submitted = { mark: 'skipped', guess: retry };
       if (!expired && suggested) {
         offerCorrection = true;
         return value;
@@ -418,7 +448,7 @@ export function ByteDepth() {
               {entered && <p className={styles.arrival}><span aria-hidden="true">◆</span> Arrived at <strong>{location.world.name}</strong></p>}
               <div className={styles.revealActions}>
                 <button ref={next} className={styles.primary} type="button" data-cue={index + 1 === ROUND_SIZE ? 'finish' : undefined} onClick={advance}>{index + 1 === ROUND_SIZE ? 'See results' : 'Next prompt'} <ArrowRight size={18} aria-hidden="true" /></button>
-                {outcome.mark === 'missed' && <a className={styles.report} href={reportLink(prompt.title, outcome.guess)}>Suggest this answer by email</a>}
+                {!answer && outcome.guess && <ReportAnswer key={outcome.guess} question={prompt.title} guess={outcome.guess} />}
               </div>
             </> : <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
               <label className={styles.srOnly} htmlFor="byte-answer">Your answer</label>
@@ -431,7 +461,7 @@ export function ByteDepth() {
                 <strong>{reactionFor(correction.guess, correctionReactions)}</strong>
                 <span className={styles.correctionWords}><del>{correction.guess}</del><span aria-hidden="true"> → </span><b>{guess}</b></span>
                 <span>Confirm answer or keep editing. Your score is still a secret.</span>
-              </div> : retry && <>“{retry}” isn’t in our answer list. Try another answer—valid alternatives may be missing. <a href={reportLink(prompt.title, retry)}>Suggest this answer</a></>}</div>
+              </div> : retry && <>“{retry}” isn’t in our answer list. Try another answer—valid alternatives may be missing. <ReportAnswer key={retry} question={prompt.title} guess={retry} /></>}</div>
               <button className={styles.quiet} type="button" data-cue="skip"  onClick={() => submit('skip')}>Skip prompt</button>
             </form>}
             </div>
@@ -451,12 +481,13 @@ export function ByteDepth() {
               <h3>{reviewPrompt.title}</h3>
               <p>{reviewAnswer ? ranks[reviewAnswer.rank].name + ' · ' + ranks[reviewAnswer.rank].points + ' pts' : reviewAttempt?.mark === 'timeout' ? 'Time’s up · Example answer' : reviewAttempt?.mark === 'skipped' ? 'Skipped · Example answer' : 'Unrecognized answer · Example answer'}</p>
               {reviewAttempt?.guess && (!reviewAnswer || reviewAttempt.mark === 'corrected') && <p>You entered “{reviewAttempt.guess}”.</p>}
+              {!reviewAnswer && reviewAttempt?.guess && <ReportAnswer key={reviewPrompt.id + reviewAttempt.guess} question={reviewPrompt.title} guess={reviewAttempt.guess} />}
               <p><strong>{reviewSample.answer}</strong> {reviewSample.explanation}</p>
               <LearnMore source={reviewSample.source ?? reviewPrompt.source} topic={!reviewSample.source} />
             </div>}
           </> : panel === 'help' ? <>
             <p>Give one answer to each of seven prompts. Common answers count. Less obvious answers earn more, up to 700 points in either mode. Rankings are curated, not measured player popularity.</p>
-            <ul><li>Keep trying until you find a valid answer, skip, or run out of time. A retry keeps the same timer and score.</li><li>Exact answers and common abbreviations (like JS) submit immediately. Tern can decode playful spellings and typos; confirm or edit any suggestion. The clock keeps running.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight Eastern Time. Finish consecutive Daily rounds to build a streak.</li></ul>
+            <ul><li>Keep trying until you find a valid answer, skip, or run out of time. A retry keeps the same timer and score.</li><li>Exact answers and common abbreviations (like JS) submit immediately. Tern can decode playful spellings and typos; confirm or edit any suggestion. The clock keeps running.</li><li>If your valid answer is missing, use Report answer. Reports are reviewed before the answer list changes.</li><li>Each question has {QUESTION_SECONDS} seconds. Select the timer to play untimed. Your setting also applies to Daily.</li><li>Daily resets at midnight Eastern Time. Finish consecutive Daily rounds to build a streak.</li></ul>
             <h3>Answer rarities</h3>
             <ol className={styles.rarityList}>{ranks.map((item, i) => <li key={item.name} style={rankStyle(i)}><span aria-hidden="true">{item.icon}</span> {item.name} <b>{item.points} pts</b></li>)}</ol>
           </> : panel === 'audio' ? <>

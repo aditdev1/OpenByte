@@ -14,7 +14,7 @@ export default function PrivacyPolicy() {
         <article className="policy-article">
           <p className="eyebrow">OpenByte nonprofit</p>
           <h1>Privacy Policy</h1>
-          <p className="policy-updated">Last updated: December 19, 2026</p>
+          <p className="policy-updated">Last updated: December 26, 2026</p>
           <p>
             OpenByte is a student-led education and technology-access initiative based in
             Ashburn, Virginia. This page explains information visitors may share with us.
@@ -41,6 +41,10 @@ export default function PrivacyPolicy() {
               our activities. Authorized team members may access relevant information
               for these purposes.
             </p>
+          </section>
+          <section>
+            <h2>ByteDepth answer reports</h2>
+            <p>If you choose to report a missing answer, the game sends only the game question and the suggested answer to an OpenByte Google Form for review. The form does not request or collect email addresses. Please do not enter personal information in game answers or reports. Reports are not published and may be used to improve the answer catalog. The game does not automatically send rejected answers.</p>
           </section>
           <section>
             <h2>Third-party services</h2>

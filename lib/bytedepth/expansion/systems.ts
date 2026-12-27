@@ -1,10 +1,10 @@
 import { collection } from './read.ts';
 
 export const systemsExpansion = collection('systems', `
-input-device|Name something you can use to control a computer.|Think of what you move, press, or speak into to tell a device what to do.|https://www.computerhistory.org/timeline/input-output/
+input-device|Name an input device that lets you control a computer.|Think of devices that send commands or input, not displays that only show results.|https://www.computerhistory.org/timeline/input-output/
 0|Keyboard||A keyboard sends key presses to a computer.
 0|Mouse|computer mouse|A mouse tracks movement and clicks to control a pointer.
-0|Touchscreen|touch screen|A touchscreen detects contact directly on the display.
+0|Touchscreen|touch screen;touchscreen monitor;touch screen monitor;touch-sensitive monitor|A touchscreen detects contact directly on the display.
 1|Gamepad|controller;game controller|A gamepad sends button and stick positions to a game.
 2|Trackball||A trackball moves a pointer when you roll a stationary ball.
 3|Graphics tablet|drawing tablet;digitizer tablet|A graphics tablet detects pen position and often pressure.
@@ -168,7 +168,7 @@ disability-interface|Name a setting that makes a screen easier to see.|Think of 
 device-screen|Name a type of screen or display technology.|Think of the screen on a phone, TV, calculator, or e-reader.|https://www.displaydaily.com/
 0|LCD|liquid crystal display|An LCD uses liquid crystals to control how light passes through its pixels.
 0|LED display|LED screen;LED|LED displays use light-emitting diodes directly or as the backlight for an LCD.
-0|Touchscreen|touch screen|A touchscreen combines a display with a surface that can detect touches.
+0|Touchscreen|touch screen;touchscreen monitor;touch screen monitor;touch-sensitive monitor|A touchscreen combines a display with a surface that can detect touches.
 1|OLED|organic light emitting diode|Each OLED pixel emits its own light and can turn all the way off.
 2|E Ink|electronic ink;e-reader display|E Ink displays typically move charged pigment particles and can hold an image with very little power.
 3|CRT|cathode ray tube|CRTs sweep an electron beam over a phosphor-coated surface.

@@ -555,3 +555,20 @@ test('focused tech-only rotation keeps historic catalogs, accepts common names a
   progress.daily[previous] = perfect(dailyRound(previous));
   assert.equal(decodeProgress(JSON.stringify(progress)).daily[previous].answers.length,7);
 });
+
+import { reportAction, reportFields, reportLink } from '../lib/bytedepth/journey.ts';
+test('reports route only the question and guess to the private response inbox', () => {
+  const fields = reportFields('A question? & example', '  C++ & C#  ');
+  assert.deepEqual(Object.keys(fields), ['entry.1914128129', 'entry.1631440215']);
+  assert.equal(fields['entry.1631440215'], 'C++ & C#');
+  const url = new URL(reportLink('A question? & example', '  C++ & C#  '));
+  assert.equal(url.hostname, 'docs.google.com');
+  assert.equal(url.pathname.replace('/viewform', '/formResponse'), new URL(reportAction).pathname);
+  assert.equal(url.searchParams.get('entry.1914128129'), 'A question? & example');
+  assert.equal(url.searchParams.get('entry.1631440215'), 'C++ & C#');
+});
+test('ordinary monitors are output devices, while touch monitors are input devices too', () => {
+  assert.equal(submitAnswer('input-device', 'monitor').mark, 'missed');
+  assert.ok(submitAnswer('input-device', 'touchscreen monitor').answerId);
+  assert.ok(submitAnswer('output-device', 'monitor').answerId);
+});

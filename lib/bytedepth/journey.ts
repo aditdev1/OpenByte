@@ -25,7 +25,13 @@ export function remainingSeconds(deadline: number, now: number) {
   return Math.max(0, Math.min(QUESTION_SECONDS, Math.ceil((deadline - now) / 1000)));
 }
 
+// Google Forms is the organization's private response inbox. The responder form
+// is public, but response summaries are disabled and email collection is off.
+const reportBase = 'https://docs.google.com/forms/d/e/1FAIpQLSdiYqq0Kuu-K-Fb2UivJxw3FR2uaia6a2QVN_Hf7g3Hfta--Q';
+export const reportAction = reportBase + '/formResponse';
+export function reportFields(question: string, guess: string) {
+  return { 'entry.1914128129': question, 'entry.1631440215': guess.trim().slice(0, 120) };
+}
 export function reportLink(question: string, guess: string) {
-  const message = `ByteDepth prompt: ${question}\nSuggested answer: ${guess}\n\nWhy it fits (a source is helpful):\n`;
-  return `mailto:team@openbyte-np.org?subject=${encodeURIComponent('ByteDepth answer suggestion')}&body=${encodeURIComponent(message)}`;
+  return reportBase + '/viewform?' + new URLSearchParams({ usp: 'pp_url', ...reportFields(question, guess) });
 }

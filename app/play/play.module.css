@@ -390,3 +390,10 @@
 .correctionWords b { color: #aef1d9; }
 @keyframes decoderPing { from { opacity: .2; transform: translateY(5px); } 65% { transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .correctionCard { animation: none; } }
+
+.reportControl { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; margin-top: 7px; max-width: 100%; }
+.reportButton { display: inline-flex; min-height: 38px; align-items: center; padding: 6px 12px; border: 1px solid #d6bc7e; border-radius: 4px; color: #ffe0a8; background: #22313b; font: 600 13px/1.3 var(--font-body); cursor: pointer; }
+.reportButton:hover { background: #37434a; }
+.reportButton:focus-visible { outline: 2px solid #ffe0a8; outline-offset: 3px; }
+.reportControl small { color: #b6c9ce; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.reportControl a { color: #ffe0a8; text-decoration: underline; text-underline-offset: 3px; margin-left: 0; }
