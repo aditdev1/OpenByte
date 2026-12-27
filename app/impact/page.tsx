@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ImpactDashboard } from "../../components/impact-dashboard";
 import { IMPACT_SNAPSHOT as data } from "../../lib/impact-snapshot";
 import { SiteNav } from "../../components/site-nav";
 import { HomeFooter } from "../../components/home-sections";
@@ -12,11 +13,11 @@ export const metadata: Metadata = {
 };
 
 const programs = [
-  { status: "Completed · July 2026", title: "Brambleton Builders Lab", detail: "17 students with verified attendance explored responsible AI and web development. Students practiced turning ideas into working projects and presenting their work.", href: "/#room", link: "See workshop photos" },
+  { status: "Completed · July 2026", title: "Brambleton Builders Lab", detail: "17 students with verified attendance explored responsible AI and web development. Students practiced turning ideas into working projects and presenting their work.", href: "/projects/", link: "See workshop photos" },
   { status: "Fall 2026 program", title: "Arduino & Electronics", detail: "A six-session curriculum introducing circuits, current, resistance, programming and practical electronics projects. The fall program recorded 17 registrations.", href: "/classes/", link: "Explore the curriculum" },
-  { status: "Upcoming · January 9, 2027", title: "OpenByte Hacks 2027", detail: "A free in-person hackathon for grades 7–12, with workshops, teamwork, project development and presentations. Outcomes will be reported after the event.", href: "/hackathon/", link: "Explore the event" },
+  { status: "Upcoming · January 9, 2027", title: "OpenByte Hacks 2027", detail: "A free in-person hackathon for grades 7–12, with mentoring, teamwork, project development and presentations. Outcomes will be reported after the event.", href: "/hackathon/", link: "Explore the event" },
   { status: "In development", title: "Community device access", detail: "Yondr donated 11 laptops received December 17. Testing and inventory reconciliation remain in progress; completed distributions will be reported separately.", href: "/devices/", link: "Explore device access" },
-  { status: "In development", title: "Community digital skills", detail: "We are developing additional opportunities for young people and older adults to build practical digital skills.", href: "/#contact", link: "Partner with us" },
+  { status: "In development", title: "Community digital skills", detail: "We are developing additional opportunities for young people and older adults to build practical digital skills.", href: "/partners/", link: "Partner with us" },
 ];
 
 export default function Impact() {
@@ -37,23 +38,17 @@ export default function Impact() {
         </section>
         <section className={s.details} aria-labelledby="impact-facts">
           <h2 id="impact-facts" className={s.eyebrow}>Progress so far · {data.asOf}</h2>
-          <dl className={s.facts}>
-            <div><dt>Verified Brambleton attendance</dt><dd>17 students</dd></div>
-            <div><dt>Estimated reach across programs</dt><dd>40+ students<small>Estimate, not a verified unique-person total</small></dd></div>
-            <div><dt>Confirmed fundraising snapshot</dt><dd>$2,295.19<small>23 gifts as of November 20, 2026 · <a href="/donate/">Current progress</a></small></dd></div>
-            <div><dt>Arduino registrations</dt><dd>17<small>Fall cohort · 6 curriculum sessions</small></dd></div>
-            <div><dt>Hackathon student registrations</dt><dd>{data.hackathonStudentSubmissions}<small>Form submissions, not confirmed attendance</small></dd></div>
-            <div><dt>Hackathon volunteer registrations</dt><dd>{data.hackathonVolunteerSubmissions}<small>Form submissions, not confirmed staffing</small></dd></div>
-            <div><dt>Yondr laptops received</dt><dd>{data.yondrLaptopsReceived}<small>Not yet verified as ready for distribution</small></dd></div>
-            <div><dt>Completed device distributions</dt><dd>Not yet reported<small><a href="/devices/">Device access program</a></small></dd></div>
-          </dl>
-          <p className={s.note}>Figures reflect dated program records and registration response counts, not unique participants across programs. Pledged funds are not treated as received.</p>
+          <ImpactDashboard />
+          <div className={s.actions} style={{ marginTop: 24 }}>
+            <a className={s.secondary} href="/reports/openbyte-impact-2026-12-26.pdf" download>Download dated impact report ↓</a>
+            <a className={s.secondary} href="/projects/">Explore student projects →</a>
+          </div>
         </section>
         <section id="program-results" className={s.schedule} aria-labelledby="program-results-title">
           <header className={s.sectionHead}><p className={s.eyebrow}>Program by program</p><h2 id="program-results-title">Our work in the community.</h2><p>Hands-on learning, career exploration and practical access to technology.</p></header>
           <ol className={s.agenda}>{programs.map(p => <li key={p.title}><span>{p.status}</span><div><h3>{p.title}</h3><p>{p.detail}</p><p><a className={s.privacyLink} href={p.href}>{p.link} →</a></p></div></li>)}</ol>
         </section>
-        <section className={s.closing} aria-labelledby="support-title"><div><p className={s.eyebrow}>Make the next project possible</p><h2 id="support-title">Build with us.</h2><p>Help provide materials, mentorship and opportunities for learners in our community.</p></div><div className={s.closingActions}><a className={s.primary} href="/donate/">Donate to OpenByte</a><a className={s.secondary} href="mailto:team@openbyte-np.org?subject=OpenByte%20partnership">Become a partner</a></div></section>
+        <section className={s.closing} aria-labelledby="support-title"><div><p className={s.eyebrow}>Make the next project possible</p><h2 id="support-title">Build with us.</h2><p>Help provide materials, mentorship and opportunities for learners in our community.</p></div><div className={s.closingActions}><a className={s.primary} href="/donate/">Donate to OpenByte</a><a className={s.secondary} href="/partners/#inquiry">Become a partner</a></div></section>
       </main>
       <HomeFooter homePath="/" />
     </div>

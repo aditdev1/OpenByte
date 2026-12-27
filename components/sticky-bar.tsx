@@ -7,8 +7,8 @@ import s from "../app/home.module.css";
 const LINKS = [
   { href: "#programs", label: "Programs" },
   { href: "/classes/", label: "Classes" },
-  { href: "#team", label: "Team" },
-  { href: "#contact", label: "Contact" },
+  { href: "/about/", label: "Team" },
+  { href: "/partners/", label: "Partners" },
 ];
 
 /**
